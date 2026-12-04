@@ -31,12 +31,20 @@ import type {
 
 const HIGHLIGHT_SWATCHES: Array<{ hex: string; name: string }> = [
   { hex: '#FDE047', name: 'Neon Yellow' },
-  { hex: '#F9A8D4', name: 'Neon Pink' },
-  { hex: '#86EFAC', name: 'Mint Green' },
-  { hex: '#7DD3FC', name: 'Sky Cyan' },
+  { hex: '#FEF08A', name: 'Pastel Lemon' },
+  { hex: '#FACC15', name: 'Amber Gold' },
   { hex: '#FDBA74', name: 'Warm Orange' },
-  { hex: '#D8B4FE', name: 'Soft Purple' },
   { hex: '#FCA5A5', name: 'Coral Red' },
+  { hex: '#FB7185', name: 'Rose Red' },
+  { hex: '#F9A8D4', name: 'Neon Pink' },
+  { hex: '#F472B6', name: 'Hot Pink' },
+  { hex: '#D8B4FE', name: 'Soft Purple' },
+  { hex: '#A78BFA', name: 'Violet' },
+  { hex: '#7DD3FC', name: 'Sky Cyan' },
+  { hex: '#60A5FA', name: 'Electric Blue' },
+  { hex: '#86EFAC', name: 'Mint Green' },
+  { hex: '#4ADE80', name: 'Lime Green' },
+  { hex: '#5EEAD4', name: 'Teal Aqua' },
 ];
 
 // Helper to normalize any color string (hex, rgb) to lowercase hex
@@ -1412,6 +1420,10 @@ export class PDFEditorUI {
       this.removeCropOverlay();
     }
 
+    if (tool === 'highlight') {
+      void this.pdfManager.ensurePageTextExtracted(this.activePageIndex);
+    }
+
     this.syncHighlightModeIndicators();
     this.updateSubmenu();
   }
@@ -1900,6 +1912,38 @@ export class PDFEditorUI {
 
     freehandCanvas.addEventListener('mousedown', (e) => {
       if (this.currentTool !== 'freehand' && this.currentTool !== 'highlight') return;
+
+      // In highlight mode, let users immediately grab transform handles or move the currently selected highlight
+      if (this.currentTool === 'highlight') {
+        const selectedAnn = this.annotationManager.getSelectedAnnotation();
+        if (selectedAnn && selectedAnn.type === 'highlight' && selectedAnn.pageIndex === pageIndex) {
+          const hitEls = document.elementsFromPoint(e.clientX, e.clientY);
+          const handleEl = hitEls.find((el) => el.classList.contains('transform-handle')) as HTMLElement | undefined;
+          if (handleEl) {
+            const parentAnn = handleEl.closest('.annotation-item') as HTMLElement | null;
+            if (parentAnn?.getAttribute('data-id') === selectedAnn.id) {
+              const handle = handleEl.getAttribute('data-handle');
+              if (handle) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.startTransformingAnnotation(e, selectedAnn, handle);
+                return;
+              }
+            }
+          }
+          const annEl = hitEls.find((el) => el.classList.contains('annotation-highlight')) as HTMLElement | undefined;
+          if (annEl?.getAttribute('data-id') === selectedAnn.id) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.startDraggingAnnotation(e, selectedAnn);
+            return;
+          }
+        }
+        if (this.annotationManager.getSelectedId()) {
+          this.annotationManager.setSelectedId(null);
+        }
+      }
+
       e.preventDefault();
       e.stopPropagation();
 
@@ -2009,7 +2053,7 @@ export class PDFEditorUI {
         this.currentFreehandPoints = [];
 
         if (!start) return;
-        this.commitHighlightInteraction(pageIndex, variant, start, end, points, e.shiftKey);
+        void this.commitHighlightInteraction(pageIndex, variant, start, end, points, e.shiftKey);
       }
     });
   }
@@ -2255,7 +2299,7 @@ export class PDFEditorUI {
     ctx.restore();
   }
 
-  private commitHighlightInteraction(
+  private async commitHighlightInteraction(
     pageIndex: number,
     variant: HighlightVariant,
     start: { x: number; y: number },
@@ -2263,6 +2307,9 @@ export class PDFEditorUI {
     points: { x: number; y: number }[],
     shiftKey: boolean
   ) {
+    if (variant === 'text' && (this.pdfManager.getExtractedTexts(pageIndex) || []).length === 0) {
+      await this.pdfManager.ensurePageTextExtracted(pageIndex);
+    }
     const dist = Math.hypot(end.x - start.x, end.y - start.y);
 
     if (variant === 'pen') {
@@ -4360,7 +4407,7 @@ export class PDFEditorUI {
       document.getElementById('btnDelElem')?.addEventListener('click', () => {
         this.annotationManager.deleteAnnotation(img.id);
       });
-    } else if (sel && sel.type === 'highlight' && this.currentTool !== 'highlight') {
+    } else if (sel && sel.type === 'highlight') {
       this.renderHighlightSubmenu(sel as HighlightAnnotation);
     } else if (this.currentTool === 'highlight') {
       this.renderHighlightSubmenu();
@@ -4507,7 +4554,7 @@ export class PDFEditorUI {
     const am = this.annotationManager;
 
     const variant = target ? target.variant : am.currentHighlightVariant;
-    const color = target ? target.color : am.currentHighlightColor;
+    const color = normalizeColorToHex(target ? target.color : am.currentHighlightColor);
     const opacity = target ? target.opacity : am.currentHighlightOpacity;
     const intensity = target ? target.intensity ?? 1.0 : am.currentHighlightIntensity;
     const blendMode = target ? target.blendMode : am.currentHighlightBlendMode;
@@ -4516,34 +4563,37 @@ export class PDFEditorUI {
     const borderRadius = target ? target.borderRadius : am.currentHighlightBorderRadius;
     const strokeWidth = target ? target.strokeWidth || 18 : am.currentHighlightStrokeWidth;
     const lineCap = target ? target.lineCap || 'round' : am.currentHighlightLineCap;
+    const inHighlightTool = this.currentTool === 'highlight';
+    const activeToolVariant = inHighlightTool ? am.currentHighlightVariant : variant;
 
     const isBoxOrCircle = variant === 'box' || variant === 'circle' || variant === 'text';
     const isStroke = variant === 'pen' || variant === 'underline';
     const curStyleMode = !fillEnabled ? 'outline' : borderWidth > 0 ? 'both' : 'fill';
 
-    const modePillsHtml = target
-      ? target.variant === 'box' || target.variant === 'circle' || target.variant === 'text'
-        ? `
+    const modePillsHtml =
+      target && !inHighlightTool
+        ? target.variant === 'box' || target.variant === 'circle' || target.variant === 'text'
+          ? `
+            <div class="hl-sub-group">
+              <span class="hl-sub-label">Shape:</span>
+              <div class="hl-mode-pills">
+                <button type="button" class="hl-pill-btn ${target.variant !== 'circle' ? 'active' : ''}" data-hl-shape="box">▭ Box</button>
+                <button type="button" class="hl-pill-btn ${target.variant === 'circle' ? 'active' : ''}" data-hl-shape="circle">◯ Circle</button>
+              </div>
+            </div>
+          `
+          : `<div class="hl-sub-group"><span class="hl-val-badge">${target.variant === 'pen' ? '🖍️ Marker Pen' : '▁ Straight Line'}</span></div>`
+        : `
           <div class="hl-sub-group">
-            <span class="hl-sub-label">Shape:</span>
             <div class="hl-mode-pills">
-              <button type="button" class="hl-pill-btn ${target.variant !== 'circle' ? 'active' : ''}" data-hl-shape="box">▭ Box</button>
-              <button type="button" class="hl-pill-btn ${target.variant === 'circle' ? 'active' : ''}" data-hl-shape="circle">◯ Circle</button>
+              <button type="button" class="hl-pill-btn ${activeToolVariant === 'text' ? 'active' : ''}" data-hl-v="text" title="Drag across PDF text to snap highlight bars cleanly per line">✨ Text</button>
+              <button type="button" class="hl-pill-btn ${activeToolVariant === 'box' ? 'active' : ''}" data-hl-v="box" title="Drag a highlight rectangle anywhere">▭ Box</button>
+              <button type="button" class="hl-pill-btn ${activeToolVariant === 'circle' ? 'active' : ''}" data-hl-v="circle" title="Drag a circle or oval highlight (Shift = perfect circle)">◯ Circle</button>
+              <button type="button" class="hl-pill-btn ${activeToolVariant === 'pen' ? 'active' : ''}" data-hl-v="pen" title="Freehand marker pen (hold Shift for straight line)">🖍️ Pen</button>
+              <button type="button" class="hl-pill-btn ${activeToolVariant === 'underline' ? 'active' : ''}" data-hl-v="underline" title="Straight marker strip / underline">▁ Line</button>
             </div>
           </div>
-        `
-        : `<div class="hl-sub-group"><span class="hl-val-badge">${target.variant === 'pen' ? '🖍️ Marker Pen' : '▁ Straight Line'}</span></div>`
-      : `
-        <div class="hl-sub-group">
-          <div class="hl-mode-pills">
-            <button type="button" class="hl-pill-btn ${variant === 'text' ? 'active' : ''}" data-hl-v="text" title="Drag across PDF text to snap highlight bars cleanly per line">✨ Text</button>
-            <button type="button" class="hl-pill-btn ${variant === 'box' ? 'active' : ''}" data-hl-v="box" title="Drag a highlight rectangle anywhere">▭ Box</button>
-            <button type="button" class="hl-pill-btn ${variant === 'circle' ? 'active' : ''}" data-hl-v="circle" title="Drag a circle or oval highlight (Shift = perfect circle)">◯ Circle</button>
-            <button type="button" class="hl-pill-btn ${variant === 'pen' ? 'active' : ''}" data-hl-v="pen" title="Freehand marker pen (hold Shift for straight line)">🖍️ Pen</button>
-            <button type="button" class="hl-pill-btn ${variant === 'underline' ? 'active' : ''}" data-hl-v="underline" title="Straight marker strip / underline">▁ Line</button>
-          </div>
-        </div>
-      `;
+        `;
 
     const swatchesHtml = HIGHLIGHT_SWATCHES.map(
       (sw) => `
@@ -4612,6 +4662,7 @@ export class PDFEditorUI {
           <button type="button" class="prop-btn" id="btnHlLayerDown" title="Send Backward">${ICONS.layerDown}</button>
           <button type="button" class="prop-btn" id="btnHlDup" title="Duplicate Highlight">${ICONS.duplicate}</button>
           <button type="button" class="prop-btn btn-danger" id="btnHlDel" title="Delete Highlight">${ICONS.trash}</button>
+          ${inHighlightTool ? `<button type="button" class="hl-toggle-btn" id="btnHlToSelect" title="Switch to Select mode to move or resize any element">✎ Move / Resize</button>` : ''}
         </div>
       `
       : `
@@ -4624,10 +4675,14 @@ export class PDFEditorUI {
       ${modePillsHtml}
       <div class="hl-sub-group">
         <div class="hl-swatches">${swatchesHtml}</div>
-        <input type="color" class="hl-color-native" id="hlColorPicker" value="${color}" title="Pick any custom color" />
+        <label class="hl-color-picker-btn" for="hlColorPicker" title="Choose any custom highlight color">
+          <span class="hl-picker-dot" id="hlPickerDot" style="background-color: ${color};"></span>
+          <span class="hl-picker-text">🎨 Color</span>
+          <input type="color" class="hl-color-native" id="hlColorPicker" value="${color}" />
+        </label>
       </div>
       <div class="hl-sub-group">
-        <span class="hl-sub-label" title="Make color softer/lighter or richer/deeper">Color:</span>
+        <span class="hl-sub-label" title="Make color softer/lighter or richer/deeper">Tone:</span>
         <input type="range" class="hl-range" id="hlIntensitySlider" min="25" max="150" value="${Math.round(intensity * 100)}" title="Adjust color strength (Light ↔ Deep)" />
         <span class="hl-val-badge" id="hlIntensityVal">${Math.round(intensity * 100)}%</span>
       </div>
@@ -4647,12 +4702,8 @@ export class PDFEditorUI {
     `;
 
     const applyUpdate = (updates: Partial<HighlightAnnotation>, saveHistory: boolean = true, rebuildMenu: boolean = true) => {
-      if (target) {
-        if (!rebuildMenu) this.suppressSubmenuRebuild = true;
-        this.annotationManager.updateAnnotation(target.id, updates, saveHistory);
-        this.suppressSubmenuRebuild = false;
-      } else {
-        if (updates.variant !== undefined) am.currentHighlightVariant = updates.variant;
+      if (!target || inHighlightTool) {
+        if (updates.variant !== undefined && !target) am.currentHighlightVariant = updates.variant;
         if (updates.color !== undefined) am.currentHighlightColor = updates.color;
         if (updates.opacity !== undefined) am.currentHighlightOpacity = updates.opacity;
         if (updates.intensity !== undefined) am.currentHighlightIntensity = updates.intensity;
@@ -4663,7 +4714,13 @@ export class PDFEditorUI {
         if (updates.strokeWidth !== undefined) am.currentHighlightStrokeWidth = updates.strokeWidth;
         if (updates.lineCap !== undefined) am.currentHighlightLineCap = updates.lineCap;
         this.syncHighlightModeIndicators();
-        if (rebuildMenu) this.updateSubmenu();
+      }
+      if (target) {
+        if (!rebuildMenu) this.suppressSubmenuRebuild = true;
+        this.annotationManager.updateAnnotation(target.id, updates, saveHistory);
+        this.suppressSubmenuRebuild = false;
+      } else if (rebuildMenu) {
+        this.updateSubmenu();
       }
     };
 
@@ -4672,7 +4729,15 @@ export class PDFEditorUI {
       btn.addEventListener('click', () => {
         const nextV = btn.getAttribute('data-hl-v') as HighlightVariant;
         if (!nextV) return;
-        applyUpdate({ variant: nextV }, true, true);
+        am.currentHighlightVariant = nextV;
+        if (nextV === 'text') {
+          void this.pdfManager.ensurePageTextExtracted(this.activePageIndex);
+        }
+        if (target) {
+          am.setSelectedId(null);
+        }
+        this.syncHighlightModeIndicators();
+        this.updateSubmenu();
       });
     });
 
@@ -4697,6 +4762,8 @@ export class PDFEditorUI {
     document.getElementById('hlColorPicker')?.addEventListener('input', (e) => {
       const hex = (e.target as HTMLInputElement).value;
       sub.querySelectorAll('.hl-swatch-dot').forEach((d) => d.classList.remove('active'));
+      const dot = document.getElementById('hlPickerDot');
+      if (dot) dot.style.backgroundColor = hex;
       applyUpdate({ color: hex }, false, false);
     });
     document.getElementById('hlColorPicker')?.addEventListener('change', () => {
