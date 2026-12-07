@@ -1,15 +1,16 @@
 /**
- * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v3.0)
+ * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v4.0 — Smart Delta Sync)
  * Automatically converts Tour Costing Excel files to native Google Sheets.
  *
  * Features:
  *  1. Smart Drive Matching: Matches existing Google Sheets by explicit sheetId/sheetUrl,
  *     EXACT spreadsheet fileName, OR matching INQ reference number in "BP Travel Costings"
  *     so duplicate files are NEVER created in Drive.
- *  2. Append "New" Tab Inside Existing Sheet (Default): Preserves all existing sheet tabs
- *     untouched and inserts the updated costing inside THAT SAME spreadsheet as a "New" tab
- *     (or "New (2)", "New - Option 01", etc.) and opens directly on the new tab (#gid=).
- *  3. Optional Full Replace Mode: Supports updateMode === "replace_all" if needed.
+ *  2. Smart Per-Option Delta Sync (updateMode === "smart_delta"):
+ *     - Unchanged options are skipped before upload (and verified against existing tabs for legacy sheets).
+ *     - Brand new options are added cleanly using their exact Option name (e.g. "Option 02 - Extra Tour").
+ *     - Modified existing options keep the old tab intact and add an "Updated - <Option Name>" tab (Method 2).
+ *  3. Legacy Append & Full Replace Modes: Preserves backward compatibility.
  *  4. Auto-Recovery & Temp Cleanup: Safely trashes temporary converted files.
  */
 
@@ -22,6 +23,8 @@ function doPost(e) {
     var inqRef = payload.inq ? String(payload.inq).trim() : extractInqFromFileName(fileName);
     var existingSheetId = payload.sheetId || extractSpreadsheetId(payload.sheetUrl);
     var updateMode = payload.updateMode || "append_new_tab";
+    var sheetDirectives = Array.isArray(payload.sheetDirectives) ? payload.sheetDirectives : null;
+    var legacyCheckExistingTabs = Boolean(payload.legacyCheckExistingTabs);
 
     // 1. Locate or create destination folder in Google Drive
     var folders = DriveApp.getFoldersByName(folderName);
@@ -72,8 +75,11 @@ function doPost(e) {
     if (targetSpreadsheet) {
       var tempSpreadsheet = SpreadsheetApp.openById(newSheetFile.id);
       var newSheets = tempSpreadsheet.getSheets();
+      var existingSheetsBefore = targetSpreadsheet.getSheets();
       var addedTabNames = [];
+      var syncedTabs = [];
       var firstAddedSheet = null;
+      var focusSheet = null;
 
       if (updateMode === "replace_all") {
         var oldSheets = targetSpreadsheet.getSheets();
@@ -84,19 +90,74 @@ function doPost(e) {
         }
         for (var n = 0; n < newSheets.length; n++) {
           var srcRep = newSheets[n];
+          var dirRep = (sheetDirectives && sheetDirectives[n]) ? sheetDirectives[n] : null;
           var copiedRep = srcRep.copyTo(targetSpreadsheet);
-          var repName = getUniqueSheetName(targetSpreadsheet, srcRep.getName());
+          var repName = getUniqueSheetName(targetSpreadsheet, (dirRep && dirRep.desiredTabName) ? dirRep.desiredTabName : srcRep.getName());
           copiedRep.setName(repName);
           if (!firstAddedSheet) firstAddedSheet = copiedRep;
+          focusSheet = copiedRep;
           addedTabNames.push(repName);
+          syncedTabs.push({
+            index: n,
+            optionId: dirRep ? dirRep.optionId : null,
+            tabName: repName,
+            gid: copiedRep.getSheetId(),
+            skippedExisting: false
+          });
         }
         for (var d = 0; d < oldSheets.length; d++) {
           try {
             targetSpreadsheet.deleteSheet(oldSheets[d]);
           } catch (errDel) {}
         }
+      } else if (updateMode === "smart_delta" || sheetDirectives) {
+        // Smart Per-Option Delta Mode:
+        // - Skips already-existing unchanged tabs on legacy sheets
+        // - Names new options cleanly ("Option 02 - Extra Tour")
+        // - Names modified existing options as "Updated - <Option Name>" while preserving old tabs
+        for (var sIdx = 0; sIdx < newSheets.length; sIdx++) {
+          var srcDelta = newSheets[sIdx];
+          var dir = (sheetDirectives && sheetDirectives[sIdx]) ? sheetDirectives[sIdx] : null;
+          var dirMode = (dir && dir.mode) ? String(dir.mode) : "new";
+
+          if (legacyCheckExistingTabs && dirMode !== "modified") {
+            var matchedExistingTab = findMatchingExistingSheetTab(
+              existingSheetsBefore,
+              [dir ? dir.packageName : "", dir ? dir.desiredTabName : "", srcDelta.getName()],
+              sIdx === 0 && newSheets.length > 1 && existingSheetsBefore.length === 1
+            );
+            if (matchedExistingTab) {
+              if (!focusSheet) focusSheet = matchedExistingTab;
+              syncedTabs.push({
+                index: sIdx,
+                optionId: dir ? dir.optionId : null,
+                tabName: matchedExistingTab.getName(),
+                gid: matchedExistingTab.getSheetId(),
+                skippedExisting: true
+              });
+              continue;
+            }
+          }
+
+          var rawDesired = (dir && dir.desiredTabName)
+            ? String(dir.desiredTabName).trim()
+            : String(srcDelta.getName() || ("Option " + (sIdx + 1))).trim();
+          var finalDeltaTabName = getUniqueSheetName(targetSpreadsheet, rawDesired);
+          var copiedDelta = srcDelta.copyTo(targetSpreadsheet);
+          copiedDelta.setName(finalDeltaTabName);
+          if (!firstAddedSheet) firstAddedSheet = copiedDelta;
+          focusSheet = copiedDelta;
+          addedTabNames.push(finalDeltaTabName);
+          syncedTabs.push({
+            index: sIdx,
+            optionId: dir ? dir.optionId : null,
+            tabName: finalDeltaTabName,
+            gid: copiedDelta.getSheetId(),
+            skippedExisting: false
+          });
+        }
       } else {
-        // Default: Keep all old tabs intact & append updated tab(s) named "New" inside same file
+        // Legacy fallback: Keep all old tabs intact & append updated tab(s) named "New" inside same file
         for (var k = 0; k < newSheets.length; k++) {
           var srcSheet = newSheets[k];
           var desiredBaseName = (newSheets.length === 1)
@@ -106,13 +167,22 @@ function doPost(e) {
           var copiedSheet = srcSheet.copyTo(targetSpreadsheet);
           copiedSheet.setName(targetTabName);
           if (!firstAddedSheet) firstAddedSheet = copiedSheet;
+          focusSheet = copiedSheet;
           addedTabNames.push(targetTabName);
+          syncedTabs.push({
+            index: k,
+            optionId: null,
+            tabName: targetTabName,
+            gid: copiedSheet.getSheetId(),
+            skippedExisting: false
+          });
         }
       }
 
-      if (firstAddedSheet) {
+      var sheetToActivate = firstAddedSheet || focusSheet;
+      if (sheetToActivate) {
         try {
-          targetSpreadsheet.setActiveSheet(firstAddedSheet);
+          targetSpreadsheet.setActiveSheet(sheetToActivate);
         } catch (errAct) {}
       }
 
@@ -127,7 +197,7 @@ function doPost(e) {
       } catch (errTrash) {}
 
       var baseUrl = String(targetSpreadsheet.getUrl()).split("#")[0];
-      var directTabUrl = firstAddedSheet ? (baseUrl + "#gid=" + firstAddedSheet.getSheetId()) : baseUrl;
+      var directTabUrl = sheetToActivate ? (baseUrl + "#gid=" + sheetToActivate.getSheetId()) : baseUrl;
 
       return ContentService.createTextOutput(JSON.stringify({
         success: true,
@@ -138,6 +208,7 @@ function doPost(e) {
         updateMode: updateMode,
         matchedBy: matchedBy,
         addedTabNames: addedTabNames,
+        syncedTabs: syncedTabs,
         fileName: fileName,
         folderUrl: folder.getUrl()
       })).setMimeType(ContentService.MimeType.JSON);
@@ -146,13 +217,44 @@ function doPost(e) {
     // 6. Otherwise, it is a brand new spreadsheet:
     var sheetId = newSheetFile.id;
     var sheetUrl = "https://docs.google.com/spreadsheets/d/" + sheetId + "/edit";
+    var initialTabUrl = sheetUrl;
+    var initialSyncedTabs = [];
+
+    try {
+      if (typeof SpreadsheetApp !== "undefined") {
+        var createdSs = SpreadsheetApp.openById(sheetId);
+        var createdSheets = createdSs.getSheets();
+        for (var cIdx = 0; cIdx < createdSheets.length; cIdx++) {
+          var cSheet = createdSheets[cIdx];
+          var cDir = (sheetDirectives && sheetDirectives[cIdx]) ? sheetDirectives[cIdx] : null;
+          if (cDir && cDir.desiredTabName) {
+            var fullCleanName = String(cDir.desiredTabName).replace(/[\\/?*\[\]:]/g, "-").trim();
+            if (fullCleanName.length > 90) fullCleanName = fullCleanName.substring(0, 90).trim();
+            if (fullCleanName && cSheet.getName() !== fullCleanName && !createdSs.getSheetByName(fullCleanName)) {
+              try { cSheet.setName(fullCleanName); } catch (eRenInit) {}
+            }
+          }
+          initialSyncedTabs.push({
+            index: cIdx,
+            optionId: cDir ? cDir.optionId : null,
+            tabName: cSheet.getName(),
+            gid: cSheet.getSheetId(),
+            skippedExisting: false
+          });
+        }
+        if (createdSheets.length > 0) {
+          initialTabUrl = sheetUrl + "#gid=" + createdSheets[0].getSheetId();
+        }
+      }
+    } catch (errInitMeta) {}
 
     return ContentService.createTextOutput(JSON.stringify({
       success: true,
       sheetUrl: sheetUrl,
-      tabUrl: sheetUrl,
+      tabUrl: initialTabUrl,
       fileId: sheetId,
       isUpdated: false,
+      syncedTabs: initialSyncedTabs,
       folderUrl: folder.getUrl(),
       fileName: fileName
     })).setMimeType(ContentService.MimeType.JSON);
@@ -252,6 +354,41 @@ function fileMatchesInqToken(fName, inqDigits, strippedDigits) {
   return false;
 }
 
+function normalizeComparableTabName(rawName) {
+  return String(rawName || "")
+    .replace(/[\\/?*\[\]:]/g, "-")
+    .replace(/^(updated|new)(\s*\(\d+\))?\s*-\s*/i, "")
+    .replace(/\s*\(\d+\)\s*$/, "")
+    .trim()
+    .toLowerCase();
+}
+
+function findMatchingExistingSheetTab(existingSheets, candidateNames, allowSingleInitialFallback) {
+  if (!existingSheets || existingSheets.length === 0) return null;
+  var normCandidates = [];
+  for (var i = 0; i < candidateNames.length; i++) {
+    var c = normalizeComparableTabName(candidateNames[i]);
+    if (c) {
+      normCandidates.push(c);
+      if (c.length > 31) normCandidates.push(c.substring(0, 31).trim());
+    }
+  }
+  for (var s = existingSheets.length - 1; s >= 0; s--) {
+    var sh = existingSheets[s];
+    var shNorm = normalizeComparableTabName(sh.getName());
+    if (!shNorm) continue;
+    for (var m = 0; m < normCandidates.length; m++) {
+      if (shNorm === normCandidates[m] || (shNorm.length >= 25 && normCandidates[m].indexOf(shNorm) === 0)) {
+        return sh;
+      }
+    }
+  }
+  if (allowSingleInitialFallback && existingSheets.length === 1) {
+    return existingSheets[0];
+  }
+  return null;
+}
+
 /**
  * Generate a collision-free tab name inside targetSpreadsheet (respects 100-char Google Sheets limit).
  */
@@ -282,7 +419,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
     message: "BP Travel Google Sheets API is running!",
-    version: "3.1-smart-drive-match-and-new-tab"
+    version: "4.0-smart-per-option-delta-sync"
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

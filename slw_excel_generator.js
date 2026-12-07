@@ -862,6 +862,14 @@
             childExtraMix: null,
             childShareMix: null
         };
+        const resolvedPricingAdj = costing.pricingAdj || pkg.pricingAdj || parentDoc.pricingAdj || {};
+        const adjSettings = resolvedPricingAdj.settings || {};
+        const adjCards = resolvedPricingAdj.cardMarkups || {};
+        const fallbackGlobalMarkup = parseFloat(adjSettings.markup) || parentDoc.markup3 || 18;
+        const resolvedM3 = pkg.markup3 ?? (parseFloat(adjCards['3star']?.adult?.pct) || fallbackGlobalMarkup);
+        const resolvedMMix = pkg.markupMix ?? (parseFloat(adjCards['mix']?.adult?.pct) || fallbackGlobalMarkup);
+        const resolvedM4 = pkg.markup4 ?? (parseFloat(adjCards['4star']?.adult?.pct) || fallbackGlobalMarkup);
+
         return {
             ...parentDoc,
             ...costing,
@@ -872,22 +880,32 @@
             travelMonth: parentDoc.travelMonth || pkg.travelMonth,
             travelYear: parentDoc.travelYear || pkg.travelYear,
             travelMonthDate: parentDoc.travelMonthDate || pkg.travelMonthDate || parentDoc.date,
-            monthDate: parentDoc.travelMonthDate || pkg.travelMonthDate || parentDoc.date,
+            monthDate: parentDoc.travelMonthDate || pkg.travelMonthDate || parentDoc.monthDate || parentDoc.date,
             date: parentDoc.date || pkg.date,
             quotationDate: parentDoc.quotationDate || pkg.quotationDate || parentDoc.date,
             title: pkg.title || parentDoc.title || 'Tour Quotation',
             packageName: pkg.packageName || (`Option ${idx + 1}`),
+            roe: pkg.roe || parseFloat(adjSettings.lkrRate) || parentDoc.roe || 10.8,
+            markup3: resolvedM3,
+            markupMix: resolvedMMix,
+            markup4: resolvedM4,
+            markupChildExtra3: pkg.markupChildExtra3 ?? (parseFloat(adjCards['3star']?.child_extra?.pct) || resolvedM3),
+            markupChildShare3: pkg.markupChildShare3 ?? (parseFloat(adjCards['3star']?.child_sharing?.pct) || resolvedM3),
+            markupChildExtraMix: pkg.markupChildExtraMix ?? (parseFloat(adjCards['mix']?.child_extra?.pct) || resolvedMMix),
+            markupChildShareMix: pkg.markupChildShareMix ?? (parseFloat(adjCards['mix']?.child_sharing?.pct) || resolvedMMix),
+            markupChildExtra4: pkg.markupChildExtra4 ?? (parseFloat(adjCards['4star']?.child_extra?.pct) || resolvedM4),
+            markupChildShare4: pkg.markupChildShare4 ?? (parseFloat(adjCards['4star']?.child_sharing?.pct) || resolvedM4),
             pax: pkg.pax || parentDoc.pax,
             paxText: pkg.paxText || parentDoc.paxText,
-            transferPax: pkg.transferPax || costing.transferPax || parentDoc.transferPax || parentDoc.pax,
-            hotelDivisor: pkg.hotelDivisor || costing.hotelDivisor || parentDoc.hotelDivisor || 2,
+            transferPax: pkg.transferPax || costing.transferPax || Number(adjSettings.numPeopleTransfer) || parentDoc.transferPax || parentDoc.pax,
+            hotelDivisor: pkg.hotelDivisor || costing.hotelDivisor || Number(adjSettings.numPeopleHotel) || parentDoc.hotelDivisor || 2,
             cities: normCities,
             tours: (Array.isArray(costing.availableTours) ? costing.availableTours : (Array.isArray(pkg.tours) ? pkg.tours : (Array.isArray(parentDoc.tours) ? parentDoc.tours : []))).filter(t => t && t.selected !== false),
             transfers: (Array.isArray(costing.availableTransfers) ? costing.availableTransfers : (Array.isArray(pkg.transfers) ? pkg.transfers : (Array.isArray(parentDoc.transfers) ? parentDoc.transfers : []))).filter(t => t && t.selected !== false),
             days: pkg.itinerary?.days || costing.days || pkg.days || null,
             itinerary: pkg.itinerary || parentDoc.itinerary,
             rates: cleanRates,
-            pricingAdj: costing.pricingAdj || pkg.pricingAdj || parentDoc.pricingAdj,
+            pricingAdj: resolvedPricingAdj,
             pricingSummary: pkg.pricingSummary || parentDoc.pricingSummary,
             hasMix: resolvedHasMix,
             isTplActive: costing.isTplActive !== undefined ? costing.isTplActive : (pkg.isTplActive !== undefined ? pkg.isTplActive : parentDoc.isTplActive),
@@ -2833,12 +2851,12 @@
 
         const existingSheetNames = new Set();
 
-        // Multi-Package Support: If packages array has multiple options, create a separate native tab for each option!
-        if (payload && payload.packages && Array.isArray(payload.packages) && payload.packages.length > 1) {
+        // Multi-Package & Delta-Option Support: Create a separate native tab for each targeted option!
+        if (payload && payload.packages && Array.isArray(payload.packages) && payload.packages.length >= 1 && (payload.packages.length > 1 || payload.forcePackageTabs === true)) {
             for (let i = 0; i < payload.packages.length; i++) {
                 const pkg = payload.packages[i];
                 const pkgPayload = normalizePackagePayload(payload, pkg, i);
-                const tabLabel = pkg.packageName || (`Option ${i + 1} - ` + (pkg.title || 'Tour'));
+                const tabLabel = pkg._excelTabLabel || pkg.packageName || (`Option ${i + 1} - ` + (pkg.title || 'Tour'));
                 await addCostingWorksheetToWorkbook(wb, pkgPayload, tabLabel, existingSheetNames);
             }
         } else {
@@ -2955,7 +2973,9 @@
             sheetId: sheetId,
             inq: payload.inq || null,
             title: payload.title || null,
-            updateMode: options.updateMode || payload.updateMode || 'append_new_tab'
+            updateMode: options.updateMode || payload.updateMode || 'append_new_tab',
+            sheetDirectives: options.sheetDirectives || payload.sheetDirectives || null,
+            legacyCheckExistingTabs: Boolean(options.legacyCheckExistingTabs || payload.legacyCheckExistingTabs)
         };
 
         const response = await fetch(webhookUrl, {

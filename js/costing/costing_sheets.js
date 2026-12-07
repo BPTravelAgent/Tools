@@ -55,28 +55,483 @@
             const parsed = raw ? JSON.parse(raw) : null;
             return {
                 byInq: (parsed && typeof parsed.byInq === 'object' && parsed.byInq) ? parsed.byInq : {},
-                byFileName: (parsed && typeof parsed.byFileName === 'object' && parsed.byFileName) ? parsed.byFileName : {}
+                byFileName: (parsed && typeof parsed.byFileName === 'object' && parsed.byFileName) ? parsed.byFileName : {},
+                syncByInq: (parsed && typeof parsed.syncByInq === 'object' && parsed.syncByInq) ? parsed.syncByInq : {}
             };
         } catch(e) {
-            return { byInq: {}, byFileName: {} };
+            return { byInq: {}, byFileName: {}, syncByInq: {} };
         }
     }
 
-    function rememberGoogleSheetUrl(inqRef, fileName, sheetUrl) {
+    function rememberGoogleSheetUrl(inqRef, fileName, sheetUrl, syncState = null) {
         const cleanUrl = stripSheetUrlHash(sheetUrl);
-        if (!cleanUrl) return;
+        if (!cleanUrl && !syncState) return;
         try {
             const reg = readSheetRegistry();
-            normalizeSheetInqVariants(inqRef).forEach(k => {
-                reg.byInq[k] = cleanUrl;
-            });
-            if (fileName) {
-                const fKey = String(fileName).trim().toLowerCase();
-                if (fKey) reg.byFileName[fKey] = cleanUrl;
+            const variants = normalizeSheetInqVariants(inqRef);
+            if (cleanUrl) {
+                variants.forEach(k => {
+                    reg.byInq[k] = cleanUrl;
+                });
+                if (fileName) {
+                    const fKey = String(fileName).trim().toLowerCase();
+                    if (fKey) reg.byFileName[fKey] = cleanUrl;
+                }
+            }
+            if (syncState && typeof syncState === 'object') {
+                variants.forEach(k => {
+                    reg.syncByInq[k] = syncState;
+                });
             }
             localStorage.setItem(SLW_GOOGLE_SHEET_REGISTRY_KEY, JSON.stringify(reg));
         } catch(e) {}
     }
+
+    // ── SMART PER-OPTION FINGERPRINT & DELTA SYNC ENGINE ──
+    function _slwToNum(val, fallback = 0) {
+        if (val === null || val === undefined || val === '') return fallback;
+        const n = typeof val === 'number' ? val : parseFloat(String(val).replace(/,/g, '').trim());
+        return Number.isFinite(n) ? (Math.round(n * 100) / 100) : fallback;
+    }
+
+    function _slwToLkrInt(val) {
+        if (val === null || val === undefined || val === '') return 0;
+        const cleaned = typeof cleanLkrNumber === 'function'
+            ? cleanLkrNumber(String(val))
+            : String(val).replace(/[^0-9.]/g, '');
+        const digits = String(cleaned || '').replace(/,/g, '').trim();
+        const n = parseFloat(digits);
+        return Number.isFinite(n) ? Math.round(n) : 0;
+    }
+
+    function _slwCanonicalizeValue(val) {
+        if (val === null || val === undefined) return null;
+        if (typeof val === 'boolean') return val;
+        if (typeof val === 'number') return Number.isFinite(val) ? (Math.round(val * 100) / 100) : 0;
+        if (typeof val === 'string') {
+            const trimmed = val.trim();
+            if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+                return Math.round(parseFloat(trimmed) * 100) / 100;
+            }
+            return trimmed.replace(/\s+/g, ' ');
+        }
+        if (Array.isArray(val)) {
+            return val.map(_slwCanonicalizeValue);
+        }
+        if (typeof val === 'object') {
+            const sorted = {};
+            Object.keys(val).sort().forEach(k => {
+                if (k === 'updatedAt' || k === 'createdAt' || k === '_excelTabLabel') return;
+                const v = val[k];
+                if (v !== undefined) {
+                    sorted[k] = _slwCanonicalizeValue(v);
+                }
+            });
+            return sorted;
+        }
+        return String(val);
+    }
+
+    function _slwHashStringHex(str) {
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < str.length; i++) {
+            const ch = str.charCodeAt(i);
+            h1 ^= ch;
+            h1 = Math.imul(h1, 0x01000193);
+            h2 ^= (ch + (i & 0xff));
+            h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        const hex1 = (h1 >>> 0).toString(16).padStart(8, '0');
+        const hex2 = (h2 >>> 0).toString(16).padStart(8, '0');
+        return 'fp_' + hex1 + hex2;
+    }
+
+    function computeCostingOptionFingerprint(optOrPkg, parentContext = null) {
+        const opt = optOrPkg || {};
+        const parent = parentContext || {};
+        const optCosting = opt.costing || {};
+        const parentCosting = parent.costing || {};
+
+        const rawCities = Array.isArray(optCosting.availableCities) ? optCosting.availableCities
+            : (Array.isArray(opt.availableCities) ? opt.availableCities
+                : (Array.isArray(opt.cities) ? opt.cities
+                    : (Array.isArray(parentCosting.availableCities) ? parentCosting.availableCities
+                        : (Array.isArray(parent.cities) ? parent.cities : []))));
+        const rawTours = Array.isArray(optCosting.availableTours) ? optCosting.availableTours
+            : (Array.isArray(opt.availableTours) ? opt.availableTours
+                : (Array.isArray(opt.tours) ? opt.tours
+                    : (Array.isArray(parentCosting.availableTours) ? parentCosting.availableTours
+                        : (Array.isArray(parent.tours) ? parent.tours : []))));
+        const rawTransfers = Array.isArray(optCosting.availableTransfers) ? optCosting.availableTransfers
+            : (Array.isArray(opt.availableTransfers) ? opt.availableTransfers
+                : (Array.isArray(opt.transfers) ? opt.transfers
+                    : (Array.isArray(parentCosting.availableTransfers) ? parentCosting.availableTransfers
+                        : (Array.isArray(parent.transfers) ? parent.transfers : []))));
+
+        const selectedCities = rawCities.filter(c => c && c.selected !== false).map(c => _slwCanonicalizeValue(c));
+        const selectedTours = rawTours.filter(t => t && t.selected !== false).map(t => _slwCanonicalizeValue(t));
+        const selectedTransfers = rawTransfers.filter(t => t && t.selected !== false).map(t => _slwCanonicalizeValue(t));
+
+        const adj = optCosting.pricingAdj || opt.pricingAdj || parentCosting.pricingAdj || parent.pricingAdj || {};
+        const adjS = adj.settings || {};
+        const cards = adj.cardMarkups || {};
+        const sum = opt.pricingSummary || parent.pricingSummary || {};
+        const rates = opt.rates || optCosting.rates || parent.rates || {};
+
+        const transferPax = _slwToNum(opt.transferPax ?? optCosting.transferPax ?? adjS.numPeopleTransfer ?? opt.pax ?? parent.transferPax ?? parent.pax, 2);
+        const hotelDivisor = _slwToNum(opt.hotelDivisor ?? optCosting.hotelDivisor ?? adjS.numPeopleHotel ?? parent.hotelDivisor, 2);
+        const roe = _slwToNum(opt.roe ?? adjS.lkrRate ?? parent.roe, 10.8);
+        const defMarkup = _slwToNum(adjS.markup ?? opt.markup3 ?? parent.markup3, 18);
+        const m3 = _slwToNum(opt.markup3 ?? cards['3star']?.adult?.pct ?? defMarkup, defMarkup);
+        const mMix = _slwToNum(opt.markupMix ?? cards['mix']?.adult?.pct ?? defMarkup, defMarkup);
+        const m4 = _slwToNum(opt.markup4 ?? cards['4star']?.adult?.pct ?? defMarkup, defMarkup);
+
+        const isTpl = Boolean(opt.isTplActive ?? optCosting.isTplActive ?? adjS.isTplActive ?? parent.isTplActive ?? false);
+        const tplTuple = isTpl ? [
+            _slwToNum(opt.tplRoomsCount ?? optCosting.tplRoomsCount ?? adjS.tplRoomsCount ?? parent.tplRoomsCount, 1),
+            _slwToNum(opt.totalRoomsCount ?? optCosting.totalRoomsCount ?? adjS.totalRoomsCount ?? parent.totalRoomsCount, 1),
+            _slwToNum(opt.tplRate3 ?? optCosting.tplRate3 ?? adjS.tplRate3 ?? parent.tplRate3, 800),
+            _slwToNum(opt.tplRate4 ?? optCosting.tplRate4 ?? adjS.tplRate4 ?? parent.tplRate4, 1000),
+            _slwToNum(opt.tplRate5 ?? optCosting.tplRate5 ?? adjS.tplRate5 ?? parent.tplRate5, 1200)
+        ] : null;
+
+        const incExtra = Boolean(opt.includeChildExtraBed ?? optCosting.includeChildExtraBed ?? adjS.includeChildExtraBed ?? sum.includeChildExtraBed ?? parent.includeChildExtraBed ?? false);
+        const incShare = Boolean(opt.includeChildSharingBed ?? optCosting.includeChildSharingBed ?? adjS.includeChildSharingBed ?? sum.includeChildSharingBed ?? parent.includeChildSharingBed ?? false);
+        const hasMix = resolveSheetMixActive(
+            { hasMix: optCosting.hasMix ?? opt.hasMix ?? (typeof sum.hasMix === 'boolean' ? sum.hasMix : undefined) },
+            rates,
+            rawCities
+        );
+
+        const canonicalPayload = {
+            cities: selectedCities,
+            tours: selectedTours,
+            transfers: selectedTransfers,
+            pax: [transferPax, hotelDivisor],
+            roe: roe,
+            markups: [m3, mMix, m4],
+            extras: [
+                _slwToNum(adjS.guidePricePerDay, 0), _slwToNum(adjS.guideDays, 0),
+                _slwToNum(adjS.waterPricePerDay, 0), _slwToNum(adjS.waterDays, 0),
+                _slwToNum(adjS.mealPricePerDay, 0), _slwToNum(adjS.mealDays, 0),
+                _slwToNum(adjS.adultManualMarkup, 0),
+                _slwToNum(adjS.childExtraBedManualMarkup, 0),
+                _slwToNum(adjS.childSharingManualMarkup, 0)
+            ],
+            tpl: tplTuple,
+            childBeds: [incExtra, incShare],
+            hasMix: hasMix,
+            overrides: _slwCanonicalizeValue(adj.customFinalPriceOverrides || {}),
+            rates: {
+                p3: _slwToLkrInt(rates.p3 || sum.prices3Star?.adult),
+                pMix: hasMix ? _slwToLkrInt(rates.pMix || sum.pricesMix?.adult) : 0,
+                p4: _slwToLkrInt(rates.p4 || sum.prices4Star?.adult),
+                cExtra3: incExtra ? _slwToLkrInt(rates.childExtra3 || rates.p3ChildExtra || sum.prices3Star?.childExtra) : 0,
+                cShare3: incShare ? _slwToLkrInt(rates.childShare3 || rates.p3ChildShare || sum.prices3Star?.childShare) : 0,
+                cExtraMix: (hasMix && incExtra) ? _slwToLkrInt(rates.childExtraMix || rates.pMixChildExtra || sum.pricesMix?.childExtra) : 0,
+                cShareMix: (hasMix && incShare) ? _slwToLkrInt(rates.childShareMix || rates.pMixChildShare || sum.pricesMix?.childShare) : 0,
+                cExtra4: incExtra ? _slwToLkrInt(rates.childExtra4 || rates.p4ChildExtra || sum.prices4Star?.childExtra) : 0,
+                cShare4: incShare ? _slwToLkrInt(rates.childShare4 || rates.p4ChildShare || sum.prices4Star?.childShare) : 0
+            }
+        };
+
+        return _slwHashStringHex(JSON.stringify(canonicalPayload));
+    }
+
+    function buildSheetSyncBaselineFromPackages(packagesList, parentDoc = null, sheetUrl = null) {
+        const cleanUrl = stripSheetUrlHash(sheetUrl || parentDoc?.googleSheetUrl);
+        const nowIso = new Date().toISOString();
+        let normList = [];
+        if (Array.isArray(packagesList) && packagesList.length >= 1) {
+            normList = packagesList.map((pkg, idx) => ({
+                slotIndex: idx,
+                optionId: String(pkg.id || ('opt_' + (idx + 1))),
+                packageName: String(pkg.packageName || (`Option ${String(idx + 1).padStart(2, '0')}`)).trim(),
+                hash: computeCostingOptionFingerprint(pkg, parentDoc),
+                tabName: String(pkg.packageName || (`Option ${String(idx + 1).padStart(2, '0')}`)).trim(),
+                gid: null,
+                syncedAt: nowIso
+            }));
+        } else if (parentDoc) {
+            const pName = String(parentDoc.packageName || parentDoc.title || 'Option 01 - Standard').trim();
+            normList = [{
+                slotIndex: 0,
+                optionId: String(parentDoc.activePackageId || parentDoc.activeOptionId || 'opt_1'),
+                packageName: pName,
+                hash: computeCostingOptionFingerprint(parentDoc, parentDoc),
+                tabName: pName,
+                gid: null,
+                syncedAt: nowIso
+            }];
+        }
+        return {
+            sheetUrl: cleanUrl || null,
+            updatedAt: nowIso,
+            options: normList
+        };
+    }
+
+    function findExistingGoogleSheetSyncState(inqRef, docData = null) {
+        if (docData && docData.googleSheetSyncState && Array.isArray(docData.googleSheetSyncState.options)) {
+            return docData.googleSheetSyncState;
+        }
+        if (typeof activeLoadedInqData !== 'undefined' && activeLoadedInqData && activeLoadedInqData.googleSheetSyncState) {
+            if (!inqRef || inqReferencesMatch(activeLoadedInqData.inq, inqRef)) {
+                return activeLoadedInqData.googleSheetSyncState;
+            }
+        }
+        const variants = normalizeSheetInqVariants(inqRef);
+        const docPrefix = (typeof SLW_INQ_DOC_PREFIX !== 'undefined') ? SLW_INQ_DOC_PREFIX : 'SLW_INQ_DOC_';
+        for (const v of variants) {
+            try {
+                const raw = localStorage.getItem(docPrefix + v);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.googleSheetSyncState && Array.isArray(parsed.googleSheetSyncState.options)) {
+                        return parsed.googleSheetSyncState;
+                    }
+                }
+            } catch(e) {}
+        }
+        const reg = readSheetRegistry();
+        for (const v of variants) {
+            if (reg.syncByInq && reg.syncByInq[v] && Array.isArray(reg.syncByInq[v].options)) {
+                return reg.syncByInq[v];
+            }
+        }
+        return null;
+    }
+
+    function _slwNormOptLabel(name) {
+        return String(name || '').trim().toLowerCase().replace(/^(updated|new)\s*-\s*/i, '').replace(/\s+/g, ' ');
+    }
+
+    function _slwBuildUpdatedTabName(rawOptName) {
+        const cleanBase = String(rawOptName || 'Option').trim().replace(/^(updated|new)(\s*\(\d+\))?\s*-\s*/i, '').trim() || 'Option';
+        return 'Updated - ' + cleanBase;
+    }
+
+    function computeSheetSyncPlan(payload, existingSyncState, hasExistingSheetUrl, forceAll = false) {
+        const rawPackages = (Array.isArray(payload.packages) && payload.packages.length >= 1)
+            ? payload.packages
+            : [{
+                id: payload.activeOptionId || payload.activePackageId || 'opt_1',
+                packageName: payload.packageName || payload.title || 'Option 01 - Standard',
+                title: payload.title,
+                pax: payload.pax,
+                transferPax: payload.transferPax,
+                hotelDivisor: payload.hotelDivisor,
+                paxText: payload.paxText,
+                roe: payload.roe,
+                hasMix: payload.hasMix,
+                hasChildPrices: payload.hasChildPrices,
+                includeChildExtraBed: payload.includeChildExtraBed,
+                includeChildSharingBed: payload.includeChildSharingBed,
+                isTplActive: payload.isTplActive,
+                tplRoomsCount: payload.tplRoomsCount,
+                totalRoomsCount: payload.totalRoomsCount,
+                tplRate3: payload.tplRate3,
+                tplRate4: payload.tplRate4,
+                tplRate5: payload.tplRate5,
+                markup3: payload.markup3,
+                markupMix: payload.markupMix,
+                markup4: payload.markup4,
+                childExtraLabel: payload.childExtraLabel,
+                childShareLabel: payload.childShareLabel,
+                costing: {
+                    hasMix: payload.hasMix,
+                    availableCities: payload.cities || [],
+                    availableTours: payload.tours || [],
+                    availableTransfers: payload.transfers || [],
+                    pricingAdj: payload.pricingAdj || null
+                },
+                rates: payload.rates || {}
+            }];
+
+        const normalizedOpts = rawPackages.map((pkg, idx) => {
+            const fallbackLabel = rawPackages.length === 1 && !pkg.packageName
+                ? (payload.title || 'Option 01 - Standard')
+                : (`Option ${String(idx + 1).padStart(2, '0')}`);
+            const pkgName = String(pkg.packageName || fallbackLabel).trim();
+            return {
+                slotIndex: idx,
+                optionId: String(pkg.id || ('opt_' + (idx + 1))),
+                packageName: pkgName,
+                hash: computeCostingOptionFingerprint(pkg, payload),
+                pkg: pkg
+            };
+        });
+
+        // Case 1: Brand new Google Sheet (never created before)
+        if (!hasExistingSheetUrl) {
+            const allNew = normalizedOpts.map(o => ({
+                ...o,
+                status: 'new',
+                desiredTabName: o.packageName,
+                prevEntry: null
+            }));
+            return {
+                allOptions: allNew,
+                toSync: allNew,
+                unchanged: [],
+                hasExistingSheetUrl: false,
+                isUpToDate: false,
+                legacyCheckExistingTabs: false
+            };
+        }
+
+        // Case 2: Explicit Force Re-generate All Tabs
+        if (forceAll) {
+            const allForced = normalizedOpts.map(o => ({
+                ...o,
+                status: 'modified',
+                desiredTabName: _slwBuildUpdatedTabName(o.packageName),
+                prevEntry: null
+            }));
+            return {
+                allOptions: allForced,
+                toSync: allForced,
+                unchanged: [],
+                hasExistingSheetUrl: true,
+                isUpToDate: false,
+                legacyCheckExistingTabs: false
+            };
+        }
+
+        const prevList = (existingSyncState && Array.isArray(existingSyncState.options)) ? existingSyncState.options : [];
+
+        // Case 3: Legacy INQ that already had a Google Sheet URL before per-option tracking existed
+        if (prevList.length === 0) {
+            const legacyItems = normalizedOpts.map(o => ({
+                ...o,
+                status: 'new',
+                desiredTabName: o.packageName,
+                prevEntry: null
+            }));
+            return {
+                allOptions: legacyItems,
+                toSync: legacyItems,
+                unchanged: [],
+                hasExistingSheetUrl: true,
+                isUpToDate: false,
+                legacyCheckExistingTabs: true
+            };
+        }
+
+        // Case 4: Smart Per-Option Delta Matching (ID -> Normalized Name -> Single-to-Multi Slot 0)
+        const claimedPrevIdx = new Set();
+        const matchedPrevBySlot = new Array(normalizedOpts.length).fill(null);
+
+        // Pass 1: Match by exact optionId
+        normalizedOpts.forEach((opt, i) => {
+            const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && p.optionId && opt.optionId && p.optionId === opt.optionId);
+            if (foundIdx !== -1) {
+                claimedPrevIdx.add(foundIdx);
+                matchedPrevBySlot[i] = prevList[foundIdx];
+            }
+        });
+
+        // Pass 2: Match by normalized packageName
+        normalizedOpts.forEach((opt, i) => {
+            if (matchedPrevBySlot[i]) return;
+            const normTarget = _slwNormOptLabel(opt.packageName);
+            if (!normTarget) return;
+            const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && _slwNormOptLabel(p.packageName) === normTarget);
+            if (foundIdx !== -1) {
+                claimedPrevIdx.add(foundIdx);
+                matchedPrevBySlot[i] = prevList[foundIdx];
+            }
+        });
+
+        // Pass 3: Single-option INQ upgraded to Multi-option INQ (Option 01 at slot 0)
+        if (!matchedPrevBySlot[0] && prevList.length === 1 && !claimedPrevIdx.has(0)) {
+            claimedPrevIdx.add(0);
+            matchedPrevBySlot[0] = prevList[0];
+        }
+
+        const evaluated = normalizedOpts.map((opt, i) => {
+            const prev = matchedPrevBySlot[i];
+            if (prev) {
+                if (prev.hash === opt.hash) {
+                    return {
+                        ...opt,
+                        status: 'unchanged',
+                        desiredTabName: prev.tabName || opt.packageName,
+                        prevEntry: prev
+                    };
+                }
+                return {
+                    ...opt,
+                    status: 'modified',
+                    desiredTabName: _slwBuildUpdatedTabName(opt.packageName),
+                    prevEntry: prev
+                };
+            }
+            return {
+                ...opt,
+                status: 'new',
+                desiredTabName: opt.packageName,
+                prevEntry: null
+            };
+        });
+
+        const toSync = evaluated.filter(e => e.status !== 'unchanged');
+        const unchanged = evaluated.filter(e => e.status === 'unchanged');
+
+        return {
+            allOptions: evaluated,
+            toSync: toSync,
+            unchanged: unchanged,
+            hasExistingSheetUrl: true,
+            isUpToDate: toSync.length === 0,
+            legacyCheckExistingTabs: false
+        };
+    }
+
+    function buildNextSyncStateAfterExport(syncPlan, exportResult, cleanSheetUrl) {
+        const nowIso = new Date().toISOString();
+        const syncedTabsFromServer = Array.isArray(exportResult?.syncedTabs) ? exportResult.syncedTabs : [];
+        const addedNamesFromServer = Array.isArray(exportResult?.addedTabNames) ? exportResult.addedTabNames : [];
+
+        let syncCursor = 0;
+        const nextOptions = syncPlan.allOptions.map(item => {
+            if (item.status === 'unchanged' && item.prevEntry) {
+                return {
+                    slotIndex: item.slotIndex,
+                    optionId: item.optionId,
+                    packageName: item.packageName,
+                    hash: item.hash,
+                    tabName: item.prevEntry.tabName || item.packageName,
+                    gid: item.prevEntry.gid ?? null,
+                    syncedAt: item.prevEntry.syncedAt || nowIso
+                };
+            }
+            const serverEntry = syncedTabsFromServer[syncCursor] || null;
+            const resolvedTabName = serverEntry?.tabName || addedNamesFromServer[syncCursor] || item.desiredTabName || item.packageName;
+            const resolvedGid = serverEntry?.gid ?? null;
+            syncCursor++;
+            return {
+                slotIndex: item.slotIndex,
+                optionId: item.optionId,
+                packageName: item.packageName,
+                hash: item.hash,
+                tabName: resolvedTabName,
+                gid: resolvedGid,
+                syncedAt: nowIso
+            };
+        });
+
+        return {
+            sheetUrl: cleanSheetUrl,
+            updatedAt: nowIso,
+            options: nextOptions
+        };
+    }
+
+    window.slwComputeCostingOptionFingerprint = computeCostingOptionFingerprint;
+    window.slwBuildSheetSyncBaselineFromPackages = buildSheetSyncBaselineFromPackages;
+    window.slwFindExistingGoogleSheetSyncState = findExistingGoogleSheetSyncState;
 
     function findExistingGoogleSheetUrl(inqRef, expectedFileName = '') {
         if (typeof activeLoadedInqData !== 'undefined' && activeLoadedInqData && activeLoadedInqData.googleSheetUrl) {
@@ -131,7 +586,7 @@
                 if (snap.exists) {
                     const d = snap.data();
                     if (d && d.googleSheetUrl) {
-                        rememberGoogleSheetUrl(v, null, d.googleSheetUrl);
+                        rememberGoogleSheetUrl(v, null, d.googleSheetUrl, d.googleSheetSyncState || null);
                         return stripSheetUrlHash(d.googleSheetUrl);
                     }
                 }
@@ -330,6 +785,7 @@
             options: itineraryPayload.options,
             inclusions: itineraryPayload.inclusions,
             exclusions: itineraryPayload.exclusions,
+            pricingAdj: typeof captureAllPricingAdjustments === 'function' ? captureAllPricingAdjustments() : null,
             rates: {
                 p3: cleanLkrNumber(p3Text),
                 pMix: isMixActive ? cleanLkrNumber(pMixText) : null,
@@ -342,6 +798,20 @@
                 childShare4: cShare4
             }
         };
+
+        const matchedLoadedDoc = (typeof activeLoadedInqData !== 'undefined' && activeLoadedInqData && inqReferencesMatch(activeLoadedInqData.inq, inq))
+            ? activeLoadedInqData
+            : null;
+        const singleWsOpt = (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length === 1)
+            ? window.costingOptionsList[0]
+            : null;
+        const singleLoadedPkg = (matchedLoadedDoc && Array.isArray(matchedLoadedDoc.packages) && matchedLoadedDoc.packages.length === 1)
+            ? matchedLoadedDoc.packages[0]
+            : null;
+        costingPayload.activeOptionId = singleWsOpt?.id || (typeof activeLoadedPackageId !== 'undefined' ? activeLoadedPackageId : null) || singleLoadedPkg?.id || 'opt_1';
+        if (singleWsOpt?.name || singleLoadedPkg?.packageName) {
+            costingPayload.packageName = singleWsOpt?.name || singleLoadedPkg?.packageName;
+        }
 
         if (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 1) {
             if (typeof snapshotCurrentCostingOption === 'function') snapshotCurrentCostingOption();
@@ -404,11 +874,12 @@
             costingPayload.packages = activeLoadedInqData.packages;
         }
 
-        // Locate existing Google Sheet URL (matching normalized INQ, active doc, index, localStorage, or doc filename)
+        // Locate existing Google Sheet URL & per-option sync state
         const expectedFileName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
             ? window.SlwExcelGenerator.buildCostingDocFilename(costingPayload)
             : '';
         costingPayload.googleSheetUrl = findExistingGoogleSheetUrl(inq, expectedFileName);
+        costingPayload.googleSheetSyncState = findExistingGoogleSheetSyncState(inq, matchedLoadedDoc);
 
         return costingPayload;
     }
@@ -517,7 +988,7 @@
         };
     }
 
-    function showExistingSheetActionDialog(inqKey, existingUrl, onAddNewTab) {
+    function showExistingSheetActionDialog(inqKey, existingUrl, syncPlan, onSmartSync, onForceAllSync = null) {
         const old = document.getElementById('slwExistingSheetChoiceModal');
         if (old) old.remove();
 
@@ -526,6 +997,68 @@
         overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;';
         const safeInq = String(inqKey || '').replace(/</g, '&lt;');
         const safeUrl = String(existingUrl || '').replace(/"/g, '&quot;');
+        const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const isUpToDate = Boolean(syncPlan && syncPlan.isUpToDate && !syncPlan.legacyCheckExistingTabs);
+        const toSyncList = (syncPlan && Array.isArray(syncPlan.toSync)) ? syncPlan.toSync : [];
+        const unchangedList = (syncPlan && Array.isArray(syncPlan.unchanged)) ? syncPlan.unchanged : [];
+
+        let planStatusHtml = '';
+        if (isUpToDate) {
+            planStatusHtml = `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                    <div class="font-extrabold flex items-center gap-1.5 text-emerald-800">
+                        <i class="fas fa-check-circle text-emerald-600"></i>
+                        <span>All ${syncPlan.allOptions.length} Option(s) Already Synced &amp; Up-to-Date!</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-700 leading-relaxed">No new options or costing changes detected. Opening directly avoids creating duplicate tabs.</p>
+                </div>
+            `;
+        } else if (toSyncList.length > 0 && !syncPlan?.legacyCheckExistingTabs) {
+            const itemsHtml = toSyncList.map(it => {
+                const isMod = it.status === 'modified';
+                const badge = isMod
+                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-black text-[10px]">UPDATED</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-black text-[10px]">NEW</span>';
+                return `<div class="flex items-center gap-1.5 truncate">${badge} <span class="font-bold text-gray-800 truncate">${escHtml(it.desiredTabName)}</span></div>`;
+            }).join('');
+            const skipNote = unchangedList.length > 0
+                ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 text-[11px] text-gray-600 font-semibold"><i class="fas fa-forward text-teal-600 mr-1"></i>Skipping ${unchangedList.length} unchanged option(s): ${escHtml(unchangedList.map(u => u.packageName).join(', '))}</div>`
+                : '';
+            planStatusHtml = `
+                <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs space-y-1.5">
+                    <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
+                        <i class="fas fa-bolt text-amber-600"></i>
+                        <span>Smart Sync Ready (${toSyncList.length} Option${toSyncList.length > 1 ? 's' : ''} to Generate):</span>
+                    </div>
+                    <div class="space-y-1">${itemsHtml}</div>
+                    ${skipNote}
+                </div>
+            `;
+        }
+
+        const actionsHtml = isUpToDate
+            ? `
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>Open Existing Google Sheet Directly</span>
+                </a>
+                ${typeof onForceAllSync === 'function' ? `
+                <button type="button" id="slwChoiceForceAllBtn" class="w-full py-2 px-3 bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-redo-alt text-[10px]"></i>
+                    <span>Force Re-generate All Option Tabs Anyway</span>
+                </button>` : ''}
+            `
+            : `
+                <button type="button" id="slwChoiceAddNewTabBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>${toSyncList.length > 0 && !syncPlan?.legacyCheckExistingTabs ? `Sync Only New / Changed Option${toSyncList.length > 1 ? 's' : ''} (${toSyncList.length})` : 'Sync New / Changed Options to Sheet'}</span>
+                </button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>Open Existing Google Sheet Directly</span>
+                </a>
+            `;
 
         overlay.innerHTML = `
             <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full p-5 space-y-4">
@@ -533,21 +1066,15 @@
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg shrink-0"><i class="fab fa-google-drive"></i></div>
                         <div>
-                            <h4 class="text-base font-extrabold text-gray-900">Google Sheet Already Exists (${safeInq})</h4>
-                            <p class="text-xs text-gray-500">Choose whether to open the existing sheet or add a "New" tab inside it.</p>
+                            <h4 class="text-base font-extrabold text-gray-900">Google Sheet (${safeInq})</h4>
+                            <p class="text-xs text-gray-500">${isUpToDate ? 'Already generated — unchanged options are never duplicated.' : 'Only new or modified options will be generated.'}</p>
                         </div>
                     </div>
                     <button type="button" id="slwChoiceCloseBtn" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-1">✕</button>
                 </div>
+                ${planStatusHtml}
                 <div class="space-y-2.5">
-                    <button type="button" id="slwChoiceAddNewTabBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
-                        <i class="fas fa-plus-circle"></i>
-                        <span>Add Updated "New" Tab Inside Existing Sheet</span>
-                    </button>
-                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
-                        <i class="fas fa-external-link-alt"></i>
-                        <span>Open Existing Google Sheet Directly</span>
-                    </a>
+                    ${actionsHtml}
                 </div>
             </div>
         `;
@@ -562,11 +1089,53 @@
         });
         overlay.querySelector('#slwChoiceAddNewTabBtn')?.addEventListener('click', () => {
             overlay.remove();
-            if (typeof onAddNewTab === 'function') onAddNewTab();
+            if (typeof onSmartSync === 'function') onSmartSync();
+        });
+        overlay.querySelector('#slwChoiceForceAllBtn')?.addEventListener('click', () => {
+            overlay.remove();
+            if (typeof onForceAllSync === 'function') onForceAllSync();
         });
     }
 
-    async function exportCurrentCostingToGoogleSheets(btnEl = null) {
+    function buildDeltaPayloadAndOptions(basePayload, syncPlan, existingSheetUrl) {
+        const deltaPackages = syncPlan.toSync.map(item => ({
+            ...item.pkg,
+            packageName: item.packageName,
+            _excelTabLabel: item.desiredTabName
+        }));
+        const deltaPayload = {
+            ...basePayload,
+            forcePackageTabs: true,
+            packages: deltaPackages
+        };
+        const sheetDirectives = syncPlan.toSync.map(item => ({
+            optionId: item.optionId,
+            slotIndex: item.slotIndex,
+            mode: item.status,
+            packageName: item.packageName,
+            desiredTabName: item.desiredTabName
+        }));
+        const exportOptions = {
+            sheetUrl: existingSheetUrl || null,
+            updateMode: 'smart_delta',
+            sheetDirectives: sheetDirectives,
+            legacyCheckExistingTabs: Boolean(syncPlan.legacyCheckExistingTabs)
+        };
+        return { deltaPayload, exportOptions };
+    }
+
+    function resolveBestExistingTabUrl(cleanBaseUrl, syncState) {
+        if (!cleanBaseUrl) return null;
+        if (syncState && Array.isArray(syncState.options) && syncState.options.length > 0) {
+            const lastWithGid = [...syncState.options].reverse().find(o => o && o.gid !== null && o.gid !== undefined);
+            if (lastWithGid) {
+                return `${cleanBaseUrl}#gid=${lastWithGid.gid}`;
+            }
+        }
+        return cleanBaseUrl;
+    }
+
+    async function exportCurrentCostingToGoogleSheets(btnEl = null, forceAllOptions = false) {
         const isModalOpen = isElementActuallyOpen(document.getElementById('saveQuotationModal'));
         if (isModalOpen) {
             const clientInp = document.getElementById('saveQuotationClientInput')?.value.trim();
@@ -605,31 +1174,42 @@
         if (!payload.googleSheetUrl && payload.inq) {
             payload.googleSheetUrl = await lookupGoogleSheetUrlFromCloud(payload.inq);
         }
+        const existingSyncState = payload.googleSheetSyncState || findExistingGoogleSheetSyncState(payload.inq);
+        const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(payload.googleSheetUrl), forceAllOptions);
 
-        const hasMulti = payload.packages && payload.packages.length > 1;
+        // If all options are already generated and 0 changes were made, open existing sheet directly!
+        if (payload.googleSheetUrl && syncPlan.isUpToDate && !forceAllOptions) {
+            const openUrl = resolveBestExistingTabUrl(stripSheetUrlHash(payload.googleSheetUrl), existingSyncState);
+            const upToDateMsg = `✅ All ${syncPlan.allOptions.length} option(s) for ${payload.inq} are already up-to-date! Opening Google Sheet...`;
+            pendingTab.navigate(openUrl, upToDateMsg);
+            setSheetButtonBusy(btnEl, false);
+            showNotification(upToDateMsg, false, 5000);
+            return;
+        }
+
+        const skippedCount = syncPlan.unchanged.length;
         const statusMsg = payload.googleSheetUrl
-            ? `🟢 Adding "New" tab for ${payload.inq} (${hasMulti ? payload.packages.length + ' Packages' : 'Costing'}) inside existing Google Sheet...`
-            : `🟢 Checking Drive / creating Google Sheet for ${payload.inq || expectedFileName}...`;
+            ? `🟢 Syncing ${syncPlan.toSync.length} new/changed option(s) for ${payload.inq}${skippedCount > 0 ? ` (skipping ${skippedCount} unchanged)` : ''}...`
+            : `🟢 Creating Google Sheet for ${payload.inq || expectedFileName} (${syncPlan.toSync.length} option${syncPlan.toSync.length > 1 ? 's' : ''})...`;
         showNotification(statusMsg, false, 10000);
 
         try {
-            const options = {
-                sheetUrl: payload.googleSheetUrl || null,
-                updateMode: 'append_new_tab'
-            };
-            const result = await window.SlwExcelGenerator.exportToGoogleSheets(payload, webhookUrl, options);
+            const { deltaPayload, exportOptions } = buildDeltaPayloadAndOptions(payload, syncPlan, payload.googleSheetUrl);
+            const result = await window.SlwExcelGenerator.exportToGoogleSheets(deltaPayload, webhookUrl, exportOptions);
             if (result && result.sheetUrl) {
                 const cleanBaseUrl = stripSheetUrlHash(result.sheetUrl);
                 const finalOpenUrl = result.tabUrl || result.sheetUrl;
-                const tabsLabel = Array.isArray(result.addedTabNames) && result.addedTabNames.length > 0
-                    ? result.addedTabNames.join(', ')
-                    : 'New';
+                const nextSyncState = buildNextSyncStateAfterExport(syncPlan, result, cleanBaseUrl);
+                const addedArr = Array.isArray(result.addedTabNames) ? result.addedTabNames : [];
+                const tabsLabel = addedArr.length > 0 ? addedArr.join(', ') : syncPlan.toSync.map(t => t.desiredTabName).join(', ');
                 const notifyMsg = result.isUpdated
-                    ? `✅ Existing Google Sheet (${payload.inq || result.fileName}) updated! Added "${tabsLabel}" tab inside the same sheet.`
+                    ? (addedArr.length === 0 && syncPlan.legacyCheckExistingTabs
+                        ? `✅ Google Sheet (${payload.inq}) already had all option tabs! Linked & opened.`
+                        : `✅ Google Sheet (${payload.inq || result.fileName}) updated! Added: "${tabsLabel}"${skippedCount > 0 ? ` (${skippedCount} unchanged skipped)` : ''}.`)
                     : `✅ Google Sheet created successfully in your Drive!`;
 
                 pendingTab.navigate(finalOpenUrl, notifyMsg);
-                await saveGoogleSheetUrlToInq(payload.inq, cleanBaseUrl, result.fileName || expectedFileName);
+                await saveGoogleSheetUrlToInq(payload.inq, cleanBaseUrl, result.fileName || expectedFileName, nextSyncState);
                 if (typeof renderQuotationHubCards === 'function') renderQuotationHubCards();
                 showNotification(notifyMsg, false, 6000);
             } else {
@@ -646,11 +1226,11 @@
         }
     }
 
-    async function saveGoogleSheetUrlToInq(inqKey, sheetUrl, fileName = '') {
+    async function saveGoogleSheetUrlToInq(inqKey, sheetUrl, fileName = '', syncState = null) {
         const cleanUrl = stripSheetUrlHash(sheetUrl);
         if (!cleanUrl) return;
         if (inqKey || fileName) {
-            rememberGoogleSheetUrl(inqKey, fileName, cleanUrl);
+            rememberGoogleSheetUrl(inqKey, fileName, cleanUrl, syncState);
         }
         if (!inqKey) return;
 
@@ -660,6 +1240,7 @@
 
         if (typeof activeLoadedInqData !== 'undefined' && activeLoadedInqData && inqReferencesMatch(activeLoadedInqData.inq, inqKey)) {
             activeLoadedInqData.googleSheetUrl = cleanUrl;
+            if (syncState) activeLoadedInqData.googleSheetSyncState = syncState;
         }
 
         // 1. Update in local index
@@ -667,6 +1248,7 @@
             inqQuotationIndex.forEach(item => {
                 if (item && normalizeSheetInqVariants(item.inq).some(v => variantSet.has(v))) {
                     item.googleSheetUrl = cleanUrl;
+                    if (syncState) item.googleSheetSyncedCount = Array.isArray(syncState.options) ? syncState.options.length : 0;
                 }
             });
             localStorage.setItem(indexStorageKey, JSON.stringify(inqQuotationIndex));
@@ -681,6 +1263,7 @@
                 try {
                     const parsed = JSON.parse(localRaw);
                     parsed.googleSheetUrl = cleanUrl;
+                    if (syncState) parsed.googleSheetSyncState = syncState;
                     localStorage.setItem(docPrefix + v, JSON.stringify(parsed));
                     if (!updatedLocalDocKey) updatedLocalDocKey = v;
                 } catch(e) {}
@@ -692,7 +1275,9 @@
             try {
                 const cloudDocId = updatedLocalDocKey || (inqQuotationIndex.find(i => i && normalizeSheetInqVariants(i.inq).some(v => variantSet.has(v)))?.inq);
                 if (cloudDocId) {
-                    await db.collection('slw_quotations').doc(cloudDocId).set({ googleSheetUrl: cleanUrl }, { merge: true });
+                    const cloudPatch = { googleSheetUrl: cleanUrl };
+                    if (syncState) cloudPatch.googleSheetSyncState = syncState;
+                    await db.collection('slw_quotations').doc(cloudDocId).set(cloudPatch, { merge: true });
                     await db.collection('slw_settings').doc('quotation_index').set({
                         items: inqQuotationIndex,
                         updatedAt: new Date().toISOString()
@@ -717,18 +1302,158 @@
         return null;
     }
 
-    async function exportInqQuotationToGoogleSheets(inqKey, forceRegenerate = false, btnEl = null) {
+    function buildHubDocCostingPayload(docData, inqKey) {
+        const costing = docData.costing || {};
+        const cities = costing.availableCities || [];
+        const tours = costing.availableTours || [];
+        const transfers = costing.availableTransfers || [];
+        const rates = docData.rates || costing.rates || {};
+        const isMixActive = resolveSheetMixActive(costing, rates, cities);
+        const pricingAdj = costing.pricingAdj || docData.pricingAdj || {};
+        const settings = pricingAdj.settings || {};
+        const cardMarkups = pricingAdj.cardMarkups || {};
+
+        let includeChildExtra = false;
+        let includeChildShare = false;
+        if (typeof costing.includeChildExtraBed === 'boolean') {
+            includeChildExtra = costing.includeChildExtraBed;
+        } else if (typeof settings.includeChildExtraBed === 'boolean') {
+            includeChildExtra = settings.includeChildExtraBed;
+        } else if (typeof docData.includeChildExtraBed === 'boolean') {
+            includeChildExtra = docData.includeChildExtraBed;
+        } else {
+            includeChildExtra = Boolean(rates && (rates.childExtra3 || rates.childExtra4 || rates.p3ChildExtra));
+        }
+
+        if (typeof costing.includeChildSharingBed === 'boolean') {
+            includeChildShare = costing.includeChildSharingBed;
+        } else if (typeof settings.includeChildSharingBed === 'boolean') {
+            includeChildShare = settings.includeChildSharingBed;
+        } else if (typeof docData.includeChildSharingBed === 'boolean') {
+            includeChildShare = docData.includeChildSharingBed;
+        } else {
+            includeChildShare = Boolean(rates && (rates.childShare3 || rates.childShare4 || rates.p3ChildShare));
+        }
+
+        const hasChild = (includeChildExtra || includeChildShare);
+
+        const transferPax = Math.max(1, Number(docData.transferPax) || Number(settings.numPeopleTransfer) || Number(docData.pax) || 2);
+        const hotelDivisor = Math.max(1, Number(docData.hotelDivisor) || Number(settings.numPeopleHotel) || 2);
+        const roe = parseFloat(settings.lkrRate) || parseFloat(docData.roe) || 10.8;
+        const defaultMarkup = parseFloat(settings.markup) || 18;
+        const m3 = parseFloat(cardMarkups['3star']?.adult?.pct) || defaultMarkup;
+        const mMix = parseFloat(cardMarkups['mix']?.adult?.pct) || defaultMarkup;
+        const m4 = parseFloat(cardMarkups['4star']?.adult?.pct) || defaultMarkup;
+        const m3Extra = parseFloat(cardMarkups['3star']?.child_extra?.pct) || m3;
+        const m3Share = parseFloat(cardMarkups['3star']?.child_sharing?.pct) || m3;
+        const mMixExtra = parseFloat(cardMarkups['mix']?.child_extra?.pct) || mMix;
+        const mMixShare = parseFloat(cardMarkups['mix']?.child_sharing?.pct) || mMix;
+        const m4Extra = parseFloat(cardMarkups['4star']?.child_extra?.pct) || m4;
+        const m4Share = parseFloat(cardMarkups['4star']?.child_sharing?.pct) || m4;
+
+        let formattedMonthDate = docData.travelMonthDate || (docData.travelMonth && docData.travelYear ? `${docData.travelMonth}-${docData.travelYear}` : '');
+        if (!formattedMonthDate) {
+            const rawDocDate = docData.date || '';
+            if (rawDocDate && rawDocDate.includes('-')) {
+                const parts = rawDocDate.split('-');
+                if (parts.length === 3) {
+                    const d = new Date(rawDocDate);
+                    if (!isNaN(d.getTime())) {
+                        formattedMonthDate = d.toLocaleString('en-US', { month: 'short' }) + '-' + d.getFullYear();
+                    }
+                } else if (parts.length === 2) {
+                    formattedMonthDate = rawDocDate;
+                }
+            } else if (rawDocDate) {
+                formattedMonthDate = rawDocDate;
+            }
+        }
+        if (!formattedMonthDate) {
+            formattedMonthDate = new Date().toLocaleString('en-US', { month: 'short' }) + '-' + new Date().getFullYear();
+        }
+
+        const paxText = docData.paxText || (String(transferPax).padStart(2, '0') + ' Pax');
+
+        const payload = {
+            title: docData.title || inqKey,
+            packageName: docData.packageName || '',
+            activeOptionId: docData.activePackageId || (Array.isArray(docData.packages) && docData.packages[0]?.id) || 'opt_1',
+            pax: transferPax,
+            transferPax: transferPax,
+            hotelDivisor: hotelDivisor,
+            paxText: paxText,
+            inq: docData.inq || inqKey,
+            monthDate: formattedMonthDate,
+            roe: roe,
+            markup3: m3,
+            markupMix: mMix,
+            markup4: m4,
+            markupChildExtra3: m3Extra,
+            markupChildShare3: m3Share,
+            markupChildExtraMix: mMixExtra,
+            markupChildShareMix: mMixShare,
+            markupChildExtra4: m4Extra,
+            markupChildShare4: m4Share,
+            buffer: 1000,
+            hasMix: isMixActive,
+            hasChildPrices: hasChild,
+            includeChildExtraBed: includeChildExtra,
+            includeChildSharingBed: includeChildShare,
+            isTplActive: Boolean(costing.isTplActive !== undefined ? costing.isTplActive : docData.isTplActive),
+            tplRoomsCount: Number(costing.tplRoomsCount !== undefined ? costing.tplRoomsCount : docData.tplRoomsCount) || 1,
+            totalRoomsCount: Number(costing.totalRoomsCount !== undefined ? costing.totalRoomsCount : docData.totalRoomsCount) || 1,
+            tplRate3: Number(costing.tplRate3 !== undefined ? costing.tplRate3 : docData.tplRate3) || 800,
+            tplRate4: Number(costing.tplRate4 !== undefined ? costing.tplRate4 : docData.tplRate4) || 1000,
+            tplRate5: Number(costing.tplRate5 !== undefined ? costing.tplRate5 : docData.tplRate5) || 1200,
+            childExtraLabel: docData.childExtraLabel || costing.childExtraLabel || 'Per Child (With Extra Bed)',
+            childShareLabel: docData.childShareLabel || costing.childShareLabel || 'Per Child (Sharing Bed)',
+            cities: (Array.isArray(cities) ? cities : []).filter(c => c.selected !== false),
+            tours: (Array.isArray(tours) ? tours : []).filter(t => t.selected !== false),
+            transfers: (Array.isArray(transfers) ? transfers : []).filter(t => t.selected !== false),
+            days: docData.itinerary && docData.itinerary.days ? docData.itinerary.days : null,
+            options: docData.itinerary && docData.itinerary.options ? docData.itinerary.options : null,
+            inclusions: docData.itinerary && docData.itinerary.inclusions ? docData.itinerary.inclusions : null,
+            exclusions: docData.itinerary && docData.itinerary.exclusions ? docData.itinerary.exclusions : null,
+            pricingAdj: pricingAdj,
+            rates: {
+                p3: cleanLkrNumber(rates.p3),
+                pMix: isMixActive ? cleanLkrNumber(rates.pMix) : null,
+                p4: cleanLkrNumber(rates.p4),
+                childExtra3: includeChildExtra ? cleanLkrNumber(rates.childExtra3 || rates.p3ChildExtra) : null,
+                childShare3: includeChildShare ? cleanLkrNumber(rates.childShare3 || rates.p3ChildShare) : null,
+                childExtraMix: (isMixActive && includeChildExtra) ? cleanLkrNumber(rates.childExtraMix || rates.pMixChildExtra) : null,
+                childShareMix: (isMixActive && includeChildShare) ? cleanLkrNumber(rates.childShareMix || rates.pMixChildShare) : null,
+                childExtra4: includeChildExtra ? cleanLkrNumber(rates.childExtra4 || rates.p4ChildExtra) : null,
+                childShare4: includeChildShare ? cleanLkrNumber(rates.childShare4 || rates.p4ChildShare) : null
+            }
+        };
+
+        if (Array.isArray(docData.packages) && docData.packages.length >= 1) {
+            payload.packages = docData.packages;
+        }
+        return payload;
+    }
+
+    async function exportInqQuotationToGoogleSheets(inqKey, forceRegenerate = false, btnEl = null, forceAllOptions = false) {
         if (!inqKey) return;
         let docData = findLocalInqDocAnyVariant(inqKey);
 
-        // If already cached locally and user clicked "Sheet" without forceRegenerate, show live choice dialog
-        // so clicking "Add New Tab" preserves a fresh synchronous click gesture (never popup-blocked!)
+        // If already cached locally and user clicked "Sheet" without forceRegenerate, compute smart delta plan
+        // and show live choice dialog so clicking Sync preserves a fresh synchronous click gesture!
         if (docData && !forceRegenerate) {
             const localExistingUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(inqKey);
             if (localExistingUrl) {
-                showExistingSheetActionDialog(inqKey, localExistingUrl, () => {
-                    exportInqQuotationToGoogleSheets(inqKey, true, btnEl);
-                });
+                const previewPayload = buildHubDocCostingPayload(docData, inqKey);
+                const previewSyncState = findExistingGoogleSheetSyncState(inqKey, docData);
+                const previewPlan = computeSheetSyncPlan(previewPayload, previewSyncState, true, false);
+                const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(localExistingUrl), previewSyncState);
+                showExistingSheetActionDialog(
+                    inqKey,
+                    openTargetUrl,
+                    previewPlan,
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false),
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true)
+                );
                 return;
             }
         }
@@ -743,6 +1468,10 @@
                     const snap = await db.collection('slw_quotations').doc(v).get();
                     if (snap.exists) {
                         docData = snap.data();
+                        try {
+                            const docPrefix = (typeof SLW_INQ_DOC_PREFIX !== 'undefined') ? SLW_INQ_DOC_PREFIX : 'SLW_INQ_DOC_';
+                            localStorage.setItem(docPrefix + v, JSON.stringify(docData));
+                        } catch(eCache) {}
                         break;
                     }
                 }
@@ -754,162 +1483,61 @@
             }
 
             const existingHubSheetUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(inqKey);
+            const existingSyncState = findExistingGoogleSheetSyncState(inqKey, docData);
+            const payload = buildHubDocCostingPayload(docData, inqKey);
+            const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(existingHubSheetUrl), forceAllOptions);
+
             if (existingHubSheetUrl && !forceRegenerate) {
                 pendingTab.close();
-                showExistingSheetActionDialog(inqKey, existingHubSheetUrl, () => {
-                    exportInqQuotationToGoogleSheets(inqKey, true, btnEl);
-                });
+                const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(existingHubSheetUrl), existingSyncState);
+                showExistingSheetActionDialog(
+                    inqKey,
+                    openTargetUrl,
+                    syncPlan,
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false),
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true)
+                );
                 return;
             }
 
-            const costing = docData.costing || {};
-            const cities = costing.availableCities || [];
-            const tours = costing.availableTours || [];
-            const transfers = costing.availableTransfers || [];
-            const rates = docData.rates || costing.rates || {};
-            const isMixActive = resolveSheetMixActive(costing, rates, cities);
-            const pricingAdj = costing.pricingAdj || docData.pricingAdj || {};
-            const settings = pricingAdj.settings || {};
-            const cardMarkups = pricingAdj.cardMarkups || {};
-
-            let includeChildExtra = false;
-            let includeChildShare = false;
-            if (typeof costing.includeChildExtraBed === 'boolean') {
-                includeChildExtra = costing.includeChildExtraBed;
-            } else if (typeof settings.includeChildExtraBed === 'boolean') {
-                includeChildExtra = settings.includeChildExtraBed;
-            } else if (typeof docData.includeChildExtraBed === 'boolean') {
-                includeChildExtra = docData.includeChildExtraBed;
-            } else {
-                includeChildExtra = Boolean(rates && (rates.childExtra3 || rates.childExtra4 || rates.p3ChildExtra));
-            }
-
-            if (typeof costing.includeChildSharingBed === 'boolean') {
-                includeChildShare = costing.includeChildSharingBed;
-            } else if (typeof settings.includeChildSharingBed === 'boolean') {
-                includeChildShare = settings.includeChildSharingBed;
-            } else if (typeof docData.includeChildSharingBed === 'boolean') {
-                includeChildShare = docData.includeChildSharingBed;
-            } else {
-                includeChildShare = Boolean(rates && (rates.childShare3 || rates.childShare4 || rates.p3ChildShare));
-            }
-
-            const hasChild = (includeChildExtra || includeChildShare);
-
-            const transferPax = Math.max(1, Number(docData.transferPax) || Number(settings.numPeopleTransfer) || Number(docData.pax) || 2);
-            const hotelDivisor = Math.max(1, Number(docData.hotelDivisor) || Number(settings.numPeopleHotel) || 2);
-            const roe = parseFloat(settings.lkrRate) || parseFloat(docData.roe) || 10.8;
-            const defaultMarkup = parseFloat(settings.markup) || 18;
-            const m3 = parseFloat(cardMarkups['3star']?.adult?.pct) || defaultMarkup;
-            const mMix = parseFloat(cardMarkups['mix']?.adult?.pct) || defaultMarkup;
-            const m4 = parseFloat(cardMarkups['4star']?.adult?.pct) || defaultMarkup;
-            const m3Extra = parseFloat(cardMarkups['3star']?.child_extra?.pct) || m3;
-            const m3Share = parseFloat(cardMarkups['3star']?.child_sharing?.pct) || m3;
-            const mMixExtra = parseFloat(cardMarkups['mix']?.child_extra?.pct) || mMix;
-            const mMixShare = parseFloat(cardMarkups['mix']?.child_sharing?.pct) || mMix;
-            const m4Extra = parseFloat(cardMarkups['4star']?.child_extra?.pct) || m4;
-            const m4Share = parseFloat(cardMarkups['4star']?.child_sharing?.pct) || m4;
-
-            let formattedMonthDate = docData.travelMonthDate || (docData.travelMonth && docData.travelYear ? `${docData.travelMonth}-${docData.travelYear}` : '');
-            if (!formattedMonthDate) {
-                const rawDocDate = docData.date || '';
-                if (rawDocDate && rawDocDate.includes('-')) {
-                    const parts = rawDocDate.split('-');
-                    if (parts.length === 3) {
-                        const d = new Date(rawDocDate);
-                        if (!isNaN(d.getTime())) {
-                            formattedMonthDate = d.toLocaleString('en-US', { month: 'short' }) + '-' + d.getFullYear();
-                        }
-                    } else if (parts.length === 2) {
-                        formattedMonthDate = rawDocDate;
-                    }
-                } else if (rawDocDate) {
-                    formattedMonthDate = rawDocDate;
-                }
-            }
-            if (!formattedMonthDate) {
-                formattedMonthDate = new Date().toLocaleString('en-US', { month: 'short' }) + '-' + new Date().getFullYear();
-            }
-
-            const paxText = docData.paxText || (String(transferPax).padStart(2, '0') + ' Pax');
-
-            const payload = {
-                title: docData.title || inqKey,
-                pax: transferPax,
-                transferPax: transferPax,
-                hotelDivisor: hotelDivisor,
-                paxText: paxText,
-                inq: docData.inq || inqKey,
-                monthDate: formattedMonthDate,
-                roe: roe,
-                markup3: m3,
-                markupMix: mMix,
-                markup4: m4,
-                markupChildExtra3: m3Extra,
-                markupChildShare3: m3Share,
-                markupChildExtraMix: mMixExtra,
-                markupChildShareMix: mMixShare,
-                markupChildExtra4: m4Extra,
-                markupChildShare4: m4Share,
-                buffer: 1000,
-                hasMix: isMixActive,
-                hasChildPrices: hasChild,
-                includeChildExtraBed: includeChildExtra,
-                includeChildSharingBed: includeChildShare,
-                isTplActive: Boolean(costing.isTplActive !== undefined ? costing.isTplActive : docData.isTplActive),
-                tplRoomsCount: Number(costing.tplRoomsCount !== undefined ? costing.tplRoomsCount : docData.tplRoomsCount) || 1,
-                totalRoomsCount: Number(costing.totalRoomsCount !== undefined ? costing.totalRoomsCount : docData.totalRoomsCount) || 1,
-                tplRate3: Number(costing.tplRate3 !== undefined ? costing.tplRate3 : docData.tplRate3) || 800,
-                tplRate4: Number(costing.tplRate4 !== undefined ? costing.tplRate4 : docData.tplRate4) || 1000,
-                tplRate5: Number(costing.tplRate5 !== undefined ? costing.tplRate5 : docData.tplRate5) || 1200,
-                childExtraLabel: docData.childExtraLabel || costing.childExtraLabel || 'Per Child (With Extra Bed)',
-                childShareLabel: docData.childShareLabel || costing.childShareLabel || 'Per Child (Sharing Bed)',
-                cities: (Array.isArray(cities) ? cities : []).filter(c => c.selected !== false),
-                tours: (Array.isArray(tours) ? tours : []).filter(t => t.selected !== false),
-                transfers: (Array.isArray(transfers) ? transfers : []).filter(t => t.selected !== false),
-                days: docData.itinerary && docData.itinerary.days ? docData.itinerary.days : null,
-                options: docData.itinerary && docData.itinerary.options ? docData.itinerary.options : null,
-                inclusions: docData.itinerary && docData.itinerary.inclusions ? docData.itinerary.inclusions : null,
-                exclusions: docData.itinerary && docData.itinerary.exclusions ? docData.itinerary.exclusions : null,
-                rates: {
-                    p3: cleanLkrNumber(rates.p3),
-                    pMix: isMixActive ? cleanLkrNumber(rates.pMix) : null,
-                    p4: cleanLkrNumber(rates.p4),
-                    childExtra3: includeChildExtra ? cleanLkrNumber(rates.childExtra3 || rates.p3ChildExtra) : null,
-                    childShare3: includeChildShare ? cleanLkrNumber(rates.childShare3 || rates.p3ChildShare) : null,
-                    childExtraMix: (isMixActive && includeChildExtra) ? cleanLkrNumber(rates.childExtraMix || rates.pMixChildExtra) : null,
-                    childShareMix: (isMixActive && includeChildShare) ? cleanLkrNumber(rates.childShareMix || rates.pMixChildShare) : null,
-                    childExtra4: includeChildExtra ? cleanLkrNumber(rates.childExtra4 || rates.p4ChildExtra) : null,
-                    childShare4: includeChildShare ? cleanLkrNumber(rates.childShare4 || rates.p4ChildShare) : null
-                }
-            };
-
-            if (Array.isArray(docData.packages) && docData.packages.length > 1) {
-                payload.packages = docData.packages;
+            // If user clicked Sync (🔄) and all options are ALREADY generated with 0 changes, do NOT duplicate!
+            if (existingHubSheetUrl && syncPlan.isUpToDate && !forceAllOptions) {
+                const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(existingHubSheetUrl), existingSyncState);
+                const upToDateMsg = `✅ All ${syncPlan.allOptions.length} option(s) for ${inqKey} are already generated & up-to-date! Opening Google Sheet...`;
+                pendingTab.navigate(openTargetUrl, upToDateMsg);
+                showNotification(upToDateMsg, false, 5000);
+                return;
             }
 
             const webhookUrl = getGoogleSheetsWebhookUrl();
             const expectedHubFileName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
                 ? window.SlwExcelGenerator.buildCostingDocFilename(payload)
                 : '';
-            const options = {
-                sheetUrl: existingHubSheetUrl || findExistingGoogleSheetUrl(inqKey, expectedHubFileName) || null,
-                updateMode: 'append_new_tab'
-            };
-            showNotification('🟢 Adding updated sheet tab for ' + inqKey + (payload.packages ? ` (${payload.packages.length} Packages)` : '') + ' in Google Drive...', false, 10000);
-            const result = await window.SlwExcelGenerator.exportToGoogleSheets(payload, webhookUrl, options);
+            const targetSheetUrl = existingHubSheetUrl || findExistingGoogleSheetUrl(inqKey, expectedHubFileName) || null;
+            const { deltaPayload, exportOptions } = buildDeltaPayloadAndOptions(payload, syncPlan, targetSheetUrl);
+
+            const skippedCount = syncPlan.unchanged.length;
+            const progressMsg = targetSheetUrl
+                ? `🟢 Syncing ${syncPlan.toSync.length} new/changed option(s) for ${inqKey}${skippedCount > 0 ? ` (skipping ${skippedCount} already-created unchanged)` : ''}...`
+                : `🟢 Creating Google Sheet for ${inqKey} (${syncPlan.toSync.length} option${syncPlan.toSync.length > 1 ? 's' : ''})...`;
+            showNotification(progressMsg, false, 10000);
+
+            const result = await window.SlwExcelGenerator.exportToGoogleSheets(deltaPayload, webhookUrl, exportOptions);
 
             if (result && result.sheetUrl) {
+                const cleanBaseUrl = stripSheetUrlHash(result.sheetUrl);
                 const finalOpenUrl = result.tabUrl || result.sheetUrl;
-                const tabsLabel = Array.isArray(result.addedTabNames) && result.addedTabNames.length > 0
-                    ? result.addedTabNames.join(', ')
-                    : 'New';
+                const nextSyncState = buildNextSyncStateAfterExport(syncPlan, result, cleanBaseUrl);
+                const addedArr = Array.isArray(result.addedTabNames) ? result.addedTabNames : [];
+                const tabsLabel = addedArr.length > 0 ? addedArr.join(', ') : syncPlan.toSync.map(t => t.desiredTabName).join(', ');
                 const actionMsg = result.isUpdated
-                    ? `✅ Existing Google Sheet for ${inqKey} updated! Added "${tabsLabel}" tab inside the same sheet.`
+                    ? (addedArr.length === 0 && syncPlan.legacyCheckExistingTabs
+                        ? `✅ Google Sheet for ${inqKey} already had all option tabs! Linked & opened.`
+                        : `✅ Google Sheet for ${inqKey} updated! Added: "${tabsLabel}"${skippedCount > 0 ? ` (${skippedCount} unchanged skipped)` : ''}.`)
                     : `✅ Google Sheet for ${inqKey} created & opened!`;
 
                 pendingTab.navigate(finalOpenUrl, actionMsg);
-                await saveGoogleSheetUrlToInq(inqKey, stripSheetUrlHash(result.sheetUrl), result.fileName || expectedHubFileName);
+                await saveGoogleSheetUrlToInq(inqKey, cleanBaseUrl, result.fileName || expectedHubFileName, nextSyncState);
                 renderQuotationHubCards();
                 showNotification(actionMsg, false, 6000);
             } else {

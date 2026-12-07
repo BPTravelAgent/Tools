@@ -805,9 +805,11 @@
 
             const nowIso = new Date().toISOString();
 
-            // 2. Read existing document if available to preserve createdAt, sheetUrl, and packages
+            // 2. Read existing document if available to preserve createdAt, sheetUrl, sheetSyncState, and packages
             let existingCreatedAt = nowIso;
             let existingSheetUrl = null;
+            let existingSheetSyncState = null;
+            let parsedExistingDocRef = null;
             let existingPackages = [];
 
             try {
@@ -826,8 +828,10 @@
                 }
                 if (existingRaw) {
                     const parsedExisting = JSON.parse(existingRaw);
+                    parsedExistingDocRef = parsedExisting;
                     if (parsedExisting.createdAt) existingCreatedAt = parsedExisting.createdAt;
                     if (parsedExisting.googleSheetUrl) existingSheetUrl = parsedExisting.googleSheetUrl;
+                    if (parsedExisting.googleSheetSyncState) existingSheetSyncState = parsedExisting.googleSheetSyncState;
 
                     if (Array.isArray(parsedExisting.packages) && parsedExisting.packages.length > 0) {
                         existingPackages = [...parsedExisting.packages];
@@ -862,20 +866,28 @@
                 }
             } catch(e) {}
 
-            // Never drop an existing googleSheetUrl during Overwrite / Save (check registry, index & Cloud fallback)
+            // Never drop an existing googleSheetUrl or googleSheetSyncState during Overwrite / Save
             if (!isNewInqMode) {
                 if (!existingSheetUrl && typeof window.slwFindExistingGoogleSheetUrl === 'function') {
                     existingSheetUrl = window.slwFindExistingGoogleSheetUrl(inqKey);
                 }
-                if (!existingSheetUrl && syncCloud && typeof db !== 'undefined' && db) {
+                if (!existingSheetSyncState && typeof window.slwFindExistingGoogleSheetSyncState === 'function') {
+                    existingSheetSyncState = window.slwFindExistingGoogleSheetSyncState(inqKey);
+                }
+                if ((!existingSheetUrl || !existingSheetSyncState) && syncCloud && typeof db !== 'undefined' && db) {
                     try {
                         const cloudSnap = await db.collection('slw_quotations').doc(inqKey).get();
                         if (cloudSnap.exists) {
                             const cData = cloudSnap.data();
-                            if (cData && cData.googleSheetUrl) existingSheetUrl = cData.googleSheetUrl;
+                            if (!existingSheetUrl && cData && cData.googleSheetUrl) existingSheetUrl = cData.googleSheetUrl;
+                            if (!existingSheetSyncState && cData && cData.googleSheetSyncState) existingSheetSyncState = cData.googleSheetSyncState;
                             if (cData && cData.createdAt) existingCreatedAt = cData.createdAt;
                         }
                     } catch(e) {}
+                }
+                // Auto-seed baseline sync fingerprints for legacy INQs that already have a Google Sheet
+                if (existingSheetUrl && !existingSheetSyncState && existingPackages.length > 0 && typeof window.slwBuildSheetSyncBaselineFromPackages === 'function') {
+                    existingSheetSyncState = window.slwBuildSheetSyncBaselineFromPackages(existingPackages, parsedExistingDocRef, existingSheetUrl);
                 }
             }
 
@@ -1097,6 +1109,9 @@
             };
             if (existingSheetUrl) {
                 fullDoc.googleSheetUrl = existingSheetUrl;
+            }
+            if (existingSheetSyncState) {
+                fullDoc.googleSheetSyncState = existingSheetSyncState;
             }
 
             // Calculate byte size
@@ -1331,7 +1346,12 @@
             document.getElementById('tpl_rate_5star').value = (targetPackage ? targetPackage.tplRate5 : null) ?? docData.tplRate5 ?? 1200;
         }
 
-        if (Array.isArray(docData.packages) && docData.packages.length > 1) {
+        // Seed baseline sheet sync state on legacy INQ if it already had a Google Sheet URL before option edits
+        if (docData.googleSheetUrl && !docData.googleSheetSyncState && typeof window.slwBuildSheetSyncBaselineFromPackages === 'function') {
+            docData.googleSheetSyncState = window.slwBuildSheetSyncBaselineFromPackages(docData.packages || [], docData, docData.googleSheetUrl);
+        }
+
+        if (Array.isArray(docData.packages) && docData.packages.length >= 1) {
             if (typeof loadMultiPackagesIntoCostingOptions === 'function') {
                 loadMultiPackagesIntoCostingOptions(docData.packages);
                 const pkgIdx = targetPackage ? docData.packages.findIndex(p => p.id === targetPackage.id) : 0;
@@ -1374,7 +1394,7 @@
         if (document.getElementById('saveQuotationPaxInput')) document.getElementById('saveQuotationPaxInput').value = loadedPaxVal;
         if (document.getElementById('saveQuotationDateInput')) document.getElementById('saveQuotationDateInput').value = docData.quotationDate || docData.date || new Date().toISOString().split('T')[0];
         if (typeof window.slwRememberGoogleSheetUrl === 'function' && docData.googleSheetUrl) {
-            window.slwRememberGoogleSheetUrl(docData.inq || inqKey, '', docData.googleSheetUrl);
+            window.slwRememberGoogleSheetUrl(docData.inq || inqKey, '', docData.googleSheetUrl, docData.googleSheetSyncState || null);
         }
         if (typeof saveLatestCostingDetails === 'function') {
             saveLatestCostingDetails({
@@ -1879,11 +1899,11 @@
                         <i class="fas fa-file-excel"></i> <span>Excel</span>
                     </button>
                     <div class="flex items-center shrink-0">
-                        <button onclick="exportInqQuotationToGoogleSheets('${item.inq}', false, this)" class="py-1.5 px-2 ${item.googleSheetUrl ? 'bg-teal-700 text-white hover:bg-teal-800 rounded-l-lg' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg'} font-bold text-xs shadow-2xs transition flex items-center justify-center gap-1" title="${item.googleSheetUrl ? 'Open Google Sheet or Add Updated New Tab' : 'Convert & Open in Google Sheets'}">
+                        <button onclick="exportInqQuotationToGoogleSheets('${item.inq}', false, this)" class="py-1.5 px-2 ${item.googleSheetUrl ? 'bg-teal-700 text-white hover:bg-teal-800 rounded-l-lg' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg'} font-bold text-xs shadow-2xs transition flex items-center justify-center gap-1" title="${item.googleSheetUrl ? 'Open Google Sheet or Smart-Sync New/Changed Options' : 'Convert & Open in Google Sheets'}">
                             <i class="fab fa-google-drive"></i> <span>Sheet</span>
                         </button>
                         ${item.googleSheetUrl ? `
-                        <button onclick="event.stopPropagation(); exportInqQuotationToGoogleSheets('${item.inq}', true, this)" class="py-1.5 px-1.5 bg-teal-800 hover:bg-teal-900 text-teal-200 hover:text-white font-bold rounded-r-lg text-xs transition border-l border-teal-600" title="➕ Add Updated 'New' Tab Inside Existing Google Sheet">
+                        <button onclick="event.stopPropagation(); exportInqQuotationToGoogleSheets('${item.inq}', true, this)" class="py-1.5 px-1.5 bg-teal-800 hover:bg-teal-900 text-teal-200 hover:text-white font-bold rounded-r-lg text-xs transition border-l border-teal-600" title="⚡ Smart Sync: Generate ONLY New or Modified Options">
                             <i class="fas fa-sync-alt text-[10px]"></i>
                         </button>
                         ` : ''}
