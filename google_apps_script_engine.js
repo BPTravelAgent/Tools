@@ -1,27 +1,65 @@
 /**
- * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v4.0 — Smart Delta Sync)
+ * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v4.1 — Live Tab Inspect & Smart Delta Sync)
  * Automatically converts Tour Costing Excel files to native Google Sheets.
  *
  * Features:
  *  1. Smart Drive Matching: Matches existing Google Sheets by explicit sheetId/sheetUrl,
  *     EXACT spreadsheet fileName, OR matching INQ reference number in "BP Travel Costings"
  *     so duplicate files are NEVER created in Drive.
- *  2. Smart Per-Option Delta Sync (updateMode === "smart_delta"):
+ *  2. Live Sheet Tab Inspection (action === "inspect_sheet"):
+ *     - Quickly reads the real tabs (tabName + gid) currently inside the Google Sheet
+ *       so manually deleted tabs (or trashed files) are detected and cleanly recreated!
+ *  3. Smart Per-Option Delta Sync (updateMode === "smart_delta"):
  *     - Unchanged options are skipped before upload (and verified against existing tabs for legacy sheets).
- *     - Brand new options are added cleanly using their exact Option name (e.g. "Option 02 - Extra Tour").
+ *     - Brand new or deleted-in-sheet options are added cleanly using their exact Option name.
  *     - Modified existing options keep the old tab intact and add an "Updated - <Option Name>" tab (Method 2).
- *  3. Legacy Append & Full Replace Modes: Preserves backward compatibility.
  *  4. Auto-Recovery & Temp Cleanup: Safely trashes temporary converted files.
  */
 
 function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
-    var base64 = payload.base64;
+    var action = payload.action || "sync";
     var fileName = String(payload.fileName || ("Tour Costing - " + Utilities.formatDate(new Date(), "GMT+5:30", "yyyy-MM-dd HH:mm"))).trim();
     var folderName = payload.folderName || "BP Travel Costings";
     var inqRef = payload.inq ? String(payload.inq).trim() : extractInqFromFileName(fileName);
     var existingSheetId = payload.sheetId || extractSpreadsheetId(payload.sheetUrl);
+
+    // Lightweight read-only live tab inspection (detects deleted tabs or trashed Google Sheets)
+    if (action === "inspect_sheet") {
+      var inspFolders = DriveApp.getFoldersByName(folderName);
+      var inspFolder = inspFolders.hasNext() ? inspFolders.next() : null;
+      var inspMatch = resolveTargetSpreadsheet(inspFolder, existingSheetId, fileName, inqRef);
+      if (!inspMatch.spreadsheet) {
+        return ContentService.createTextOutput(JSON.stringify({
+          success: true,
+          exists: false,
+          fileId: null,
+          sheetUrl: null,
+          matchedBy: null,
+          tabs: []
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var inspSs = inspMatch.spreadsheet;
+      var inspSheets = inspSs.getSheets();
+      var liveTabs = [];
+      for (var t = 0; t < inspSheets.length; t++) {
+        liveTabs.push({
+          tabName: inspSheets[t].getName(),
+          gid: inspSheets[t].getSheetId()
+        });
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        exists: true,
+        fileId: inspSs.getId(),
+        sheetUrl: String(inspSs.getUrl()).split("#")[0],
+        matchedBy: inspMatch.matchedBy,
+        tabs: liveTabs
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var base64 = payload.base64;
     var updateMode = payload.updateMode || "append_new_tab";
     var sheetDirectives = Array.isArray(payload.sheetDirectives) ? payload.sheetDirectives : null;
     var legacyCheckExistingTabs = Boolean(payload.legacyCheckExistingTabs);
@@ -296,26 +334,28 @@ function resolveTargetSpreadsheet(folder, existingSheetId, fileName, inqRef) {
   var bestInqTime = 0;
 
   try {
-    var files = folder.getFilesByType(MimeType.GOOGLE_SHEETS);
-    while (files.hasNext()) {
-      var f = files.next();
-      if (f.isTrashed()) continue;
-      var fName = String(f.getName() || "").trim();
-      if (!fName || fName.indexOf("TEMP_") === 0) continue;
-      var updatedMs = f.getLastUpdated() ? f.getLastUpdated().getTime() : 0;
+    if (folder) {
+      var files = folder.getFilesByType(MimeType.GOOGLE_SHEETS);
+      while (files.hasNext()) {
+        var f = files.next();
+        if (f.isTrashed()) continue;
+        var fName = String(f.getName() || "").trim();
+        if (!fName || fName.indexOf("TEMP_") === 0) continue;
+        var updatedMs = f.getLastUpdated() ? f.getLastUpdated().getTime() : 0;
 
-      if (targetNameNorm && fName.toLowerCase() === targetNameNorm) {
-        if (updatedMs >= bestNameTime) {
-          bestNameMatch = f;
-          bestNameTime = updatedMs;
+        if (targetNameNorm && fName.toLowerCase() === targetNameNorm) {
+          if (updatedMs >= bestNameTime) {
+            bestNameMatch = f;
+            bestNameTime = updatedMs;
+          }
+          continue;
         }
-        continue;
-      }
 
-      if (inqDigits && inqDigits.length >= 3 && fileMatchesInqToken(fName, inqDigits, inqNoLeadingZeros)) {
-        if (updatedMs >= bestInqTime) {
-          bestInqMatch = f;
-          bestInqTime = updatedMs;
+        if (inqDigits && inqDigits.length >= 3 && fileMatchesInqToken(fName, inqDigits, inqNoLeadingZeros)) {
+          if (updatedMs >= bestInqTime) {
+            bestInqMatch = f;
+            bestInqTime = updatedMs;
+          }
         }
       }
     }
@@ -419,7 +459,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
     message: "BP Travel Google Sheets API is running!",
-    version: "4.0-smart-per-option-delta-sync"
+    version: "4.1-live-tab-inspect-and-delta-sync"
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

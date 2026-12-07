@@ -312,7 +312,70 @@
         return 'Updated - ' + cleanBase;
     }
 
-    function computeSheetSyncPlan(payload, existingSyncState, hasExistingSheetUrl, forceAll = false) {
+    function _slwMatchLiveTabByName(liveTabs, candidateNames) {
+        if (!Array.isArray(liveTabs) || liveTabs.length === 0) return null;
+        const normCandidates = [];
+        (candidateNames || []).forEach(raw => {
+            const n = _slwNormOptLabel(raw).replace(/\s*\(\d+\)\s*$/, '').trim();
+            if (n) {
+                normCandidates.push(n);
+                if (n.length > 31) normCandidates.push(n.substring(0, 31).trim());
+            }
+        });
+        for (let i = liveTabs.length - 1; i >= 0; i--) {
+            const tab = liveTabs[i];
+            const tNorm = _slwNormOptLabel(tab?.tabName || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+            if (!tNorm) continue;
+            for (const c of normCandidates) {
+                if (tNorm === c || (tNorm.length >= 25 && c.startsWith(tNorm))) {
+                    return tab;
+                }
+            }
+        }
+        return null;
+    }
+
+    function findLiveTabForSyncedOption(prevEntry, liveTabs, fallbackPackageName = '') {
+        if (!Array.isArray(liveTabs)) return null;
+        if (prevEntry && prevEntry.gid !== null && prevEntry.gid !== undefined && prevEntry.gid !== '') {
+            const targetGid = Number(prevEntry.gid);
+            const exactByGid = liveTabs.find(t => t && Number(t.gid) === targetGid);
+            return exactByGid || null;
+        }
+        return _slwMatchLiveTabByName(liveTabs, [prevEntry?.tabName, prevEntry?.packageName, fallbackPackageName]);
+    }
+
+    async function inspectLiveGoogleSheetTabs(inqKey, sheetUrl, expectedFileName = '') {
+        const webhookUrl = getGoogleSheetsWebhookUrl();
+        if (!webhookUrl) return null;
+        try {
+            const response = await fetch(webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    action: 'inspect_sheet',
+                    sheetUrl: stripSheetUrlHash(sheetUrl),
+                    inq: inqKey || null,
+                    fileName: expectedFileName || null,
+                    folderName: 'BP Travel Costings'
+                })
+            });
+            if (!response.ok) return null;
+            const data = await response.json();
+            if (!data || !data.success) return null;
+            return {
+                exists: Boolean(data.exists),
+                fileId: data.fileId || null,
+                sheetUrl: data.sheetUrl ? stripSheetUrlHash(data.sheetUrl) : null,
+                tabs: Array.isArray(data.tabs) ? data.tabs : []
+            };
+        } catch (err) {
+            console.warn('Live Google Sheet tab inspection skipped:', err);
+            return null;
+        }
+    }
+
+    function computeSheetSyncPlan(payload, existingSyncState, hasExistingSheetUrl, forceAll = false, liveInspection = null, selectedOptionIds = null) {
         const rawPackages = (Array.isArray(payload.packages) && payload.packages.length >= 1)
             ? payload.packages
             : [{
@@ -363,8 +426,13 @@
             };
         });
 
-        // Case 1: Brand new Google Sheet (never created before)
-        if (!hasExistingSheetUrl) {
+        const sheetWasTrashed = Boolean(hasExistingSheetUrl && liveInspection && liveInspection.exists === false);
+        const effectiveHasSheet = Boolean(hasExistingSheetUrl && !sheetWasTrashed);
+        const hasLiveTabs = Boolean(effectiveHasSheet && liveInspection && liveInspection.exists === true && Array.isArray(liveInspection.tabs));
+        const liveTabs = hasLiveTabs ? liveInspection.tabs : null;
+
+        // Case 1: Brand new Google Sheet (or previous Google Sheet file was trashed in Drive)
+        if (!effectiveHasSheet) {
             const allNew = normalizedOpts.map(o => ({
                 ...o,
                 status: 'new',
@@ -376,6 +444,8 @@
                 toSync: allNew,
                 unchanged: [],
                 hasExistingSheetUrl: false,
+                sheetWasTrashed: sheetWasTrashed,
+                liveVerified: Boolean(liveInspection),
                 isUpToDate: false,
                 legacyCheckExistingTabs: false
             };
@@ -394,87 +464,169 @@
                 toSync: allForced,
                 unchanged: [],
                 hasExistingSheetUrl: true,
+                sheetWasTrashed: false,
+                liveVerified: hasLiveTabs,
                 isUpToDate: false,
                 legacyCheckExistingTabs: false
             };
         }
 
         const prevList = (existingSyncState && Array.isArray(existingSyncState.options)) ? existingSyncState.options : [];
+        let evaluated = [];
+        let legacyCheckExistingTabs = false;
 
         // Case 3: Legacy INQ that already had a Google Sheet URL before per-option tracking existed
         if (prevList.length === 0) {
-            const legacyItems = normalizedOpts.map(o => ({
-                ...o,
-                status: 'new',
-                desiredTabName: o.packageName,
-                prevEntry: null
-            }));
-            return {
-                allOptions: legacyItems,
-                toSync: legacyItems,
-                unchanged: [],
-                hasExistingSheetUrl: true,
-                isUpToDate: false,
-                legacyCheckExistingTabs: true
-            };
-        }
-
-        // Case 4: Smart Per-Option Delta Matching (ID -> Normalized Name -> Single-to-Multi Slot 0)
-        const claimedPrevIdx = new Set();
-        const matchedPrevBySlot = new Array(normalizedOpts.length).fill(null);
-
-        // Pass 1: Match by exact optionId
-        normalizedOpts.forEach((opt, i) => {
-            const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && p.optionId && opt.optionId && p.optionId === opt.optionId);
-            if (foundIdx !== -1) {
-                claimedPrevIdx.add(foundIdx);
-                matchedPrevBySlot[i] = prevList[foundIdx];
-            }
-        });
-
-        // Pass 2: Match by normalized packageName
-        normalizedOpts.forEach((opt, i) => {
-            if (matchedPrevBySlot[i]) return;
-            const normTarget = _slwNormOptLabel(opt.packageName);
-            if (!normTarget) return;
-            const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && _slwNormOptLabel(p.packageName) === normTarget);
-            if (foundIdx !== -1) {
-                claimedPrevIdx.add(foundIdx);
-                matchedPrevBySlot[i] = prevList[foundIdx];
-            }
-        });
-
-        // Pass 3: Single-option INQ upgraded to Multi-option INQ (Option 01 at slot 0)
-        if (!matchedPrevBySlot[0] && prevList.length === 1 && !claimedPrevIdx.has(0)) {
-            claimedPrevIdx.add(0);
-            matchedPrevBySlot[0] = prevList[0];
-        }
-
-        const evaluated = normalizedOpts.map((opt, i) => {
-            const prev = matchedPrevBySlot[i];
-            if (prev) {
-                if (prev.hash === opt.hash) {
+            if (hasLiveTabs) {
+                evaluated = normalizedOpts.map((opt, idx) => {
+                    let matchedLive = _slwMatchLiveTabByName(liveTabs, [opt.packageName]);
+                    if (!matchedLive && idx === 0 && normalizedOpts.length > 1 && liveTabs.length === 1) {
+                        matchedLive = liveTabs[0];
+                    }
+                    if (matchedLive) {
+                        return {
+                            ...opt,
+                            status: 'unchanged',
+                            desiredTabName: matchedLive.tabName || opt.packageName,
+                            prevEntry: {
+                                slotIndex: idx,
+                                optionId: opt.optionId,
+                                packageName: opt.packageName,
+                                hash: opt.hash,
+                                tabName: matchedLive.tabName,
+                                gid: matchedLive.gid,
+                                syncedAt: new Date().toISOString()
+                            }
+                        };
+                    }
                     return {
                         ...opt,
-                        status: 'unchanged',
-                        desiredTabName: prev.tabName || opt.packageName,
+                        status: 'new',
+                        desiredTabName: opt.packageName,
+                        prevEntry: null
+                    };
+                });
+            } else {
+                legacyCheckExistingTabs = true;
+                evaluated = normalizedOpts.map(o => ({
+                    ...o,
+                    status: 'new',
+                    desiredTabName: o.packageName,
+                    prevEntry: null
+                }));
+            }
+        } else {
+            // Case 4: Smart Per-Option Delta Matching (ID -> Normalized Name -> Single-to-Multi Slot 0)
+            const claimedPrevIdx = new Set();
+            const matchedPrevBySlot = new Array(normalizedOpts.length).fill(null);
+
+            // Pass 1: Match by exact optionId
+            normalizedOpts.forEach((opt, i) => {
+                const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && p.optionId && opt.optionId && p.optionId === opt.optionId);
+                if (foundIdx !== -1) {
+                    claimedPrevIdx.add(foundIdx);
+                    matchedPrevBySlot[i] = prevList[foundIdx];
+                }
+            });
+
+            // Pass 2: Match by normalized packageName
+            normalizedOpts.forEach((opt, i) => {
+                if (matchedPrevBySlot[i]) return;
+                const normTarget = _slwNormOptLabel(opt.packageName);
+                if (!normTarget) return;
+                const foundIdx = prevList.findIndex((p, pIdx) => !claimedPrevIdx.has(pIdx) && _slwNormOptLabel(p.packageName) === normTarget);
+                if (foundIdx !== -1) {
+                    claimedPrevIdx.add(foundIdx);
+                    matchedPrevBySlot[i] = prevList[foundIdx];
+                }
+            });
+
+            // Pass 3: Single-option INQ upgraded to Multi-option INQ (Option 01 at slot 0)
+            if (!matchedPrevBySlot[0] && prevList.length === 1 && !claimedPrevIdx.has(0)) {
+                claimedPrevIdx.add(0);
+                matchedPrevBySlot[0] = prevList[0];
+            }
+
+            evaluated = normalizedOpts.map((opt, i) => {
+                const prev = matchedPrevBySlot[i];
+                if (prev) {
+                    // Reconcile against live Google Sheet tabs: detect tabs manually deleted inside Google Sheets!
+                    if (hasLiveTabs) {
+                        const liveTab = findLiveTabForSyncedOption(prev, liveTabs, opt.packageName);
+                        if (!liveTab) {
+                            return {
+                                ...opt,
+                                status: 'deleted_in_sheet',
+                                desiredTabName: opt.packageName,
+                                prevEntry: null
+                            };
+                        }
+                        const refreshedPrev = {
+                            ...prev,
+                            tabName: liveTab.tabName || prev.tabName,
+                            gid: liveTab.gid
+                        };
+                        if (prev.hash === opt.hash) {
+                            return {
+                                ...opt,
+                                status: 'unchanged',
+                                desiredTabName: refreshedPrev.tabName || opt.packageName,
+                                prevEntry: refreshedPrev
+                            };
+                        }
+                        return {
+                            ...opt,
+                            status: 'modified',
+                            desiredTabName: _slwBuildUpdatedTabName(opt.packageName),
+                            prevEntry: refreshedPrev
+                        };
+                    }
+
+                    if (prev.hash === opt.hash) {
+                        return {
+                            ...opt,
+                            status: 'unchanged',
+                            desiredTabName: prev.tabName || opt.packageName,
+                            prevEntry: prev
+                        };
+                    }
+                    return {
+                        ...opt,
+                        status: 'modified',
+                        desiredTabName: _slwBuildUpdatedTabName(opt.packageName),
                         prevEntry: prev
                     };
                 }
                 return {
                     ...opt,
-                    status: 'modified',
-                    desiredTabName: _slwBuildUpdatedTabName(opt.packageName),
-                    prevEntry: prev
+                    status: 'new',
+                    desiredTabName: opt.packageName,
+                    prevEntry: null
                 };
-            }
-            return {
-                ...opt,
-                status: 'new',
-                desiredTabName: opt.packageName,
-                prevEntry: null
-            };
-        });
+            });
+        }
+
+        // Optional manual per-option selection from Sheet Dialog checkboxes
+        if (Array.isArray(selectedOptionIds) && selectedOptionIds.length > 0) {
+            const selectedSet = new Set(selectedOptionIds.map(String));
+            evaluated = evaluated.map(item => {
+                if (selectedSet.has(String(item.optionId))) {
+                    if (item.status === 'unchanged') {
+                        return {
+                            ...item,
+                            status: 'modified',
+                            desiredTabName: _slwBuildUpdatedTabName(item.packageName)
+                        };
+                    }
+                    return item;
+                }
+                return {
+                    ...item,
+                    status: 'unchanged'
+                };
+            });
+            legacyCheckExistingTabs = false;
+        }
 
         const toSync = evaluated.filter(e => e.status !== 'unchanged');
         const unchanged = evaluated.filter(e => e.status === 'unchanged');
@@ -484,8 +636,10 @@
             toSync: toSync,
             unchanged: unchanged,
             hasExistingSheetUrl: true,
+            sheetWasTrashed: false,
+            liveVerified: hasLiveTabs,
             isUpToDate: toSync.length === 0,
-            legacyCheckExistingTabs: false
+            legacyCheckExistingTabs: legacyCheckExistingTabs
         };
     }
 
@@ -495,23 +649,29 @@
         const addedNamesFromServer = Array.isArray(exportResult?.addedTabNames) ? exportResult.addedTabNames : [];
 
         let syncCursor = 0;
-        const nextOptions = syncPlan.allOptions.map(item => {
-            if (item.status === 'unchanged' && item.prevEntry) {
-                return {
-                    slotIndex: item.slotIndex,
-                    optionId: item.optionId,
-                    packageName: item.packageName,
-                    hash: item.hash,
-                    tabName: item.prevEntry.tabName || item.packageName,
-                    gid: item.prevEntry.gid ?? null,
-                    syncedAt: item.prevEntry.syncedAt || nowIso
-                };
+        const nextOptions = [];
+        syncPlan.allOptions.forEach(item => {
+            if (item.status === 'unchanged') {
+                // Keep prior synced entry untouched (preserve prior hash if user unchecked a modified option!)
+                // If prevEntry is null (user unchecked a brand-new/deleted option), omit so it stays pending next time.
+                if (item.prevEntry) {
+                    nextOptions.push({
+                        slotIndex: item.slotIndex,
+                        optionId: item.optionId,
+                        packageName: item.packageName,
+                        hash: item.prevEntry.hash || item.hash,
+                        tabName: item.prevEntry.tabName || item.packageName,
+                        gid: item.prevEntry.gid ?? null,
+                        syncedAt: item.prevEntry.syncedAt || nowIso
+                    });
+                }
+                return;
             }
             const serverEntry = syncedTabsFromServer[syncCursor] || null;
             const resolvedTabName = serverEntry?.tabName || addedNamesFromServer[syncCursor] || item.desiredTabName || item.packageName;
             const resolvedGid = serverEntry?.gid ?? null;
             syncCursor++;
-            return {
+            nextOptions.push({
                 slotIndex: item.slotIndex,
                 optionId: item.optionId,
                 packageName: item.packageName,
@@ -519,7 +679,7 @@
                 tabName: resolvedTabName,
                 gid: resolvedGid,
                 syncedAt: nowIso
-            };
+            });
         });
 
         return {
@@ -988,7 +1148,7 @@
         };
     }
 
-    function showExistingSheetActionDialog(inqKey, existingUrl, syncPlan, onSmartSync, onForceAllSync = null) {
+    function showExistingSheetActionDialog(inqKey, existingUrl, initialPlan, onSyncSelected, onForceAllSync = null, liveCheckContext = null) {
         const old = document.getElementById('slwExistingSheetChoiceModal');
         if (old) old.remove();
 
@@ -996,105 +1156,192 @@
         overlay.id = 'slwExistingSheetChoiceModal';
         overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;';
         const safeInq = String(inqKey || '').replace(/</g, '&lt;');
-        const safeUrl = String(existingUrl || '').replace(/"/g, '&quot;');
         const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-        const isUpToDate = Boolean(syncPlan && syncPlan.isUpToDate && !syncPlan.legacyCheckExistingTabs);
-        const toSyncList = (syncPlan && Array.isArray(syncPlan.toSync)) ? syncPlan.toSync : [];
-        const unchangedList = (syncPlan && Array.isArray(syncPlan.unchanged)) ? syncPlan.unchanged : [];
+        let currentPlan = initialPlan;
+        let currentOpenUrl = existingUrl;
+        let liveStatusState = liveCheckContext ? 'checking' : 'idle';
+        let liveStatusNote = liveCheckContext ? 'Checking live tabs inside Google Sheet...' : '';
 
-        let planStatusHtml = '';
-        if (isUpToDate) {
-            planStatusHtml = `
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                    <div class="font-extrabold flex items-center gap-1.5 text-emerald-800">
-                        <i class="fas fa-check-circle text-emerald-600"></i>
-                        <span>All ${syncPlan.allOptions.length} Option(s) Already Synced &amp; Up-to-Date!</span>
-                    </div>
-                    <p class="text-[11px] text-emerald-700 leading-relaxed">No new options or costing changes detected. Opening directly avoids creating duplicate tabs.</p>
-                </div>
-            `;
-        } else if (toSyncList.length > 0 && !syncPlan?.legacyCheckExistingTabs) {
-            const itemsHtml = toSyncList.map(it => {
-                const isMod = it.status === 'modified';
-                const badge = isMod
-                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-black text-[10px]">UPDATED</span>'
-                    : '<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-black text-[10px]">NEW</span>';
-                return `<div class="flex items-center gap-1.5 truncate">${badge} <span class="font-bold text-gray-800 truncate">${escHtml(it.desiredTabName)}</span></div>`;
-            }).join('');
-            const skipNote = unchangedList.length > 0
-                ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 text-[11px] text-gray-600 font-semibold"><i class="fas fa-forward text-teal-600 mr-1"></i>Skipping ${unchangedList.length} unchanged option(s): ${escHtml(unchangedList.map(u => u.packageName).join(', '))}</div>`
-                : '';
-            planStatusHtml = `
-                <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs space-y-1.5">
-                    <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
-                        <i class="fas fa-bolt text-amber-600"></i>
-                        <span>Smart Sync Ready (${toSyncList.length} Option${toSyncList.length > 1 ? 's' : ''} to Generate):</span>
-                    </div>
-                    <div class="space-y-1">${itemsHtml}</div>
-                    ${skipNote}
-                </div>
-            `;
+        function getCheckedOptionIds() {
+            const checks = overlay.querySelectorAll('.slw-sheet-opt-chk:checked');
+            return Array.from(checks).map(el => el.value);
         }
 
-        const actionsHtml = isUpToDate
-            ? `
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
-                    <i class="fas fa-external-link-alt"></i>
-                    <span>Open Existing Google Sheet Directly</span>
-                </a>
-                ${typeof onForceAllSync === 'function' ? `
-                <button type="button" id="slwChoiceForceAllBtn" class="w-full py-2 px-3 bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                    <i class="fas fa-redo-alt text-[10px]"></i>
-                    <span>Force Re-generate All Option Tabs Anyway</span>
-                </button>` : ''}
-            `
-            : `
-                <button type="button" id="slwChoiceAddNewTabBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
-                    <i class="fas fa-plus-circle"></i>
-                    <span>${toSyncList.length > 0 && !syncPlan?.legacyCheckExistingTabs ? `Sync Only New / Changed Option${toSyncList.length > 1 ? 's' : ''} (${toSyncList.length})` : 'Sync New / Changed Options to Sheet'}</span>
-                </button>
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
-                    <i class="fas fa-external-link-alt"></i>
-                    <span>Open Existing Google Sheet Directly</span>
-                </a>
+        function updateSyncButtonLabel() {
+            const checkedIds = getCheckedOptionIds();
+            const syncBtn = overlay.querySelector('#slwChoiceAddNewTabBtn');
+            const openLink = overlay.querySelector('#slwChoiceOpenExistingLink');
+            if (!syncBtn) return;
+
+            if (currentPlan && currentPlan.sheetWasTrashed) {
+                syncBtn.classList.remove('hidden');
+                syncBtn.disabled = false;
+                syncBtn.innerHTML = `<i class="fas fa-redo"></i><span>Recreate Deleted Google Sheet (${currentPlan.allOptions.length} Options)</span>`;
+                if (openLink) openLink.classList.add('hidden');
+                return;
+            }
+
+            if (openLink) openLink.classList.remove('hidden');
+
+            if (checkedIds.length > 0) {
+                syncBtn.classList.remove('hidden');
+                syncBtn.disabled = false;
+                syncBtn.innerHTML = `<i class="fas fa-plus-circle"></i><span>Generate Selected Option${checkedIds.length > 1 ? 's' : ''} (${checkedIds.length})</span>`;
+                if (openLink) {
+                    openLink.className = 'w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2';
+                }
+            } else {
+                syncBtn.classList.add('hidden');
+                if (openLink) {
+                    openLink.className = 'w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2';
+                }
+            }
+        }
+
+        function renderDialogContent(preserveManualTicks = false) {
+            const prevManualChecked = preserveManualTicks ? new Set(getCheckedOptionIds()) : null;
+            const opts = (currentPlan && Array.isArray(currentPlan.allOptions)) ? currentPlan.allOptions : [];
+            const deletedCount = opts.filter(o => o.status === 'deleted_in_sheet').length;
+            const toSyncCount = (currentPlan && Array.isArray(currentPlan.toSync)) ? currentPlan.toSync.length : 0;
+            const safeUrl = String(currentOpenUrl || '').replace(/"/g, '&quot;');
+
+            let liveBannerHtml = '';
+            if (liveStatusState === 'checking') {
+                liveBannerHtml = `<div class="flex items-center gap-1.5 text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1.5"><i class="fas fa-spinner fa-spin text-teal-600"></i><span>${escHtml(liveStatusNote)}</span></div>`;
+            } else if (currentPlan && currentPlan.sheetWasTrashed) {
+                liveBannerHtml = `<div class="flex items-center gap-1.5 text-[11px] font-bold text-red-800 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"><i class="fas fa-trash-restore text-red-600"></i><span>Previous Google Sheet was deleted in Drive — ready to recreate all options cleanly!</span></div>`;
+            } else if (deletedCount > 0) {
+                liveBannerHtml = `<div class="flex items-center gap-1.5 text-[11px] font-bold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"><i class="fas fa-exclamation-triangle text-rose-600"></i><span>Detected ${deletedCount} deleted tab${deletedCount > 1 ? 's' : ''} inside Google Sheet — auto-selected to recreate!</span></div>`;
+            } else if (liveStatusState === 'verified') {
+                liveBannerHtml = `<div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"><i class="fas fa-check-circle text-emerald-600"></i><span>${toSyncCount === 0 ? 'Live Sheet verified: all tabs exist & up-to-date! (Tick any option below if you want to re-generate it)' : `Live Sheet verified: ${toSyncCount} option(s) ready to generate.`}</span></div>`;
+            }
+
+            const optionsListHtml = opts.map(it => {
+                let badgeHtml = '';
+                let defaultChecked = it.status !== 'unchanged';
+                if (it.status === 'deleted_in_sheet') {
+                    badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 font-black text-[10px] shrink-0">DELETED IN SHEET</span>';
+                } else if (it.status === 'new') {
+                    badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-[10px] shrink-0">NEW</span>';
+                } else if (it.status === 'modified') {
+                    badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 font-black text-[10px] shrink-0">UPDATED</span>';
+                } else {
+                    badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200 font-bold text-[10px] shrink-0">SYNCED</span>';
+                }
+                const isChecked = prevManualChecked
+                    ? (prevManualChecked.has(String(it.optionId)) || it.status === 'deleted_in_sheet')
+                    : defaultChecked;
+                const safeOptId = String(it.optionId || '').replace(/"/g, '&quot;');
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2 rounded-lg border cursor-pointer transition ${isChecked ? 'bg-teal-50/70 border-teal-300' : 'bg-gray-50/70 border-gray-200 hover:bg-gray-100/70'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" class="slw-sheet-opt-chk h-4 w-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" value="${safeOptId}" ${isChecked ? 'checked' : ''}>
+                            <span class="text-xs font-bold text-gray-800 truncate" title="${escHtml(it.packageName)}">${escHtml(it.packageName)}</span>
+                        </div>
+                        ${badgeHtml}
+                    </label>
+                `;
+            }).join('');
+
+            overlay.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full p-5 space-y-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg shrink-0"><i class="fab fa-google-drive"></i></div>
+                            <div>
+                                <h4 class="text-base font-extrabold text-gray-900">Google Sheet (${safeInq})</h4>
+                                <p class="text-xs text-gray-500">Select which option(s) to generate, or open the existing sheet.</p>
+                            </div>
+                        </div>
+                        <button type="button" id="slwChoiceCloseBtn" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-1">✕</button>
+                    </div>
+                    ${liveBannerHtml}
+                    ${opts.length > 0 ? `
+                    <div class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-gray-400 px-0.5">
+                            <span>Package Options (${opts.length})</span>
+                            <span>Tick to generate / re-generate</span>
+                        </div>
+                        ${optionsListHtml}
+                    </div>` : ''}
+                    <div class="space-y-2 pt-1">
+                        <button type="button" id="slwChoiceAddNewTabBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2"></button>
+                        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" id="slwChoiceOpenExistingLink" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                            <i class="fas fa-external-link-alt"></i>
+                            <span>Open Existing Google Sheet Directly</span>
+                        </a>
+                        ${typeof onForceAllSync === 'function' ? `
+                        <button type="button" id="slwChoiceForceAllBtn" class="w-full py-1.5 px-3 bg-gray-50 hover:bg-gray-100 text-gray-500 border border-gray-200 font-semibold rounded-xl text-[11px] transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-redo-alt text-[10px]"></i>
+                            <span>Force Re-generate All Options</span>
+                        </button>` : ''}
+                    </div>
+                </div>
             `;
 
-        overlay.innerHTML = `
-            <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full p-5 space-y-4">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg shrink-0"><i class="fab fa-google-drive"></i></div>
-                        <div>
-                            <h4 class="text-base font-extrabold text-gray-900">Google Sheet (${safeInq})</h4>
-                            <p class="text-xs text-gray-500">${isUpToDate ? 'Already generated — unchanged options are never duplicated.' : 'Only new or modified options will be generated.'}</p>
-                        </div>
-                    </div>
-                    <button type="button" id="slwChoiceCloseBtn" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-1">✕</button>
-                </div>
-                ${planStatusHtml}
-                <div class="space-y-2.5">
-                    ${actionsHtml}
-                </div>
-            </div>
-        `;
+            overlay.querySelector('#slwChoiceCloseBtn')?.addEventListener('click', () => overlay.remove());
+            overlay.querySelector('#slwChoiceOpenExistingLink')?.addEventListener('click', () => {
+                showNotification(`📂 Opening existing Google Sheet for ${inqKey}...`, false);
+                setTimeout(() => overlay.remove(), 50);
+            });
+            overlay.querySelectorAll('.slw-sheet-opt-chk').forEach(chk => {
+                chk.addEventListener('change', () => {
+                    const row = chk.closest('label');
+                    if (row) {
+                        row.className = `flex items-center justify-between gap-2 p-2 rounded-lg border cursor-pointer transition ${chk.checked ? 'bg-teal-50/70 border-teal-300' : 'bg-gray-50/70 border-gray-200 hover:bg-gray-100/70'}`;
+                    }
+                    updateSyncButtonLabel();
+                });
+            });
+            overlay.querySelector('#slwChoiceAddNewTabBtn')?.addEventListener('click', () => {
+                const pickedIds = (currentPlan && currentPlan.sheetWasTrashed) ? null : getCheckedOptionIds();
+                overlay.remove();
+                if (typeof onSyncSelected === 'function') onSyncSelected(pickedIds);
+            });
+            overlay.querySelector('#slwChoiceForceAllBtn')?.addEventListener('click', () => {
+                overlay.remove();
+                if (typeof onForceAllSync === 'function') onForceAllSync();
+            });
+            updateSyncButtonLabel();
+        }
+
         document.body.appendChild(overlay);
         overlay.addEventListener('click', (ev) => {
             if (ev.target === overlay) overlay.remove();
         });
-        overlay.querySelector('#slwChoiceCloseBtn')?.addEventListener('click', () => overlay.remove());
-        overlay.querySelector('#slwChoiceOpenExistingLink')?.addEventListener('click', () => {
-            showNotification(`📂 Opening existing Google Sheet for ${inqKey}...`, false);
-            setTimeout(() => overlay.remove(), 50);
-        });
-        overlay.querySelector('#slwChoiceAddNewTabBtn')?.addEventListener('click', () => {
-            overlay.remove();
-            if (typeof onSmartSync === 'function') onSmartSync();
-        });
-        overlay.querySelector('#slwChoiceForceAllBtn')?.addEventListener('click', () => {
-            overlay.remove();
-            if (typeof onForceAllSync === 'function') onForceAllSync();
-        });
+        renderDialogContent(false);
+
+        // Background live tab check inside Google Sheets (auto-detects manually deleted tabs!)
+        if (liveCheckContext && liveCheckContext.payload) {
+            inspectLiveGoogleSheetTabs(inqKey, liveCheckContext.sheetUrl, liveCheckContext.expectedFileName)
+                .then(liveInfo => {
+                    if (!document.getElementById('slwExistingSheetChoiceModal')) return;
+                    if (!liveInfo) {
+                        liveStatusState = 'idle';
+                        renderDialogContent(true);
+                        return;
+                    }
+                    if (liveInfo.sheetUrl) {
+                        currentOpenUrl = resolveBestExistingTabUrl(liveInfo.sheetUrl, liveCheckContext.syncState, liveInfo);
+                    }
+                    currentPlan = computeSheetSyncPlan(
+                        liveCheckContext.payload,
+                        liveCheckContext.syncState,
+                        true,
+                        false,
+                        liveInfo,
+                        null
+                    );
+                    liveStatusState = 'verified';
+                    renderDialogContent(true);
+                })
+                .catch(() => {
+                    if (!document.getElementById('slwExistingSheetChoiceModal')) return;
+                    liveStatusState = 'idle';
+                    renderDialogContent(true);
+                });
+        }
     }
 
     function buildDeltaPayloadAndOptions(basePayload, syncPlan, existingSheetUrl) {
@@ -1111,12 +1358,12 @@
         const sheetDirectives = syncPlan.toSync.map(item => ({
             optionId: item.optionId,
             slotIndex: item.slotIndex,
-            mode: item.status,
+            mode: item.status === 'deleted_in_sheet' ? 'new' : item.status,
             packageName: item.packageName,
             desiredTabName: item.desiredTabName
         }));
         const exportOptions = {
-            sheetUrl: existingSheetUrl || null,
+            sheetUrl: syncPlan.sheetWasTrashed ? null : (existingSheetUrl || null),
             updateMode: 'smart_delta',
             sheetDirectives: sheetDirectives,
             legacyCheckExistingTabs: Boolean(syncPlan.legacyCheckExistingTabs)
@@ -1124,18 +1371,26 @@
         return { deltaPayload, exportOptions };
     }
 
-    function resolveBestExistingTabUrl(cleanBaseUrl, syncState) {
+    function resolveBestExistingTabUrl(cleanBaseUrl, syncState, liveInspection = null) {
         if (!cleanBaseUrl) return null;
+        const liveGidSet = (liveInspection && liveInspection.exists && Array.isArray(liveInspection.tabs))
+            ? new Set(liveInspection.tabs.map(t => Number(t.gid)))
+            : null;
         if (syncState && Array.isArray(syncState.options) && syncState.options.length > 0) {
-            const lastWithGid = [...syncState.options].reverse().find(o => o && o.gid !== null && o.gid !== undefined);
-            if (lastWithGid) {
-                return `${cleanBaseUrl}#gid=${lastWithGid.gid}`;
+            const lastValid = [...syncState.options].reverse().find(o =>
+                o && o.gid !== null && o.gid !== undefined && (!liveGidSet || liveGidSet.has(Number(o.gid)))
+            );
+            if (lastValid) {
+                return `${cleanBaseUrl}#gid=${lastValid.gid}`;
             }
+        }
+        if (liveInspection && liveInspection.exists && Array.isArray(liveInspection.tabs) && liveInspection.tabs.length > 0) {
+            return `${cleanBaseUrl}#gid=${liveInspection.tabs[liveInspection.tabs.length - 1].gid}`;
         }
         return cleanBaseUrl;
     }
 
-    async function exportCurrentCostingToGoogleSheets(btnEl = null, forceAllOptions = false) {
+    async function exportCurrentCostingToGoogleSheets(btnEl = null, forceAllOptions = false, selectedOptionIds = null) {
         const isModalOpen = isElementActuallyOpen(document.getElementById('saveQuotationModal'));
         if (isModalOpen) {
             const clientInp = document.getElementById('saveQuotationClientInput')?.value.trim();
@@ -1175,11 +1430,18 @@
             payload.googleSheetUrl = await lookupGoogleSheetUrlFromCloud(payload.inq);
         }
         const existingSyncState = payload.googleSheetSyncState || findExistingGoogleSheetSyncState(payload.inq);
-        const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(payload.googleSheetUrl), forceAllOptions);
 
-        // If all options are already generated and 0 changes were made, open existing sheet directly!
-        if (payload.googleSheetUrl && syncPlan.isUpToDate && !forceAllOptions) {
-            const openUrl = resolveBestExistingTabUrl(stripSheetUrlHash(payload.googleSheetUrl), existingSyncState);
+        let liveInspection = null;
+        if (payload.googleSheetUrl && !forceAllOptions) {
+            showNotification(`🔍 Checking live tabs inside Google Sheet for ${payload.inq}...`, false, 6000);
+            liveInspection = await inspectLiveGoogleSheetTabs(payload.inq, payload.googleSheetUrl, expectedFileName);
+        }
+
+        const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(payload.googleSheetUrl), forceAllOptions, liveInspection, selectedOptionIds);
+
+        // If all options still exist in live Google Sheet and 0 changes were made, open existing sheet directly!
+        if (payload.googleSheetUrl && !syncPlan.sheetWasTrashed && syncPlan.isUpToDate && !forceAllOptions) {
+            const openUrl = resolveBestExistingTabUrl(stripSheetUrlHash(liveInspection?.sheetUrl || payload.googleSheetUrl), existingSyncState, liveInspection);
             const upToDateMsg = `✅ All ${syncPlan.allOptions.length} option(s) for ${payload.inq} are already up-to-date! Opening Google Sheet...`;
             pendingTab.navigate(openUrl, upToDateMsg);
             setSheetButtonBusy(btnEl, false);
@@ -1188,13 +1450,15 @@
         }
 
         const skippedCount = syncPlan.unchanged.length;
-        const statusMsg = payload.googleSheetUrl
-            ? `🟢 Syncing ${syncPlan.toSync.length} new/changed option(s) for ${payload.inq}${skippedCount > 0 ? ` (skipping ${skippedCount} unchanged)` : ''}...`
+        const recreatedCount = syncPlan.toSync.filter(x => x.status === 'deleted_in_sheet').length;
+        const statusMsg = (payload.googleSheetUrl && !syncPlan.sheetWasTrashed)
+            ? `🟢 Syncing ${syncPlan.toSync.length} option(s) for ${payload.inq}${recreatedCount > 0 ? ` (${recreatedCount} deleted tab recreated)` : ''}${skippedCount > 0 ? ` — skipping ${skippedCount} unchanged` : ''}...`
             : `🟢 Creating Google Sheet for ${payload.inq || expectedFileName} (${syncPlan.toSync.length} option${syncPlan.toSync.length > 1 ? 's' : ''})...`;
         showNotification(statusMsg, false, 10000);
 
         try {
-            const { deltaPayload, exportOptions } = buildDeltaPayloadAndOptions(payload, syncPlan, payload.googleSheetUrl);
+            const targetUrlForExport = syncPlan.sheetWasTrashed ? null : (liveInspection?.sheetUrl || payload.googleSheetUrl || null);
+            const { deltaPayload, exportOptions } = buildDeltaPayloadAndOptions(payload, syncPlan, targetUrlForExport);
             const result = await window.SlwExcelGenerator.exportToGoogleSheets(deltaPayload, webhookUrl, exportOptions);
             if (result && result.sheetUrl) {
                 const cleanBaseUrl = stripSheetUrlHash(result.sheetUrl);
@@ -1434,12 +1698,12 @@
         return payload;
     }
 
-    async function exportInqQuotationToGoogleSheets(inqKey, forceRegenerate = false, btnEl = null, forceAllOptions = false) {
+    async function exportInqQuotationToGoogleSheets(inqKey, forceRegenerate = false, btnEl = null, forceAllOptions = false, selectedOptionIds = null) {
         if (!inqKey) return;
         let docData = findLocalInqDocAnyVariant(inqKey);
 
-        // If already cached locally and user clicked "Sheet" without forceRegenerate, compute smart delta plan
-        // and show live choice dialog so clicking Sync preserves a fresh synchronous click gesture!
+        // If already cached locally and user clicked "Sheet" without forceRegenerate, open interactive choice dialog
+        // immediately AND inspect live Google Sheet tabs in background to detect any manually deleted tabs!
         if (docData && !forceRegenerate) {
             const localExistingUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(inqKey);
             if (localExistingUrl) {
@@ -1447,12 +1711,16 @@
                 const previewSyncState = findExistingGoogleSheetSyncState(inqKey, docData);
                 const previewPlan = computeSheetSyncPlan(previewPayload, previewSyncState, true, false);
                 const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(localExistingUrl), previewSyncState);
+                const previewExpectedFile = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
+                    ? window.SlwExcelGenerator.buildCostingDocFilename(previewPayload)
+                    : '';
                 showExistingSheetActionDialog(
                     inqKey,
                     openTargetUrl,
                     previewPlan,
-                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false),
-                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true)
+                    (pickedIds) => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false, pickedIds),
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true, null),
+                    { payload: previewPayload, syncState: previewSyncState, sheetUrl: localExistingUrl, expectedFileName: previewExpectedFile }
                 );
                 return;
             }
@@ -1485,40 +1753,52 @@
             const existingHubSheetUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(inqKey);
             const existingSyncState = findExistingGoogleSheetSyncState(inqKey, docData);
             const payload = buildHubDocCostingPayload(docData, inqKey);
-            const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(existingHubSheetUrl), forceAllOptions);
+            const expectedHubFileName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
+                ? window.SlwExcelGenerator.buildCostingDocFilename(payload)
+                : '';
 
             if (existingHubSheetUrl && !forceRegenerate) {
                 pendingTab.close();
+                const initialPlan = computeSheetSyncPlan(payload, existingSyncState, true, false);
                 const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(existingHubSheetUrl), existingSyncState);
                 showExistingSheetActionDialog(
                     inqKey,
                     openTargetUrl,
-                    syncPlan,
-                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false),
-                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true)
+                    initialPlan,
+                    (pickedIds) => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, false, pickedIds),
+                    () => exportInqQuotationToGoogleSheets(inqKey, true, btnEl, true, null),
+                    { payload: payload, syncState: existingSyncState, sheetUrl: existingHubSheetUrl, expectedFileName: expectedHubFileName }
                 );
                 return;
             }
 
-            // If user clicked Sync (🔄) and all options are ALREADY generated with 0 changes, do NOT duplicate!
-            if (existingHubSheetUrl && syncPlan.isUpToDate && !forceAllOptions) {
-                const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(existingHubSheetUrl), existingSyncState);
-                const upToDateMsg = `✅ All ${syncPlan.allOptions.length} option(s) for ${inqKey} are already generated & up-to-date! Opening Google Sheet...`;
+            // Live verification against Google Sheets (detects any option tab deleted directly inside Google Sheets!)
+            let liveInspection = null;
+            const lookupSheetUrl = existingHubSheetUrl || findExistingGoogleSheetUrl(inqKey, expectedHubFileName) || null;
+            if (lookupSheetUrl && !forceAllOptions) {
+                showNotification(`🔍 Checking live tabs inside Google Sheet for ${inqKey}...`, false, 6000);
+                liveInspection = await inspectLiveGoogleSheetTabs(inqKey, lookupSheetUrl, expectedHubFileName);
+            }
+
+            const syncPlan = computeSheetSyncPlan(payload, existingSyncState, Boolean(lookupSheetUrl), forceAllOptions, liveInspection, selectedOptionIds);
+
+            // If user clicked Sync (🔄) and all options STILL exist in live Google Sheet with 0 changes, do NOT duplicate!
+            if (lookupSheetUrl && !syncPlan.sheetWasTrashed && syncPlan.isUpToDate && !forceAllOptions) {
+                const openTargetUrl = resolveBestExistingTabUrl(stripSheetUrlHash(liveInspection?.sheetUrl || lookupSheetUrl), existingSyncState, liveInspection);
+                const upToDateMsg = `✅ All ${syncPlan.allOptions.length} option(s) for ${inqKey} exist & are up-to-date! Opening Google Sheet...`;
                 pendingTab.navigate(openTargetUrl, upToDateMsg);
                 showNotification(upToDateMsg, false, 5000);
                 return;
             }
 
             const webhookUrl = getGoogleSheetsWebhookUrl();
-            const expectedHubFileName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
-                ? window.SlwExcelGenerator.buildCostingDocFilename(payload)
-                : '';
-            const targetSheetUrl = existingHubSheetUrl || findExistingGoogleSheetUrl(inqKey, expectedHubFileName) || null;
+            const targetSheetUrl = syncPlan.sheetWasTrashed ? null : (liveInspection?.sheetUrl || lookupSheetUrl || null);
             const { deltaPayload, exportOptions } = buildDeltaPayloadAndOptions(payload, syncPlan, targetSheetUrl);
 
             const skippedCount = syncPlan.unchanged.length;
+            const recreatedCount = syncPlan.toSync.filter(x => x.status === 'deleted_in_sheet').length;
             const progressMsg = targetSheetUrl
-                ? `🟢 Syncing ${syncPlan.toSync.length} new/changed option(s) for ${inqKey}${skippedCount > 0 ? ` (skipping ${skippedCount} already-created unchanged)` : ''}...`
+                ? `🟢 Syncing ${syncPlan.toSync.length} option(s) for ${inqKey}${recreatedCount > 0 ? ` (${recreatedCount} deleted tab recreated)` : ''}${skippedCount > 0 ? ` — skipping ${skippedCount} unchanged` : ''}...`
                 : `🟢 Creating Google Sheet for ${inqKey} (${syncPlan.toSync.length} option${syncPlan.toSync.length > 1 ? 's' : ''})...`;
             showNotification(progressMsg, false, 10000);
 

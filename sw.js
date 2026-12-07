@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v54';
+const CACHE_NAME = 'bp-tools-v55';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -12,7 +12,7 @@ const ASSETS_TO_CACHE = [
   './js/costing/costing_calculator.js?v=45',
   './js/costing/costing_presets.js?v=45',
   './js/costing/costing_inq_hub.js?v=50',
-  './js/costing/costing_sheets.js?v=50',
+  './js/costing/costing_sheets.js?v=51',
   './js/costing/costing_options.js?v=45',
   './js/costing/costing_init.js?v=45',
   './Domarco_Itinerary.html',
