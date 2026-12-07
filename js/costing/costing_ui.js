@@ -207,6 +207,39 @@
             const index = availableCities.findIndex(c => c === city);
             const el = document.createElement('div');
             el.className = `p-3 rounded-lg border transition-all duration-150 ${city.selected ? 'bg-white border-teal-200 shadow-sm' : 'bg-gray-50/70 border-gray-200 opacity-75'}`;
+            el.draggable = true;
+            el.dataset.index = index;
+
+            el.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', String(index));
+                e.dataTransfer.effectAllowed = 'move';
+                el.classList.add('opacity-40', 'border-teal-500', 'bg-teal-50/50');
+            });
+            el.addEventListener('dragend', () => {
+                el.classList.remove('opacity-40', 'border-teal-500', 'bg-teal-50/50');
+            });
+            el.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                el.classList.add('border-teal-500', 'bg-teal-50/60');
+            });
+            el.addEventListener('dragleave', () => {
+                el.classList.remove('border-teal-500', 'bg-teal-50/60');
+            });
+            el.addEventListener('drop', (e) => {
+                e.preventDefault();
+                el.classList.remove('border-teal-500', 'bg-teal-50/60');
+                const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                const toIdx = index;
+                if (!isNaN(fromIdx) && fromIdx !== toIdx) {
+                    const moved = availableCities.splice(fromIdx, 1)[0];
+                    availableCities.splice(toIdx, 0, moved);
+                    renderCities();
+                    calculate();
+                    if (typeof snapshotCurrentCostingOption === 'function') snapshotCurrentCostingOption();
+                    showNotification(`Moved "${moved.name}"`, false);
+                }
+            });
             
             const n3 = city.isSplit ? (Number(city.hotel3Nights) || 0) : (Number(city.numberOfNights) || 0);
             const n4 = city.isSplit ? (Number(city.hotel4Nights) || 0) : (Number(city.numberOfNights) || 0);
@@ -283,19 +316,32 @@
             el.innerHTML = `
                 <div class="flex items-center justify-between pb-1.5 mb-1">
                     <div class="flex items-center min-w-0 mr-2">
+                        <div class="cursor-grab text-gray-400 hover:text-gray-600 px-1 py-1 mr-1 flex items-center handle" title="Drag to reorder city/hotel position">
+                            <i class="fas fa-grip-vertical text-xs"></i>
+                        </div>
                         <input type="checkbox" id="city-${index}" class="h-4 w-4 mr-2.5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer flex-shrink-0" onchange="toggleSelection('city', ${index})" ${city.selected ? 'checked' : ''}>
                         <label for="city-${index}" class="text-sm font-bold text-gray-900 truncate cursor-pointer select-none" title="${city.name}">
                             ${city.name}
                         </label>
                         <span class="ml-2 flex-shrink-0">${nightsBadge}</span>
                     </div>
-                    <div class="flex items-center flex-shrink-0">
-                        <button onclick="openEditModal('city', ${index})" class="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition" title="Edit City Stay">
-                            <i class="fas fa-pencil-alt text-xs"></i>
-                        </button>
-                        <button onclick="removeItem('city', ${index})" class="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition" title="Delete City Stay">
-                            <i class="fas fa-trash-alt text-xs"></i>
-                        </button>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <div class="flex items-center gap-0.5 bg-gray-100/80 p-0.5 rounded border border-gray-200">
+                            <button type="button" onclick="moveCityItem(${index}, -1)" ${index === 0 ? 'disabled class="opacity-25 p-1 text-gray-400 cursor-not-allowed"' : 'class="p-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded transition"'} title="Move City/Hotel Up">
+                                <i class="fas fa-arrow-up text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="moveCityItem(${index}, 1)" ${index === availableCities.length - 1 ? 'disabled class="opacity-25 p-1 text-gray-400 cursor-not-allowed"' : 'class="p-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded transition"'} title="Move City/Hotel Down">
+                                <i class="fas fa-arrow-down text-[11px]"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center">
+                            <button onclick="openEditModal('city', ${index})" class="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition" title="Edit City Stay">
+                                <i class="fas fa-pencil-alt text-xs"></i>
+                            </button>
+                            <button onclick="removeItem('city', ${index})" class="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition" title="Delete City Stay">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="space-y-0.5">
@@ -304,6 +350,17 @@
             `;
             container.appendChild(el);
         });
+    }
+
+    function moveCityItem(index, direction) {
+        const newIndex = index + direction;
+        if (newIndex < 0 || newIndex >= availableCities.length) return;
+        const item = availableCities.splice(index, 1)[0];
+        availableCities.splice(newIndex, 0, item);
+        renderCities();
+        calculate();
+        if (typeof snapshotCurrentCostingOption === 'function') snapshotCurrentCostingOption();
+        showNotification(`Moved "${item.name}" ${direction < 0 ? 'up ⬆️' : 'down ⬇️'}`, false);
     }
 
     // --- MODAL & ITEM MANAGEMENT ---
