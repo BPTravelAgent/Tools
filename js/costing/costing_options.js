@@ -252,11 +252,30 @@
             resetCostingOptionsToSingle(true);
             return;
         }
+        const usedIds = new Set();
         window.costingOptionsList = packages.map((pkg, idx) => {
             const c = pkg.costing || {};
+            let safeId = String(pkg.id || '').trim();
+            if (!safeId || usedIds.has(safeId)) {
+                safeId = 'opt_' + Date.now() + '_' + (idx + 1) + '_' + Math.random().toString(36).substring(2, 6);
+            }
+            usedIds.add(safeId);
+
+            // Auto-repair legacy slot-number mismatch (e.g. Option 01 accidentally named "Option 03 - ...")
+            const slotNum = String(idx + 1).padStart(2, '0');
+            let cleanName = String(pkg.packageName || _slwDefaultOptionName(idx)).trim();
+            const dupCount = packages.filter(p => String(p?.packageName || '').trim().toLowerCase() === cleanName.toLowerCase()).length;
+            const numMatch = cleanName.match(/^option\s*0*(\d+)\b/i);
+            if (packages.length > 1 && (dupCount > 1 || (numMatch && parseInt(numMatch[1], 10) !== (idx + 1)))) {
+                const stripped = cleanName.replace(/^option\s*\d+\s*[-:]?\s*/i, '').trim();
+                cleanName = idx === 0
+                    ? `Option 01 - Standard`
+                    : `Option ${slotNum}${stripped ? ' - ' + stripped : ' - Extra Tour / Upgrade'}`;
+            }
+
             return {
-                id: pkg.id || ('opt_' + (idx + 1)),
-                name: pkg.packageName || _slwDefaultOptionName(idx),
+                id: safeId,
+                name: cleanName,
                 description: pkg.description || '',
                 diffSummary: '',
                 availableCities: _slwDeepClone(c.availableCities || []),

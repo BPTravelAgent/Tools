@@ -410,16 +410,20 @@
         return `(${b}/${l}/${d})`;
     }
 
-    function buildItineraryJsonPayload() {
-        const rawTitle = document.getElementById('exportItineraryTitle')?.value.trim() || 'Tour Itinerary';
-        const pax = document.getElementById('exportItineraryPax')?.value.trim() || '02Pax';
-        const date = document.getElementById('exportItineraryDate')?.value.trim() || 'Oct-Nov/2026';
-        const clientName = document.getElementById('exportItineraryClient')?.value.trim() || '\n';
-        const inq = document.getElementById('exportItineraryInq')?.value.trim() || ('INQ -' + Math.floor(10000 + Math.random() * 90000));
+    function buildItineraryJsonPayload(optOverride = null) {
+        const rawTitle = (optOverride && optOverride.title) || document.getElementById('exportItineraryTitle')?.value.trim() || 'Tour Itinerary';
+        const pax = (optOverride && optOverride.pax) || document.getElementById('exportItineraryPax')?.value.trim() || '02Pax';
+        const date = (optOverride && optOverride.date) || document.getElementById('exportItineraryDate')?.value.trim() || 'Oct-Nov/2026';
+        const clientName = (optOverride && optOverride.clientName) || document.getElementById('exportItineraryClient')?.value.trim() || '\n';
+        const inq = (optOverride && optOverride.inq) || document.getElementById('exportItineraryInq')?.value.trim() || ('INQ -' + Math.floor(10000 + Math.random() * 90000));
 
-        const selectedCities = availableCities.filter(c => c.selected);
-        const selectedTours = availableTours.filter(t => t.selected);
-        const selectedTransfers = availableTransfers.filter(t => t.selected);
+        const srcCities = (optOverride && Array.isArray(optOverride.cities)) ? optOverride.cities : availableCities;
+        const srcTours = (optOverride && Array.isArray(optOverride.tours)) ? optOverride.tours : availableTours;
+        const srcTransfers = (optOverride && Array.isArray(optOverride.transfers)) ? optOverride.transfers : availableTransfers;
+
+        const selectedCities = srcCities.filter(c => c && c.selected !== false);
+        const selectedTours = srcTours.filter(t => t && t.selected !== false);
+        const selectedTransfers = srcTransfers.filter(t => t && t.selected !== false);
 
         const totalNights = selectedCities.reduce((sum, c) => sum + (Number(c.numberOfNights) || 1), 0);
         const totalDays = totalNights > 0 ? totalNights + 1 : Math.max(1, selectedTours.length + 1);
@@ -977,7 +981,7 @@
             return optsArr;
         };
 
-        if (typeof snapshotCurrentCostingOption === 'function') {
+        if (!optOverride && typeof snapshotCurrentCostingOption === 'function') {
             snapshotCurrentCostingOption();
         }
 
@@ -990,7 +994,17 @@
             }
         ];
 
-        if (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 1) {
+        if (optOverride && optOverride.singleOptionMode && optOverride.pricingSummary) {
+            const oIdx = Number(optOverride.optionIndex) || 0;
+            payloadOptions = [
+                {
+                    id: oIdx + 1,
+                    name: optOverride.optionName || `Option ${String(oIdx + 1).padStart(2, '0')}`,
+                    description: optOverride.optionDescription || '',
+                    hotels: buildHotelOptionsFromSummary(optOverride.pricingSummary, selectedCities)
+                }
+            ];
+        } else if (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 1) {
             payloadOptions = window.costingOptionsList.map((opt, idx) => {
                 if (idx === window.activeCostingOptionIndex) {
                     const diffTxt = idx > 0 && typeof computeOptionDiffVsBase === 'function' ? computeOptionDiffVsBase(idx) : (opt.description || '');
@@ -1012,14 +1026,21 @@
             });
         }
 
+        const resolvedIncExtra = (optOverride && optOverride.pricingSummary)
+            ? Boolean(optOverride.pricingSummary.includeChildExtraBed)
+            : includeChildExtra;
+        const resolvedIncShare = (optOverride && optOverride.pricingSummary)
+            ? Boolean(optOverride.pricingSummary.includeChildSharingBed)
+            : includeChildShare;
+
         const finalPayload = {
             title: rawTitle,
             pax: pax,
             date: date,
             inq: inq,
-            hasChildPrices: (includeChildExtra || includeChildShare),
-            includeChildExtraBed: includeChildExtra,
-            includeChildSharingBed: includeChildShare,
+            hasChildPrices: (resolvedIncExtra || resolvedIncShare),
+            includeChildExtraBed: resolvedIncExtra,
+            includeChildSharingBed: resolvedIncShare,
             clientName: clientName,
             logo: "https://raw.githubusercontent.com/BPTravelAgent/Tools/main/Image/LOGO.png",
             coverImage: coverImage,

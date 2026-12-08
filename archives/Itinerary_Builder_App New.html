@@ -2046,7 +2046,41 @@ function slwGoHome() {
         return true;
     }
 
-    function slwUpdateInqBadges() {
+    function slwResolveActivePackageIndex(activePackages, docActivePackageId = '') {
+        if (!Array.isArray(activePackages) || activePackages.length === 0) return 0;
+        if (typeof window.__slwActivePackageIndex === 'number' && window.__slwActivePackageIndex >= 0 && window.__slwActivePackageIndex < activePackages.length) {
+            return window.__slwActivePackageIndex;
+        }
+        const storedIdxRaw = localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_INDEX');
+        if (storedIdxRaw !== null && storedIdxRaw !== '') {
+            const parsedIdx = parseInt(storedIdxRaw, 10);
+            if (Number.isFinite(parsedIdx) && parsedIdx >= 0 && parsedIdx < activePackages.length) {
+                return parsedIdx;
+            }
+        }
+        const curPkgId = window.__slwActivePackageId || localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') || docActivePackageId;
+        if (curPkgId) {
+            const foundIdx = activePackages.findIndex(p => p && p.id === curPkgId);
+            if (foundIdx !== -1) return foundIdx;
+        }
+        return 0;
+    }
+
+    function slwFormatPackageDropdownLabel(pkg, idx, allPkgs) {
+        const slotNum = String(idx + 1).padStart(2, '0');
+        const raw = String(pkg?.packageName || (`Option ${slotNum}`)).trim();
+        const norm = raw.toLowerCase();
+        const dupCount = (allPkgs || []).filter(p => String(p?.packageName || '').trim().toLowerCase() === norm).length;
+        const numMatch = raw.match(/^option\s*0*(\d+)\b/i);
+        const hasMismatchedSlotNum = numMatch && parseInt(numMatch[1], 10) !== (idx + 1);
+        if (dupCount > 1 || hasMismatchedSlotNum) {
+            const stripped = raw.replace(/^option\s*\d+\s*[-:]?\s*/i, '').trim();
+            return `Option ${slotNum}${stripped ? ' - ' + stripped : ''}`;
+        }
+        return raw;
+    }
+
+    function slwUpdateInqBadges(forceRebuild = false) {
         const inq = window.__slwActiveInq || localStorage.getItem('SLW_ACTIVE_INQ');
         const client = window.__slwActiveInqClient || localStorage.getItem('SLW_ACTIVE_INQ_CLIENT') || '';
         const title = window.__slwActiveInqTitle || localStorage.getItem('SLW_ACTIVE_INQ_TITLE') || '';
@@ -2061,77 +2095,104 @@ function slwGoHome() {
         }
 
         if (inq) {
-            let activePackages = window.__slwActivePackages || [];
-            if (activePackages.length === 0 && inq) {
-                const parsed = slwFindInqDocInLocalStorage(inq);
-                if (parsed && Array.isArray(parsed.packages)) {
-                    activePackages = parsed.packages;
+            const parsedDoc = slwFindInqDocInLocalStorage(inq);
+            let activePackages = (parsedDoc && Array.isArray(parsedDoc.packages) && parsedDoc.packages.length > 0)
+                ? parsedDoc.packages
+                : (window.__slwActivePackages || []);
+            if (activePackages.length > 0) {
+                window.__slwActivePackages = activePackages;
+            }
+
+            const curPkgIdx = slwResolveActivePackageIndex(activePackages, parsedDoc?.activePackageId || '');
+            const topBarSig = JSON.stringify({
+                inq,
+                client,
+                curPkgIdx,
+                singleName: window.__slwActivePackageName || '',
+                pkgs: activePackages.map((p, idx) => `${idx}:${p?.id || ''}:${p?.packageName || ''}`)
+            });
+
+            // Never destroy/recreate topBar DOM while user is interacting with the Option <select> dropdown or when nothing changed!
+            const userFocusedInTopBar = Boolean(document.activeElement && topBar.contains(document.activeElement));
+            if (!forceRebuild && (userFocusedInTopBar || topBar.dataset.slwRenderSig === topBarSig)) {
+                const existingSel = document.getElementById('slw-topbar-pkg-select');
+                if (existingSel && !userFocusedInTopBar && existingSel.value !== String(curPkgIdx)) {
+                    existingSel.value = String(curPkgIdx);
                 }
-            }
+            } else {
+                let packageDropdownHtml = '';
+                if (activePackages.length > 1) {
+                    packageDropdownHtml = `
+                        <div style="display:flex;align-items:center;gap:4px;background:#0f172a;padding:2px 8px;border-radius:10px;border:1px solid #f59e0b;">
+                            <span style="font-size:11px;color:#fcd34d;font-weight:700;">📦 Option:</span>
+                            <select id="slw-topbar-pkg-select" onchange="window.slwSwitchPackage(this.value)" style="background:transparent;color:#fde047;border:none;font-size:11px;font-weight:700;cursor:pointer;outline:none;">
+                                ${activePackages.map((p, idx) => {
+                                    const dispLbl = slwFormatPackageDropdownLabel(p, idx, activePackages)
+                                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                    return `
+                                    <option value="${idx}" ${idx === curPkgIdx ? 'selected' : ''} style="background:#1e293b;color:white;">
+                                        ${dispLbl}
+                                    </option>
+                                    `;
+                                }).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else if (window.__slwActivePackageName) {
+                    packageDropdownHtml = `<span style="background:rgba(245,158,11,0.2);color:#fde047;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;border:1px solid rgba(245,158,11,0.35);">📦 ${window.__slwActivePackageName}</span>`;
+                }
 
-            let packageDropdownHtml = '';
-            if (activePackages.length > 1) {
-                const curPkgId = window.__slwActivePackageId || localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') || (activePackages[0] && activePackages[0].id);
-                packageDropdownHtml = `
-                    <div style="display:flex;align-items:center;gap:4px;background:#0f172a;padding:2px 8px;border-radius:10px;border:1px solid #f59e0b;">
-                        <span style="font-size:11px;color:#fcd34d;font-weight:700;">📦 Option:</span>
-                        <select onchange="window.slwSwitchPackage(this.value)" style="background:transparent;color:#fde047;border:none;font-size:11px;font-weight:700;cursor:pointer;outline:none;">
-                            ${activePackages.map((p, idx) => `
-                                <option value="${p.id}" ${p.id === curPkgId ? 'selected' : ''} style="background:#1e293b;color:white;">
-                                    ${p.packageName || ('Option ' + (idx + 1))}
-                                </option>
-                            `).join('')}
-                        </select>
-                    </div>
+                topBar.innerHTML = `
+                    <span style="font-size:14px;">🏷️</span>
+                    <span style="font-weight:700;color:#38bdf8;letter-spacing:0.3px;">${inq}</span>
+                    ${client ? `<span style="color:#94a3b8;font-size:12px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${client}">| ${client}</span>` : ''}
+                    <span style="background:rgba(16,185,129,0.2);color:#34d399;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;border:1px solid rgba(16,185,129,0.35);">● Cloud Linked</span>
+                    ${packageDropdownHtml}
+                    <button onclick="window.slwSaveItineraryToInqCloud()" style="background:linear-gradient(135deg, #059669, #047857);color:white;border:none;padding:5px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(5,150,105,0.4);" title="Save current itinerary directly to this INQ in Firebase Cloud">
+                        💾 Save to INQ Cloud
+                    </button>
+                    <button onclick="window.slwApplyCostingPrices(typeof window.__slwActivePackageIndex === 'number' ? window.__slwActivePackageIndex : 0)" style="background:linear-gradient(135deg, #d97706, #b45309);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply Tour Costing prices for the selected Option">
+                        ⚡ Costing
+                    </button>
+                    <button id="slw-topbar-details-btn" onclick="window.slwApplyCostingDetails()" style="background:linear-gradient(135deg, #4f46e5, #4338ca);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply INQ, Title, Travel Date & Pax from Tour Costing">
+                        📋 Details
+                    </button>
+                    <button onclick="window.slwLoadItineraryFromInq()" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:4px 8px;border-radius:12px;font-weight:600;font-size:11px;cursor:pointer;" title="Re-load saved itinerary from this INQ">
+                        🔄 Re-load
+                    </button>
+                    <button onclick="window.slwOpenLinkInqModal()" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:4px 8px;border-radius:12px;font-weight:600;font-size:11px;cursor:pointer;" title="Switch or Link to another Quotation">
+                        🔗 Switch
+                    </button>
+                    <button onclick="window.slwUnlinkInq()" style="background:transparent;color:#94a3b8;border:none;font-size:14px;cursor:pointer;padding:0 4px;" title="Unlink this INQ">
+                        ✕
+                    </button>
                 `;
-            } else if (window.__slwActivePackageName) {
-                packageDropdownHtml = `<span style="background:rgba(245,158,11,0.2);color:#fde047;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;border:1px solid rgba(245,158,11,0.35);">📦 ${window.__slwActivePackageName}</span>`;
+                topBar.dataset.slwRenderSig = topBarSig;
+                topBar.title = `Linked to Quotation ${inq}${client ? ' (' + client + ')' : ''}`;
             }
-
-            topBar.innerHTML = `
-                <span style="font-size:14px;">🏷️</span>
-                <span style="font-weight:700;color:#38bdf8;letter-spacing:0.3px;">${inq}</span>
-                ${client ? `<span style="color:#94a3b8;font-size:12px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${client}">| ${client}</span>` : ''}
-                <span style="background:rgba(16,185,129,0.2);color:#34d399;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;border:1px solid rgba(16,185,129,0.35);">● Cloud Linked</span>
-                ${packageDropdownHtml}
-                <button onclick="window.slwSaveItineraryToInqCloud()" style="background:linear-gradient(135deg, #059669, #047857);color:white;border:none;padding:5px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(5,150,105,0.4);" title="Save current itinerary directly to this INQ in Firebase Cloud">
-                    💾 Save to INQ Cloud
-                </button>
-                <button onclick="window.slwApplyCostingPrices(0)" style="background:linear-gradient(135deg, #d97706, #b45309);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply Tour Costing prices into Option 01">
-                    ⚡ Costing
-                </button>
-                <button id="slw-topbar-details-btn" onclick="window.slwApplyCostingDetails()" style="background:linear-gradient(135deg, #4f46e5, #4338ca);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply INQ, Title, Travel Date & Pax from Tour Costing">
-                    📋 Details
-                </button>
-                <button onclick="window.slwLoadItineraryFromInq()" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:4px 8px;border-radius:12px;font-weight:600;font-size:11px;cursor:pointer;" title="Re-load saved itinerary from this INQ">
-                    🔄 Re-load
-                </button>
-                <button onclick="window.slwOpenLinkInqModal()" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:4px 8px;border-radius:12px;font-weight:600;font-size:11px;cursor:pointer;" title="Switch or Link to another Quotation">
-                    🔗 Switch
-                </button>
-                <button onclick="window.slwUnlinkInq()" style="background:transparent;color:#94a3b8;border:none;font-size:14px;cursor:pointer;padding:0 4px;" title="Unlink this INQ">
-                    ✕
-                </button>
-            `;
-            topBar.title = `Linked to Quotation ${inq}${client ? ' (' + client + ')' : ''}`;
         } else {
-            topBar.innerHTML = `
-                <span style="font-size:14px;">🏷️</span>
-                <span style="color:#94a3b8;font-size:12px;">INQ Quotation:</span>
-                <span style="color:#f59e0b;font-weight:600;font-size:12px;">Not Linked</span>
-                <button onclick="window.slwOpenLinkInqModal()" style="background:linear-gradient(135deg, #0284c7, #0369a1);color:white;border:none;padding:5px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(2,132,199,0.4);" title="Link this Itinerary to a Tour Costing INQ Quotation in Cloud">
-                    🔗 Link to INQ Quotation
-                </button>
-                <button id="slw-topbar-details-btn" onclick="window.slwApplyCostingDetails()" style="background:linear-gradient(135deg, #4f46e5, #4338ca);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply INQ, Title, Travel Date & Pax from Tour Costing">
-                    📋 Apply Details
-                </button>
-            `;
-            topBar.title = "Click to link this itinerary to a Tour Costing quotation";
+            const unlinkedSig = '__UNLINKED__';
+            if (forceRebuild || topBar.dataset.slwRenderSig !== unlinkedSig) {
+                topBar.innerHTML = `
+                    <span style="font-size:14px;">🏷️</span>
+                    <span style="color:#94a3b8;font-size:12px;">INQ Quotation:</span>
+                    <span style="color:#f59e0b;font-weight:600;font-size:12px;">Not Linked</span>
+                    <button onclick="window.slwOpenLinkInqModal()" style="background:linear-gradient(135deg, #0284c7, #0369a1);color:white;border:none;padding:5px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(2,132,199,0.4);" title="Link this Itinerary to a Tour Costing INQ Quotation in Cloud">
+                        🔗 Link to INQ Quotation
+                    </button>
+                    <button id="slw-topbar-details-btn" onclick="window.slwApplyCostingDetails()" style="background:linear-gradient(135deg, #4f46e5, #4338ca);color:white;border:none;padding:5px 10px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;" title="Apply INQ, Title, Travel Date & Pax from Tour Costing">
+                        📋 Apply Details
+                    </button>
+                `;
+                topBar.dataset.slwRenderSig = unlinkedSig;
+                topBar.title = "Click to link this itinerary to a Tour Costing quotation";
+            }
         }
 
         // 2. Update Sidebar Button
         const sidebarBtn = document.getElementById('slw-sidebar-save-inq-btn');
-        if (sidebarBtn) {
+        if (sidebarBtn && sidebarBtn.dataset.slwInqSig !== (inq || '')) {
+            sidebarBtn.dataset.slwInqSig = inq || '';
             if (inq) {
                 sidebarBtn.innerHTML = `<span style="font-size:14px;margin-right:4px;">💾</span> Save to INQ Cloud <span style="font-size:11px;opacity:0.9;background:rgba(0,0,0,0.25);padding:1px 6px;border-radius:8px;margin-left:4px;">${inq}</span>`;
                 sidebarBtn.title = `Save current itinerary to Cloud quotation [${inq}]`;
@@ -2143,7 +2204,8 @@ function slwGoHome() {
 
         // 3. Update Float Button
         const floatInqBtn = document.getElementById('slw-float-save-inq-btn');
-        if (floatInqBtn) {
+        if (floatInqBtn && floatInqBtn.dataset.slwInqSig !== (inq || '')) {
+            floatInqBtn.dataset.slwInqSig = inq || '';
             if (inq) {
                 floatInqBtn.innerHTML = `💾 <span>Save ${inq}</span>`;
                 floatInqBtn.title = `Save to Cloud quotation [${inq}]`;
@@ -2185,26 +2247,44 @@ function slwGoHome() {
         exportBtn.click();
     };
 
-    window.slwSwitchPackage = function(targetPackageId) {
-        if (!targetPackageId) return;
+    window.slwSwitchPackage = function(targetVal) {
+        if (targetVal === null || targetVal === undefined || targetVal === '') return;
         const inq = window.__slwActiveInq || localStorage.getItem('SLW_ACTIVE_INQ');
         if (!inq) return;
 
-        let activePackages = window.__slwActivePackages || [];
-        if (activePackages.length === 0) {
-            const parsed = slwFindInqDocInLocalStorage(inq);
-            if (parsed && Array.isArray(parsed.packages)) activePackages = parsed.packages;
-        }
+        const parsed = slwFindInqDocInLocalStorage(inq);
+        let activePackages = (parsed && Array.isArray(parsed.packages) && parsed.packages.length > 0)
+            ? parsed.packages
+            : (window.__slwActivePackages || []);
+        if (activePackages.length === 0) return;
 
-        const selectedPkg = activePackages.find(p => p.id === targetPackageId);
-        const pkgName = selectedPkg ? (selectedPkg.packageName || selectedPkg.title) : 'this package option';
+        let targetIdx = -1;
+        if (/^\d+$/.test(String(targetVal))) {
+            const parsedIdx = parseInt(String(targetVal), 10);
+            if (parsedIdx >= 0 && parsedIdx < activePackages.length) targetIdx = parsedIdx;
+        }
+        if (targetIdx === -1) {
+            targetIdx = activePackages.findIndex(p => p && p.id === String(targetVal));
+        }
+        if (targetIdx === -1) return;
+
+        const selectedPkg = activePackages[targetIdx];
+        const pkgName = slwFormatPackageDropdownLabel(selectedPkg, targetIdx, activePackages);
+        const prevIdx = slwResolveActivePackageIndex(activePackages, parsed?.activePackageId || '');
+
+        // Blur select first so browser closes dropdown cleanly before confirm dialog
+        const selEl = document.getElementById('slw-topbar-pkg-select');
+        if (selEl) selEl.blur();
 
         if (confirm(`Switch to package option "${pkgName}" under [${inq}]?\n\nThis will load its itinerary and pricing into the editor.`)) {
-            window.__slwActivePackageId = targetPackageId;
-            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', targetPackageId);
-            slwLoadItineraryFromInq(inq, targetPackageId);
+            window.__slwActivePackageIndex = targetIdx;
+            window.__slwActivePackageId = selectedPkg.id || ('pkg_' + (targetIdx + 1));
+            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(targetIdx));
+            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', window.__slwActivePackageId);
+            slwLoadItineraryFromInq(inq, window.__slwActivePackageId, targetIdx, true);
         } else {
-            slwUpdateInqBadges();
+            if (selEl) selEl.value = String(prevIdx);
+            slwUpdateInqBadges(true);
         }
     };
 
@@ -2403,7 +2483,190 @@ function slwGoHome() {
     window.slwFindInqDocInLocalStorage = slwFindInqDocInLocalStorage;
     window.slwNormalizePackagePricingSummary = slwNormalizePackagePricingSummary;
 
-    window.slwLoadItineraryFromInq = async function(inqKey, targetPackageId = null) {
+    function slwReconcilePackageItinerary(baseItin, targetPackage, docData, targetPkgIdx, pricesSummary) {
+        if (!baseItin) return null;
+        const itObj = JSON.parse(JSON.stringify(baseItin));
+        if (!targetPackage) return itObj;
+
+        // If user manually edited & saved this exact package slot inside Itinerary Builder, preserve their custom days/inclusions!
+        const wasCustomizedForThisSlot = (itObj._customizedInBuilderForSlot === targetPkgIdx);
+        const pkgCosting = targetPackage.costing || {};
+        const selectedCities = (Array.isArray(pkgCosting.availableCities) ? pkgCosting.availableCities : []).filter(c => c && c.selected !== false);
+        const selectedTours = (Array.isArray(pkgCosting.availableTours) ? pkgCosting.availableTours : []).filter(t => t && t.selected !== false);
+        const selectedTransfers = (Array.isArray(pkgCosting.availableTransfers) ? pkgCosting.availableTransfers : []).filter(tr => tr && tr.selected !== false);
+
+        const sum = pricesSummary || slwNormalizePackagePricingSummary(targetPackage, docData, targetPkgIdx);
+        const curPax = sum?.pax || targetPackage.paxText || docData?.paxText || itObj.pax || '02 Pax';
+        const allowExtra = Boolean(sum?.includeChildExtraBed);
+        const allowShare = Boolean(sum?.includeChildSharingBed);
+        const extraLbl = targetPackage.childExtraLabel || sum?.childExtraLabel || 'PER CHILD (WITH EXTRA BED)';
+        const shareLbl = targetPackage.childShareLabel || sum?.childShareLabel || 'PER CHILD (SHARING BED)';
+
+        itObj.pax = curPax;
+        itObj.hasChildPrices = Boolean(allowExtra || allowShare);
+        itObj.includeChildExtraBed = allowExtra;
+        itObj.includeChildSharingBed = allowShare;
+
+        // 1. Rebuild Day-by-Day & Inclusions from targetPackage's own selected cities/tours when not custom-saved in Builder
+        if (!wasCustomizedForThisSlot && selectedCities.length > 0) {
+            const prevImagesByKeyword = [];
+            if (Array.isArray(itObj.days)) {
+                itObj.days.forEach(d => {
+                    if (Array.isArray(d.images) && d.images.length > 0 && Array.isArray(d.activities)) {
+                        prevImagesByKeyword.push({
+                            actBlob: d.activities.join(' ').toLowerCase(),
+                            images: d.images
+                        });
+                    }
+                });
+            }
+
+            if (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.generateSmartDays === 'function') {
+                const smartDays = window.SlwExcelGenerator.generateSmartDays(selectedCities, selectedTours, selectedTransfers);
+                if (Array.isArray(smartDays) && smartDays.length > 0) {
+                    const FALLBACK_TOUR_IMGS = {
+                        'chao phraya': [{ url: "https://www.bangkokchaophrayacruise.com/userfiles2/directUpload/skin/thingstodo_36822/etc/cruise/cruise11.jpg", zoom: 0.3, x: -25, y: 0 }],
+                        'dream world': [{ url: "https://media.tacdn.com/media/attractions-splice-spp-674x446/12/26/0a/85.jpg", zoom: 0.4, x: 0, y: 0 }],
+                        'safari world': [{ url: "https://media.tacdn.com/media/attractions-splice-spp-674x446/09/b8/91/9f.jpg", zoom: 0.4, x: 0, y: 0 }],
+                        'coral island': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/14/00/78/df.jpg", zoom: 0.6, x: 0, y: 0 }],
+                        'phi phi': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/06/6f/52/68.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'james bond': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/0a/85/1e/9e.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'big buddha': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/0b/27/7b/72.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'wat chalong': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/07/04/b8/07.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'city tour': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/07/04/b7/fe.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'floating market': [{ url: "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/0b/27/7a/7f.jpg", zoom: 0.5, x: 0, y: 0 }],
+                        'emerald pool': [{ url: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/33/fb/1e/krabi.jpg?w=1200&h=700&s=1", zoom: 0.5, x: 0, y: 0 }]
+                    };
+                    itObj.days = smartDays.map((sd, idx) => {
+                        const actBlob = (sd.activities || []).join(' ').toLowerCase();
+                        let imgs = [];
+                        for (const [kw, arr] of Object.entries(FALLBACK_TOUR_IMGS)) {
+                            if (actBlob.includes(kw)) {
+                                imgs = JSON.parse(JSON.stringify(arr));
+                                break;
+                            }
+                        }
+                        if (imgs.length === 0) {
+                            const prevMatch = prevImagesByKeyword.find(p =>
+                                sd.activities.some(a => !/breakfast|overnight|check\s*in|check\s*out|leisure|airport/i.test(a) && p.actBlob.includes(a.toLowerCase().slice(0, 18)))
+                            );
+                            if (prevMatch) imgs = JSON.parse(JSON.stringify(prevMatch.images));
+                        }
+                        return {
+                            id: sd.id || (idx + 1),
+                            title: sd.title || `Day-${String(idx + 1).padStart(2, '0')}`,
+                            meal: sd.meal || (idx === 0 ? '(--/--/--)' : '(B/--/--)'),
+                            activities: sd.activities || [],
+                            note: '',
+                            images: imgs
+                        };
+                    });
+                }
+            }
+
+            // Rebuild Inclusions accurately for this option's cities & tours
+            const totalNights = selectedCities.reduce((s, c) => s + (Number(c.numberOfNights) || 1), 0);
+            const incs = [];
+            incs.push(selectedCities.map(c => `${c.numberOfNights || 1}N ${c.name}`).join(' ') + ' 3* Hotel Accommdation with Breakfast ');
+            incs.push('Private Transfer from Airport - Hotel - Airport');
+            incs.push('Tour by air-conditioned vehicles');
+            let lunchCnt = 0;
+            let dinnerCnt = 0;
+            selectedTours.forEach(t => {
+                let nm = String(t.name || '').trim();
+                if (!/\((private|join|shared|sic|ticket)/i.test(nm)) {
+                    nm += (Number(t.transferPrice) > 0) ? ' (Private Transfer)' : ' (Join Transfer)';
+                }
+                incs.push(nm);
+                const low = nm.toLowerCase();
+                if (low.includes('lunch')) lunchCnt++;
+                if (low.includes('dinner') || low.includes('cruise')) dinnerCnt++;
+            });
+            incs.push(`Meals (${String(Math.max(0, totalNights)).padStart(2, '0')} Breakfast / ${String(lunchCnt).padStart(2, '0')} Lunch / ${String(dinnerCnt).padStart(2, '0')} Dinner)`);
+            itObj.inclusions = incs;
+        }
+
+        // 2. Ensure itObj.options reflects THIS selected Option's exact Hotel Cards & LKR Rates!
+        if (!wasCustomizedForThisSlot && sum && (slwHasPositivePrice(sum.prices3Star?.adult) || slwHasPositivePrice(sum.prices4Star?.adult))) {
+            const makePricesArr = (rateObj) => {
+                const arr = [{ label: `PER PERSON (MINIMUM ${String(curPax).toUpperCase()})`, amount: rateObj.adult }];
+                if (allowExtra && slwHasPositivePrice(rateObj.childExtra)) {
+                    arr.push({ label: extraLbl, amount: rateObj.childExtra });
+                }
+                if (allowShare && slwHasPositivePrice(rateObj.childShare)) {
+                    arr.push({ label: shareLbl, amount: rateObj.childShare });
+                }
+                return arr;
+            };
+
+            // Preserve existing formatted hotel names/ratings from matching option slot if present, else build from selectedCities
+            const existingSlotOpt = (Array.isArray(itObj.options) && itObj.options[targetPkgIdx]) ? itObj.options[targetPkgIdx] : (itObj.options && itObj.options[0]);
+            const existingHotels = (existingSlotOpt && Array.isArray(existingSlotOpt.hotels)) ? existingSlotOpt.hotels : [];
+
+            const h3Names = selectedCities.length > 0
+                ? selectedCities.map(c => `${c.name}-${c.hotel3Name || (c.name + ' 3* Hotel')}`).filter(Boolean)
+                : (existingHotels[0]?.names || ['Standard 3* Hotel Accommodation']);
+            const h4Names = selectedCities.length > 0
+                ? selectedCities.map(c => `${c.name} - ${c.hotel4Name || (c.name + ' 4* Hotel')}`).filter(Boolean)
+                : (existingHotels[existingHotels.length - 1]?.names || ['Standard 4* Hotel Accommodation']);
+
+            const builtHotels = [];
+            if (sum.prices3Star && slwHasPositivePrice(sum.prices3Star.adult)) {
+                builtHotels.push({
+                    rating: '3* Hotel Options',
+                    names: h3Names,
+                    price: `${sum.prices3Star.adult} Per Person (Minimum ${curPax})`,
+                    prices: makePricesArr(sum.prices3Star)
+                });
+            }
+            if (sum.hasMix && sum.pricesMix && slwHasPositivePrice(sum.pricesMix.adult)) {
+                const existingMixCard = existingHotels.find(h => {
+                    const rt = Array.isArray(h?.rating) ? h.rating.join(' ') : String(h?.rating || '');
+                    return /mix/i.test(rt) || (/3\*/.test(rt) && /4\*/.test(rt));
+                });
+                const mixNames = selectedCities.length > 0
+                    ? selectedCities.map(c => {
+                        const hName = c.mixPref === '4' ? c.hotel4Name : (c.mixPref === '5' ? (c.hotel5Name || c.hotel4Name) : c.hotel3Name);
+                        return `${c.name} - ${hName || (c.name + ' Hotel')}`;
+                    })
+                    : (existingMixCard?.names || ['Mix Hotel Accommodation']);
+                const mixRating = existingMixCard?.rating || sum.pricesMix.title || (
+                    selectedCities.length > 1
+                        ? selectedCities.map(c => `${c.mixPref === '4' ? '4*' : (c.mixPref === '5' ? '5*' : '3*')} Hotel ${c.name}`)
+                        : 'Mix Hotel Options'
+                );
+                builtHotels.push({
+                    rating: mixRating,
+                    names: mixNames,
+                    price: `${sum.pricesMix.adult} Per Person (Minimum ${curPax})`,
+                    prices: makePricesArr(sum.pricesMix)
+                });
+            }
+            if (sum.prices4Star && slwHasPositivePrice(sum.prices4Star.adult)) {
+                builtHotels.push({
+                    rating: '4* Hotel Options',
+                    names: h4Names,
+                    price: `${sum.prices4Star.adult} Per Person (Minimum ${curPax})`,
+                    prices: makePricesArr(sum.prices4Star)
+                });
+            }
+
+            if (builtHotels.length > 0) {
+                const allPkgs = Array.isArray(docData?.packages) ? docData.packages : [targetPackage];
+                const cleanOptLabel = slwFormatPackageDropdownLabel(targetPackage, targetPkgIdx, allPkgs);
+                itObj.options = [{
+                    id: targetPkgIdx + 1,
+                    name: cleanOptLabel,
+                    description: targetPackage.description || '',
+                    hotels: builtHotels
+                }];
+            }
+        }
+
+        return itObj;
+    }
+
+    window.slwLoadItineraryFromInq = async function(inqKey, targetPackageId = null, targetPackageIdx = null, skipConfirm = false) {
         if (!inqKey) inqKey = window.__slwActiveInq || localStorage.getItem('SLW_ACTIVE_INQ');
         if (!inqKey) return;
         if (!targetPackageId) targetPackageId = window.__slwActivePackageId || localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID');
@@ -2429,43 +2692,52 @@ function slwGoHome() {
             return;
         }
 
-        // Determine target package if multi-package
+        // Determine target package by exact slot index first (immune to duplicate package IDs!), then by ID
         let targetPackage = null;
+        let targetPkgIdx = 0;
         if (Array.isArray(docData.packages) && docData.packages.length > 0) {
-            if (targetPackageId) {
-                targetPackage = docData.packages.find(p => p.id === targetPackageId);
-            }
-            if (!targetPackage && docData.activePackageId) {
-                targetPackage = docData.packages.find(p => p.id === docData.activePackageId);
-            }
-            if (!targetPackage) targetPackage = docData.packages[0];
             window.__slwActivePackages = docData.packages;
+            if (typeof targetPackageIdx === 'number' && targetPackageIdx >= 0 && targetPackageIdx < docData.packages.length) {
+                targetPkgIdx = targetPackageIdx;
+                targetPackage = docData.packages[targetPkgIdx];
+            } else if (targetPackageId) {
+                const byIdIdx = docData.packages.findIndex(p => p && p.id === targetPackageId);
+                if (byIdIdx !== -1) {
+                    targetPkgIdx = byIdIdx;
+                    targetPackage = docData.packages[byIdIdx];
+                }
+            }
+            if (!targetPackage) {
+                targetPkgIdx = slwResolveActivePackageIndex(docData.packages, docData.activePackageId || '');
+                targetPackage = docData.packages[targetPkgIdx] || docData.packages[0];
+            }
         }
 
-        const itToLoad = (targetPackage && targetPackage.itinerary) ? targetPackage.itinerary : docData.itinerary;
-        let targetPkgIdx = (targetPackage && Array.isArray(docData.packages))
-            ? docData.packages.findIndex(p => p.id === targetPackage.id)
-            : 0;
-        if (targetPkgIdx < 0) targetPkgIdx = 0;
+        const rawItToLoad = (targetPackage && targetPackage.itinerary) ? targetPackage.itinerary : docData.itinerary;
         const pricesToLoad = targetPackage
             ? slwNormalizePackagePricingSummary(targetPackage, docData, targetPkgIdx)
             : (docData.pricingSummary ? slwSanitizeCostingSummary(docData.pricingSummary) : null);
-        const pkgName = targetPackage ? (targetPackage.packageName || targetPackage.title) : '';
+        const pkgName = targetPackage
+            ? slwFormatPackageDropdownLabel(targetPackage, targetPkgIdx, docData.packages || [targetPackage])
+            : '';
         const pkgPrompt = pkgName ? ` (${pkgName})` : '';
 
-        if (!confirm(`Quotation [${inqKey}]${pkgPrompt} සඳහා Cloud / Local Storage හි සුරකින ලද Itinerary එක Editor එකට Load කිරීමට අවශ්‍යද?\n\nදැනට Editor හි ඇති වෙනස්කම් ප්‍රතිස්ථාපනය වේ.`)) {
-            return;
+        if (!skipConfirm) {
+            if (!confirm(`Quotation [${inqKey}]${pkgPrompt} සඳහා Cloud / Local Storage හි සුරකින ලද Itinerary එක Editor එකට Load කිරීමට අවශ්‍යද?\n\nදැනට Editor හි ඇති වෙනස්කම් ප්‍රතිස්ථාපනය වේ.`)) {
+                return;
+            }
         }
 
+        const itToLoad = slwReconcilePackageItinerary(rawItToLoad, targetPackage, docData, targetPkgIdx, pricesToLoad);
         if (!itToLoad) {
             alert(`Quotation [${inqKey}]${pkgPrompt} හි සුරැකි Itinerary එකක් හමු නොවීය.`);
             return;
         }
 
-        // Restore latest costing prices as well
-        const allowChildExtra = Boolean(docData.includeChildExtraBed ?? (docData.costing?.includeChildExtraBed ?? (docData.rates?.childExtra3 || false)));
-        const allowChildShare = Boolean(docData.includeChildSharingBed ?? (docData.costing?.includeChildSharingBed ?? (docData.rates?.childShare3 || false)));
-        const hasChildPrices = Boolean(docData.hasChildPrices ?? (allowChildExtra || allowChildShare));
+        // Restore latest costing prices as well (per-option child flags respected)
+        const allowChildExtra = Boolean(pricesToLoad?.includeChildExtraBed ?? targetPackage?.includeChildExtraBed ?? docData.includeChildExtraBed ?? (docData.costing?.includeChildExtraBed ?? (docData.rates?.childExtra3 || false)));
+        const allowChildShare = Boolean(pricesToLoad?.includeChildSharingBed ?? targetPackage?.includeChildSharingBed ?? docData.includeChildSharingBed ?? (docData.costing?.includeChildSharingBed ?? (docData.rates?.childShare3 || false)));
+        const hasChildPrices = Boolean(pricesToLoad?.hasChildPrices ?? (allowChildExtra || allowChildShare));
 
         if (pricesToLoad) {
             pricesToLoad.inq = docData.inqNumber || inqKey;
@@ -2515,21 +2787,23 @@ function slwGoHome() {
             });
         }
 
-        slwInjectItineraryIntoReact(itToLoad, inqKey + (targetPackage ? `_${targetPackage.id}` : '') + '.json');
+        slwInjectItineraryIntoReact(itToLoad, inqKey + (targetPackage ? `_opt${targetPkgIdx + 1}` : '') + '.json');
         window.__slwActiveInq = inqKey;
         window.__slwActiveInqClient = docData.clientName || '';
         window.__slwActiveInqTitle = (targetPackage ? targetPackage.title : docData.title) || '';
-        window.__slwActivePackageId = targetPackage ? targetPackage.id : null;
+        window.__slwActivePackageIndex = targetPackage ? targetPkgIdx : 0;
+        window.__slwActivePackageId = targetPackage ? (targetPackage.id || ('pkg_' + (targetPkgIdx + 1))) : null;
         window.__slwActivePackageName = pkgName;
 
         localStorage.setItem('SLW_ACTIVE_INQ', inqKey);
         localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', window.__slwActiveInqClient);
         localStorage.setItem('SLW_ACTIVE_INQ_TITLE', window.__slwActiveInqTitle);
+        localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(window.__slwActivePackageIndex));
         if (window.__slwActivePackageId) {
             localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', window.__slwActivePackageId);
         }
 
-        slwUpdateInqBadges();
+        slwUpdateInqBadges(true);
 
         slwShowSuccess("✅ Itinerary Loaded!", `Quotation [${inqKey}]${pkgPrompt} හි Itinerary එක Editor එකට සාර්ථකව Load කරන ලදී.`);
     };
@@ -2597,7 +2871,7 @@ function slwGoHome() {
                                         const pNameEsc = pName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
                                         return `
                                         <div style="display:inline-flex;align-items:center;border-radius:6px;overflow:hidden;border:1px solid #fcd34d;background:#fef3c7;">
-                                            <button onclick="window.slwSetLinkedInq('${item.inq}', '${(item.clientName || '').replace(/'/g, "\\'")}', '${(item.title || '').replace(/'/g, "\\'")}', true, '${pkg.id}')" style="background:transparent;border:none;color:#92400e;padding:2px 6px;font-size:10.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:2px;" title="Link & Load ${pName}">
+                                            <button onclick="window.slwSetLinkedInq('${item.inq}', '${(item.clientName || '').replace(/'/g, "\\'")}', '${(item.title || '').replace(/'/g, "\\'")}', true, '${pkg.id}', ${pIdx})" style="background:transparent;border:none;color:#92400e;padding:2px 6px;font-size:10.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:2px;" title="Link & Load ${pName}">
                                                 <span>📦</span> <span>${pName}</span>
                                             </button>
                                             <button onclick="event.stopPropagation(); window.slwDeleteInqPackageOption('${item.inq}', '${pkg.id}', '${pNameEsc}')" style="background:transparent;border:none;border-left:1px solid #fcd34d;color:#ef4444;padding:2px 6px;font-size:11px;font-weight:bold;cursor:pointer;" title="Delete this option">
@@ -2634,12 +2908,13 @@ function slwGoHome() {
         window.slwSetLinkedInq(val, '', '', false);
     };
 
-    window.slwSetLinkedInq = function(inqKey, clientName = '', title = '', autoLoad = false, targetPackageId = null) {
+    window.slwSetLinkedInq = function(inqKey, clientName = '', title = '', autoLoad = false, targetPackageId = null, targetPackageIdx = null) {
         if (!inqKey) return;
         window.__slwActiveInq = inqKey;
         window.__slwActiveInqClient = clientName;
         window.__slwActiveInqTitle = title;
         window.__slwActivePackageId = targetPackageId || null;
+        window.__slwActivePackageIndex = (typeof targetPackageIdx === 'number' && targetPackageIdx >= 0) ? targetPackageIdx : null;
 
         localStorage.setItem('SLW_ACTIVE_INQ', inqKey);
         localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', clientName);
@@ -2649,12 +2924,17 @@ function slwGoHome() {
         } else {
             localStorage.removeItem('SLW_ACTIVE_INQ_PACKAGE_ID');
         }
+        if (typeof targetPackageIdx === 'number' && targetPackageIdx >= 0) {
+            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(targetPackageIdx));
+        } else {
+            localStorage.removeItem('SLW_ACTIVE_INQ_PACKAGE_INDEX');
+        }
 
         document.getElementById('slw-link-inq-modal').style.display = 'none';
-        slwUpdateInqBadges();
+        slwUpdateInqBadges(true);
 
         if (autoLoad) {
-            slwLoadItineraryFromInq(inqKey, targetPackageId);
+            slwLoadItineraryFromInq(inqKey, targetPackageId, targetPackageIdx, false);
         } else {
             slwShowSuccess("🔗 Linked to Quotation!", `මෙම Itinerary එක [${inqKey}] (${clientName || 'Client'}) සමඟ සාර්ථකව සම්බන්ධ විය. වෙනස්කම් සිදුකළ පසු 'Save to INQ Cloud' ඔබන්න.`);
         }
@@ -2730,13 +3010,15 @@ function slwGoHome() {
         window.__slwActiveInqClient = '';
         window.__slwActiveInqTitle = '';
         window.__slwActivePackageId = null;
+        window.__slwActivePackageIndex = null;
         window.__slwActivePackageName = null;
         window.__slwActivePackages = [];
         localStorage.removeItem('SLW_ACTIVE_INQ');
         localStorage.removeItem('SLW_ACTIVE_INQ_CLIENT');
         localStorage.removeItem('SLW_ACTIVE_INQ_TITLE');
         localStorage.removeItem('SLW_ACTIVE_INQ_PACKAGE_ID');
-        slwUpdateInqBadges();
+        localStorage.removeItem('SLW_ACTIVE_INQ_PACKAGE_INDEX');
+        slwUpdateInqBadges(true);
     };
 
 
@@ -3393,11 +3675,11 @@ window.slwApplyAllCostingOptions = function() {
                         docData.clientName = currentData.clientName;
                     }
 
-                    // Update specific package option in packages array if present
+                    // Update specific package option in packages array if present (slot-index safe even if legacy IDs collided)
                     if (Array.isArray(docData.packages) && docData.packages.length > 0) {
-                        const activePkgId = window.__slwActivePackageId || localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') || docData.activePackageId || docData.packages[0].id;
-                        const pIdx = docData.packages.findIndex(p => p.id === activePkgId);
-                        if (pIdx !== -1) {
+                        const pIdx = slwResolveActivePackageIndex(docData.packages, docData.activePackageId || '');
+                        if (pIdx >= 0 && pIdx < docData.packages.length) {
+                            currentData._customizedInBuilderForSlot = pIdx;
                             docData.packages[pIdx].itinerary = currentData;
                             docData.packages[pIdx].updatedAt = nowIso;
                             if (currentData.title) docData.packages[pIdx].title = currentData.title;
@@ -4384,11 +4666,15 @@ window.slwApplyAllCostingOptions = function() {
                 window.__slwActiveInqClient = localStorage.getItem('SLW_ACTIVE_INQ_CLIENT') || '';
                 window.__slwActiveInqTitle = localStorage.getItem('SLW_ACTIVE_INQ_TITLE') || '';
                 window.__slwActivePackageId = localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') || window.__slwActivePackageId || '';
+                const storedPkgIdx = localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_INDEX');
+                if (storedPkgIdx !== null && storedPkgIdx !== '' && Number.isFinite(parseInt(storedPkgIdx, 10))) {
+                    window.__slwActivePackageIndex = parseInt(storedPkgIdx, 10);
+                }
                 const matchedDoc = slwFindInqDocInLocalStorage(inqFromStorage);
                 if (matchedDoc && Array.isArray(matchedDoc.packages)) {
                     window.__slwActivePackages = matchedDoc.packages;
                 }
-                slwUpdateInqBadges();
+                slwUpdateInqBadges(true);
             }
 
             const pendingJson = localStorage.getItem('SLW_PENDING_COSTING_ITINERARY');

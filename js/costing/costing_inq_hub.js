@@ -902,10 +902,14 @@
                 ? existingPackages.find(p => p.id === activeWorkspaceOpt.id)
                 : null;
 
-            // Current package snapshot
-            const currentPackageId = (isOverwriteMode && selectedExistingPkgId)
-                ? selectedExistingPkgId
-                : (matchedExistingByActiveId ? matchedExistingByActiveId.id : ('pkg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6)));
+            // Current package snapshot:
+            // CRITICAL: When multi-workspace options exist (Option 01, Option 02, Option 03...), NEVER overwrite
+            // activeWorkspaceOpt.id with selectedExistingPkgId from the single-option dropdown (which defaults to Option 01)!
+            const currentPackageId = hasMultiWorkspaceOptions
+                ? (matchedExistingByActiveId ? matchedExistingByActiveId.id : (activeWorkspaceOpt?.id || ('pkg_' + Date.now() + '_' + (activeOptIdx + 1) + '_' + Math.random().toString(36).substring(2, 6))))
+                : ((isOverwriteMode && selectedExistingPkgId)
+                    ? selectedExistingPkgId
+                    : ('pkg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6)));
 
             if (activeWorkspaceOpt) {
                 activeWorkspaceOpt.id = currentPackageId;
@@ -958,8 +962,59 @@
             };
 
             if (hasMultiWorkspaceOptions) {
+                const usedPkgIds = new Set();
                 const workspacePackages = window.costingOptionsList.map((opt, idx) => {
-                    if (idx === activeOptIdx) return currentPackageSnapshot;
+                    const slotNum = String(idx + 1).padStart(2, '0');
+                    let cleanOptName = String(opt.name || (`Option ${slotNum}`)).trim();
+                    const numMatch = cleanOptName.match(/^option\s*0*(\d+)\b/i);
+                    if (numMatch && parseInt(numMatch[1], 10) !== (idx + 1)) {
+                        const stripped = cleanOptName.replace(/^option\s*\d+\s*[-:]?\s*/i, '').trim();
+                        cleanOptName = idx === 0
+                            ? 'Option 01 - Standard'
+                            : `Option ${slotNum}${stripped ? ' - ' + stripped : ' - Extra Tour / Upgrade'}`;
+                        opt.name = cleanOptName;
+                    }
+
+                    if (idx === activeOptIdx) {
+                        let safeActiveId = currentPackageId;
+                        if (!safeActiveId || usedPkgIds.has(safeActiveId)) {
+                            safeActiveId = 'pkg_' + Date.now() + '_' + (idx + 1) + '_' + Math.random().toString(36).substring(2, 6);
+                        }
+                        usedPkgIds.add(safeActiveId);
+                        opt.id = safeActiveId;
+
+                        const activeSingleItin = (typeof buildItineraryJsonPayload === 'function')
+                            ? buildItineraryJsonPayload({
+                                singleOptionMode: true,
+                                optionIndex: idx,
+                                optionName: cleanOptName,
+                                optionDescription: opt.diffSummary || opt.description || '',
+                                cities: availableCities,
+                                tours: availableTours,
+                                transfers: availableTransfers,
+                                pricingSummary: activePkgPricingSummary,
+                                title: title,
+                                pax: paxText,
+                                date: travelMonthDate,
+                                clientName: clientName,
+                                inq: inqKey
+                            })
+                            : JSON.parse(JSON.stringify(itineraryPayload));
+                        activeSingleItin.inq = inqKey;
+                        activeSingleItin.clientName = clientName;
+                        activeSingleItin.title = title;
+                        activeSingleItin.packageName = cleanOptName;
+                        activeSingleItin.date = travelMonthDate;
+                        activeSingleItin.quotationDate = date;
+                        activeSingleItin.travelMonth = travelMonth;
+                        activeSingleItin.travelYear = travelYear;
+                        activeSingleItin.travelMonthDate = travelMonthDate;
+
+                        currentPackageSnapshot.id = safeActiveId;
+                        currentPackageSnapshot.packageName = cleanOptName;
+                        currentPackageSnapshot.itinerary = activeSingleItin;
+                        return currentPackageSnapshot;
+                    }
 
                     const sum = opt.pricingSummary || activePkgPricingSummary;
                     const adjS = opt.pricingAdj?.settings || {};
@@ -982,23 +1037,54 @@
                         childExtraMix: (optHasMix && optIncExtra && sum.pricesMix?.childExtra) ? cleanLkrNumber(sum.pricesMix.childExtra) : '',
                         childShareMix: (optHasMix && optIncShare && sum.pricesMix?.childShare) ? cleanLkrNumber(sum.pricesMix.childShare) : ''
                     };
-                    const existingMatch = existingPackages.find(p => p.id === opt.id) || existingPackages.find(p => p.packageName === opt.name);
-                    const optPkgId = existingMatch ? existingMatch.id : ('pkg_' + Date.now() + '_' + (idx + 1) + '_' + Math.random().toString(36).substring(2, 5));
+                    const existingMatch = existingPackages.find(p => p && p.id === opt.id && !usedPkgIds.has(p.id))
+                        || (existingPackages[idx] && !usedPkgIds.has(existingPackages[idx].id) ? existingPackages[idx] : null);
+                    let optPkgId = existingMatch ? existingMatch.id : (opt.id && !usedPkgIds.has(opt.id) ? opt.id : '');
+                    if (!optPkgId || usedPkgIds.has(optPkgId)) {
+                        optPkgId = 'pkg_' + Date.now() + '_' + (idx + 1) + '_' + Math.random().toString(36).substring(2, 6);
+                    }
+                    usedPkgIds.add(optPkgId);
                     opt.id = optPkgId;
 
                     const optCitiesSummary = (optCities || []).filter(c => c.selected !== false).map(c => (c.numberOfNights || 1) + 'N ' + c.name).join(' + ');
                     const optFullSummary = optCitiesSummary + ' • ' + (optTours || []).filter(t => t.selected !== false).length + ' Tours • ' + (optTrf || []).filter(t => t.selected !== false).length + ' Transfers';
-                    const optItinerary = JSON.parse(JSON.stringify(itineraryPayload));
-                    optItinerary.packageName = opt.name || ('Option ' + (idx + 1));
 
                     const optSumCopy = JSON.parse(JSON.stringify(sum));
                     if (optSumCopy && optSumCopy.options) {
                         delete optSumCopy.options;
                     }
 
+                    // Build dedicated per-option itinerary (own tours, own days, own inclusions, own hotel rates!)
+                    const optItinerary = (typeof buildItineraryJsonPayload === 'function')
+                        ? buildItineraryJsonPayload({
+                            singleOptionMode: true,
+                            optionIndex: idx,
+                            optionName: cleanOptName,
+                            optionDescription: opt.diffSummary || opt.description || '',
+                            cities: optCities,
+                            tours: optTours,
+                            transfers: optTrf,
+                            pricingSummary: optSumCopy,
+                            title: title,
+                            pax: optSumCopy?.pax || paxText,
+                            date: travelMonthDate,
+                            clientName: clientName,
+                            inq: inqKey
+                        })
+                        : JSON.parse(JSON.stringify(itineraryPayload));
+                    optItinerary.inq = inqKey;
+                    optItinerary.clientName = clientName;
+                    optItinerary.title = title;
+                    optItinerary.packageName = cleanOptName;
+                    optItinerary.date = travelMonthDate;
+                    optItinerary.quotationDate = date;
+                    optItinerary.travelMonth = travelMonth;
+                    optItinerary.travelYear = travelYear;
+                    optItinerary.travelMonthDate = travelMonthDate;
+
                     return {
                         id: optPkgId,
-                        packageName: opt.name || (`Option ${String(idx + 1).padStart(2, '0')}`),
+                        packageName: cleanOptName,
                         title: title,
                         description: opt.diffSummary || opt.description || '',
                         cities: optCitiesSummary || citiesSummary,
@@ -1041,24 +1127,8 @@
                     };
                 });
 
-                if (isNewInqMode || existingPackages.length === 0) {
-                    existingPackages = workspacePackages;
-                } else {
-                    workspacePackages.forEach((wsPkg, idx) => {
-                        let foundIdx = existingPackages.findIndex(p => p.id === wsPkg.id);
-                        if (foundIdx === -1 && isOverwriteMode && selectedExistingPkgId && idx === activeOptIdx) {
-                            foundIdx = existingPackages.findIndex(p => p.id === selectedExistingPkgId);
-                        }
-                        if (foundIdx === -1) {
-                            foundIdx = existingPackages.findIndex(p => p.packageName === wsPkg.packageName);
-                        }
-                        if (foundIdx !== -1) {
-                            existingPackages[foundIdx] = wsPkg;
-                        } else {
-                            existingPackages.push(wsPkg);
-                        }
-                    });
-                }
+                // Workspace options are authoritative for Option 01..N when saving from multi-option workspace
+                existingPackages = workspacePackages;
             } else if (isOverwriteMode && selectedExistingPkgId) {
                 const foundIdx = existingPackages.findIndex(p => p.id === selectedExistingPkgId);
                 if (foundIdx !== -1) {
@@ -1440,19 +1510,24 @@
             return;
         }
 
-        // Determine target package
+        // Determine target package & index
         let targetPkg = null;
+        let targetPkgIdx = 0;
         if (Array.isArray(docData.packages) && docData.packages.length > 0) {
             if (targetPackageId) {
-                targetPkg = docData.packages.find(p => p.id === targetPackageId);
+                const fIdx = docData.packages.findIndex(p => p.id === targetPackageId);
+                if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
             if (!targetPkg && activeLoadedPackageId) {
-                targetPkg = docData.packages.find(p => p.id === activeLoadedPackageId);
+                const fIdx = docData.packages.findIndex(p => p.id === activeLoadedPackageId);
+                if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
             if (!targetPkg && docData.activePackageId) {
-                targetPkg = docData.packages.find(p => p.id === docData.activePackageId);
+                const fIdx = docData.packages.findIndex(p => p.id === docData.activePackageId);
+                if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
             if (!targetPkg) {
+                targetPkgIdx = 0;
                 targetPkg = docData.packages[0];
             }
         }
@@ -1461,6 +1536,7 @@
         localStorage.setItem('SLW_ACTIVE_INQ', docData.inq || inqKey);
         localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', docData.clientName || '');
         localStorage.setItem('SLW_ACTIVE_INQ_TITLE', (targetPkg?.title || docData.title) || '');
+        localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(targetPkgIdx));
         if (targetPkg?.id) {
             localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', targetPkg.id);
         }
