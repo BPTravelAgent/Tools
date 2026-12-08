@@ -1080,6 +1080,17 @@
         }
     }
 
+    function _matchesMasterCityFilter(item, selectedCity) {
+        if (!selectedCity) return true;
+        const loc = (item?.location || '').trim().toLowerCase();
+        if (loc) {
+            return loc === selectedCity || loc.includes(selectedCity) || (loc.length >= 3 && selectedCity.includes(loc));
+        }
+        // Fallback when location is empty: match by item name so Phuket items never leak into Bangkok, etc.
+        const nameLow = (item?.name || '').trim().toLowerCase();
+        return nameLow.includes(selectedCity);
+    }
+
     // ── LIVE FILTERING FOR MASTER DATABASE MODALS ──
     function filterTourDbOptions(resetSearch = false) {
         const searchInput = document.getElementById('tourDbSearch');
@@ -1091,11 +1102,7 @@
 
         let options = [];
         (masterDb.tours || [])
-            .filter(t => {
-                if (!selectedTourCity) return true;
-                const loc = (t.location || '').trim().toLowerCase();
-                return loc === selectedTourCity || loc.includes(selectedTourCity) || selectedTourCity.includes(loc);
-            })
+            .filter(t => _matchesMasterCityFilter(t, selectedTourCity))
             .forEach(t => {
                 const loc = (t.location || '').trim();
                 let addedAny = false;
@@ -1261,11 +1268,7 @@
 
         let options = [];
         (masterDb.transfers || [])
-            .filter(t => {
-                if (!selectedTransferCity) return true;
-                const loc = (t.location || '').trim().toLowerCase();
-                return loc === selectedTransferCity || loc.includes(selectedTransferCity) || selectedTransferCity.includes(loc);
-            })
+            .filter(t => _matchesMasterCityFilter(t, selectedTransferCity))
             .forEach(t => {
                 const loc = (t.location || '').trim();
                 const hasExplicitNoTag = t.vehicleType === 'NONE';
