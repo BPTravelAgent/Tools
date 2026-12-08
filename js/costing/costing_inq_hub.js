@@ -1060,8 +1060,8 @@
                     const optCities = opt.availableCities || availableCities;
                     const optTours = opt.availableTours || availableTours;
                     const optTrf = opt.availableTransfers || availableTransfers;
-                    const optIncExtra = Boolean(sum.includeChildExtraBed ?? adjS.includeChildExtraBed ?? includeChildExtraBed);
-                    const optIncShare = Boolean(sum.includeChildSharingBed ?? adjS.includeChildSharingBed ?? includeChildSharingBed);
+                    const optIncExtra = Boolean(includeChildExtraBed);
+                    const optIncShare = Boolean(includeChildSharingBed);
                     const optHasChild = Boolean(optIncExtra || optIncShare);
                     const optHasMix = Boolean(sum.hasMix && sum.pricesMix?.adult);
                     const optRates = {
@@ -1424,9 +1424,25 @@
         }
 
         // 4. Restore Costing State
+        const healRestoredCityHotels = (citiesArr) => {
+            if (!Array.isArray(citiesArr) || typeof window.slwGetEffectiveCityHotelName !== 'function') return citiesArr;
+            citiesArr.forEach(c => {
+                if (!c || !c.name) return;
+                if (typeof window._slwIsPlaceholderOrInvalidHotelName === 'function') {
+                    if (window._slwIsPlaceholderOrInvalidHotelName(c.hotel3Name, 3, c)) {
+                        c.hotel3Name = window.slwGetEffectiveCityHotelName(c, 3);
+                    }
+                    if (window._slwIsPlaceholderOrInvalidHotelName(c.hotel4Name, 4, c)) {
+                        c.hotel4Name = window.slwGetEffectiveCityHotelName(c, 4);
+                    }
+                }
+            });
+            return citiesArr;
+        };
+
         const costingToRestore = (targetPackage && targetPackage.costing) ? targetPackage.costing : (docData.costing || {});
         if (costingToRestore) {
-            availableCities = JSON.parse(JSON.stringify(costingToRestore.availableCities || []));
+            availableCities = healRestoredCityHotels(JSON.parse(JSON.stringify(costingToRestore.availableCities || [])));
             availableTours = JSON.parse(JSON.stringify(costingToRestore.availableTours || []));
             availableTransfers = JSON.parse(JSON.stringify(costingToRestore.availableTransfers || []));
 

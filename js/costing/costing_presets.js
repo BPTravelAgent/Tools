@@ -463,8 +463,32 @@
             const cityName = pc.name;
             const nights = Number(pc.numberOfNights || pc.nights || 1);
 
-            // If preset has saved hotel details and prices, load them directly!
+            const resolveDbHotel = (star) => {
+                if (typeof window.slwResolveDefaultCityHotel === 'function') {
+                    return window.slwResolveDefaultCityHotel(cityName, star);
+                }
+                return (masterDb.hotels || []).find(h => parseInt(String(h.star || '').replace(/\D/g, ''), 10) === star && (h.location || '').trim().toLowerCase() === String(cityName || '').trim().toLowerCase());
+            };
+            const isBadHotelName = (rawName, star, cityRef) => {
+                if (typeof window._slwIsPlaceholderOrInvalidHotelName === 'function') {
+                    return window._slwIsPlaceholderOrInvalidHotelName(rawName, star, cityRef);
+                }
+                const t = String(rawName || '').trim();
+                return !t || /^standard\s+\d/i.test(t) || /^hotel\s*(\d|\*|in\b)/i.test(t);
+            };
+            const h3 = resolveDbHotel(3);
+            const h4 = resolveDbHotel(4);
+            const h5 = resolveDbHotel(5);
+
+            // If preset has saved hotel details and prices, load them and auto-heal any missing/placeholder 3* or 4* hotel names!
             if (pc.hotel3Price !== undefined || pc.hotel3Name !== undefined) {
+                const resolved3Name = !isBadHotelName(pc.hotel3Name, 3, pc)
+                    ? String(pc.hotel3Name).trim()
+                    : (h3 ? h3.name : `${cityName} 3* Hotel`);
+                const resolved4Name = !isBadHotelName(pc.hotel4Name, 4, pc)
+                    ? String(pc.hotel4Name).trim()
+                    : (h4 ? h4.name : `${cityName} 4* Hotel`);
+
                 availableCities.push({
                     name: cityName,
                     numberOfNights: nights,
@@ -472,24 +496,20 @@
                     hotel3Nights: pc.hotel3Nights !== undefined ? Number(pc.hotel3Nights) : nights,
                     hotel4Nights: pc.hotel4Nights !== undefined ? Number(pc.hotel4Nights) : nights,
                     hotel5Nights: pc.hotel5Nights !== undefined ? Number(pc.hotel5Nights) : nights,
-                    hotel3Name: pc.hotel3Name || `Standard 3* Hotel in ${cityName}`,
-                    hotel3Price: Number(pc.hotel3Price) || 0,
-                    hotel3Meal: Number(pc.hotel3Meal) || 0,
-                    hotel4Name: pc.hotel4Name || `Standard 4* Hotel in ${cityName}`,
-                    hotel4Price: Number(pc.hotel4Price) || 0,
-                    hotel4Meal: Number(pc.hotel4Meal) || 0,
-                    hotel5Name: pc.hotel5Name || '',
+                    hotel3Name: resolved3Name,
+                    hotel3Price: Number(pc.hotel3Price) || (h3 ? Number(h3.price) : 1400),
+                    hotel3Meal: Number(pc.hotel3Meal) || (h3 ? Number(h3.mealPrice || 0) : 250),
+                    hotel4Name: resolved4Name,
+                    hotel4Price: Number(pc.hotel4Price) || (h4 ? Number(h4.price) : 2600),
+                    hotel4Meal: Number(pc.hotel4Meal) || (h4 ? Number(h4.mealPrice || 0) : 350),
+                    hotel5Name: pc.hotel5Name || (h5 ? h5.name : ''),
                     hotel5Price: Number(pc.hotel5Price) || 0,
                     hotel5Meal: Number(pc.hotel5Meal) || 0,
                     mixPref: pc.mixPref || '3',
                     selected: pc.selected !== false
                 });
             } else {
-                // Initial template fallback: lookup Master DB
-                const h3 = (masterDb.hotels || []).find(h => parseInt(h.star) === 3 && (h.location || '').toLowerCase() === cityName.toLowerCase());
-                const h4 = (masterDb.hotels || []).find(h => parseInt(h.star) === 4 && (h.location || '').toLowerCase() === cityName.toLowerCase());
-                const h5 = (masterDb.hotels || []).find(h => parseInt(h.star) === 5 && (h.location || '').toLowerCase() === cityName.toLowerCase());
-
+                // Initial template fallback: lookup Master DB / Canonical Agency Hotels
                 availableCities.push({
                     name: cityName,
                     numberOfNights: nights,
@@ -497,12 +517,12 @@
                     hotel3Nights: nights,
                     hotel4Nights: nights,
                     hotel5Nights: nights,
-                    hotel3Name: h3 ? h3.name : `Standard 3* Hotel in ${cityName}`,
+                    hotel3Name: h3 ? h3.name : `${cityName} 3* Hotel`,
                     hotel3Price: h3 ? Number(h3.price) : 1400,
                     hotel3Meal: h3 ? Number(h3.mealPrice || 0) : 250,
-                    hotel4Name: h4 ? h4.name : `Standard 4* Hotel in ${cityName}`,
+                    hotel4Name: h4 ? h4.name : `${cityName} 4* Hotel`,
                     hotel4Price: h4 ? Number(h4.price) : 2600,
-                    hotel4Meal: h4 ? Number(h4.mealPrice || 0) : 400,
+                    hotel4Meal: h4 ? Number(h4.mealPrice || 0) : 350,
                     hotel5Name: h5 ? h5.name : '',
                     hotel5Price: h5 ? Number(h5.price) : 0,
                     hotel5Meal: h5 ? Number(h5.mealPrice || 0) : 0,
@@ -897,8 +917,12 @@
             const rawNights = cityNightMap[cName];
             const nights = Math.max(1, Math.min(rawNights, days.length > 1 ? days.length - 1 : 1));
 
-            const h3 = (masterDb.hotels || []).find(h => parseInt(h.star) === 3 && (h.location || '').toLowerCase() === cName.toLowerCase());
-            const h4 = (masterDb.hotels || []).find(h => parseInt(h.star) === 4 && (h.location || '').toLowerCase() === cName.toLowerCase());
+            const h3 = typeof window.slwResolveDefaultCityHotel === 'function'
+                ? window.slwResolveDefaultCityHotel(cName, 3)
+                : (masterDb.hotels || []).find(h => parseInt(String(h.star || '').replace(/\D/g, ''), 10) === 3 && (h.location || '').trim().toLowerCase() === cName.trim().toLowerCase());
+            const h4 = typeof window.slwResolveDefaultCityHotel === 'function'
+                ? window.slwResolveDefaultCityHotel(cName, 4)
+                : (masterDb.hotels || []).find(h => parseInt(String(h.star || '').replace(/\D/g, ''), 10) === 4 && (h.location || '').trim().toLowerCase() === cName.trim().toLowerCase());
 
             availableCities.push({
                 name: cName,
@@ -907,12 +931,12 @@
                 hotel3Nights: nights,
                 hotel4Nights: nights,
                 hotel5Nights: nights,
-                hotel3Name: h3 ? h3.name : `Hotel in ${cName} 3*`,
+                hotel3Name: h3 ? h3.name : `${cName} 3* Hotel`,
                 hotel3Price: h3 ? h3.price : 1400,
                 hotel3Meal: h3 ? (h3.mealPrice || 0) : 250,
-                hotel4Name: h4 ? h4.name : `Hotel in ${cName} 4*`,
+                hotel4Name: h4 ? h4.name : `${cName} 4* Hotel`,
                 hotel4Price: h4 ? h4.price : 2600,
-                hotel4Meal: h4 ? (h4.mealPrice || 0) : 400,
+                hotel4Meal: h4 ? (h4.mealPrice || 0) : 350,
                 hotel5Name: '',
                 hotel5Price: 0,
                 hotel5Meal: 0,

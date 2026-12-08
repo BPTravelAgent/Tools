@@ -829,10 +829,14 @@
         const p4ChildExtraAmount = includeChildExtra ? ('LKR ' + cleanLkrNumber(p4ChildExtraEl?.innerText)) : '';
         const p4ChildShareAmount = includeChildShare ? ('LKR ' + cleanLkrNumber(p4ChildShareEl?.innerText)) : '';
 
+        const getEffHotel = (cityObj, star) => (typeof window.slwGetEffectiveCityHotelName === 'function')
+            ? window.slwGetEffectiveCityHotelName(cityObj, star)
+            : String(star === 4 ? cityObj.hotel4Name : (star === 5 ? cityObj.hotel5Name : cityObj.hotel3Name) || '').trim();
+
         // Hotel Options with Exact Calculated LKR Rates
         const hotelOptions = [];
-        const hotel3Names = selectedCities.map(c => `${c.name}-${c.hotel3Name}`).filter(Boolean);
-        const hotel4Names = selectedCities.map(c => `${c.name} - ${c.hotel4Name}`).filter(Boolean);
+        const hotel3Names = selectedCities.map(c => `${c.name}-${getEffHotel(c, 3)}`).filter(Boolean);
+        const hotel4Names = selectedCities.map(c => `${c.name} - ${getEffHotel(c, 4)}`).filter(Boolean);
 
         // 3-Star Prices Array (Adult + Child Extra Bed + Child Sharing Bed)
         const p3Prices = [
@@ -897,7 +901,7 @@
             const pMixChildShareAmount = includeChildShare ? ('LKR ' + cleanLkrNumber(pMixChildShareEl?.innerText)) : '';
             const mixTitle = document.getElementById('mix_package_title')?.innerText || 'Custom Mix Option';
             const mixHotelNames = selectedCities.map(c => {
-                const hName = c.mixPref === '4' ? c.hotel4Name : (c.mixPref === '5' ? (c.hotel5Name || c.hotel4Name) : c.hotel3Name);
+                const hName = c.mixPref === '4' ? getEffHotel(c, 4) : (c.mixPref === '5' ? (getEffHotel(c, 5) || getEffHotel(c, 4)) : getEffHotel(c, 3));
                 return `${c.name} - ${hName}`;
             });
 
@@ -931,8 +935,8 @@
         const buildHotelOptionsFromSummary = (sum, citiesList) => {
             const optsArr = [];
             const activeCities = (citiesList || []).filter(c => c.selected !== false);
-            const h3Names = activeCities.map(c => `${c.name}-${c.hotel3Name}`).filter(Boolean);
-            const h4Names = activeCities.map(c => `${c.name} - ${c.hotel4Name}`).filter(Boolean);
+            const h3Names = activeCities.map(c => `${c.name}-${getEffHotel(c, 3)}`).filter(Boolean);
+            const h4Names = activeCities.map(c => `${c.name} - ${getEffHotel(c, 4)}`).filter(Boolean);
 
             const curPax = sum.pax || pax;
             const curIncExtra = Boolean(sum.includeChildExtraBed);
@@ -960,7 +964,7 @@
 
             if (sum.hasMix && sum.pricesMix && sum.pricesMix.adult) {
                 const mixHNames = activeCities.map(c => {
-                    const hName = c.mixPref === '4' ? c.hotel4Name : (c.mixPref === '5' ? (c.hotel5Name || c.hotel4Name) : c.hotel3Name);
+                    const hName = c.mixPref === '4' ? getEffHotel(c, 4) : (c.mixPref === '5' ? (getEffHotel(c, 5) || getEffHotel(c, 4)) : getEffHotel(c, 3));
                     return `${c.name} - ${hName}`;
                 });
                 optsArr.push({
@@ -1175,12 +1179,15 @@
         const childShareLabel = document.getElementById('exportChildSharingBedLabel')?.value.trim() || 'PER CHILD (SHARING BED)';
 
         const selectedCities = (typeof availableCities !== 'undefined' ? availableCities : []).filter(c => c.selected);
+        const effH = (cityObj, star) => (typeof window.slwGetEffectiveCityHotelName === 'function')
+            ? window.slwGetEffectiveCityHotelName(cityObj, star)
+            : String(star === 4 ? cityObj.hotel4Name : (star === 5 ? cityObj.hotel5Name : cityObj.hotel3Name) || '').trim();
         const hotelNames = {
-            star3: selectedCities.map(c => `${c.name}-${c.hotel3Name}`).filter(Boolean),
-            star4: selectedCities.map(c => `${c.name} - ${c.hotel4Name}`).filter(Boolean),
-            star5: selectedCities.map(c => c.hotel5Name ? `${c.name} - ${c.hotel5Name}` : '').filter(Boolean),
+            star3: selectedCities.map(c => `${c.name}-${effH(c, 3)}`).filter(Boolean),
+            star4: selectedCities.map(c => `${c.name} - ${effH(c, 4)}`).filter(Boolean),
+            star5: selectedCities.map(c => { const h5 = effH(c, 5); return h5 ? `${c.name} - ${h5}` : ''; }).filter(Boolean),
             mix: selectedCities.map(c => {
-                const hName = c.mixPref === '4' ? c.hotel4Name : (c.mixPref === '5' ? (c.hotel5Name || c.hotel4Name) : c.hotel3Name);
+                const hName = c.mixPref === '4' ? effH(c, 4) : (c.mixPref === '5' ? (effH(c, 5) || effH(c, 4)) : effH(c, 3));
                 return hName ? `${c.name} - ${hName}` : '';
             }).filter(Boolean)
         };

@@ -29,6 +29,25 @@
         }
 
         calculate();
+
+        // Keep all multi-option tabs in sync with the inquiry's global Child Extra Bed / Child Sharing Bed checkboxes
+        if (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 0) {
+            window.costingOptionsList.forEach(opt => {
+                if (!opt) return;
+                if (opt.pricingAdj && opt.pricingAdj.settings) {
+                    opt.pricingAdj.settings.includeChildExtraBed = hasExtra;
+                    opt.pricingAdj.settings.includeChildSharingBed = hasShare;
+                }
+                if (opt.pricingSummary) {
+                    opt.pricingSummary.includeChildExtraBed = hasExtra;
+                    opt.pricingSummary.includeChildSharingBed = hasShare;
+                    opt.pricingSummary.hasChildPrices = Boolean(hasExtra || hasShare);
+                }
+            });
+            if (typeof snapshotCurrentCostingOption === 'function') {
+                snapshotCurrentCostingOption();
+            }
+        }
         if (activeLoadedPresetKey) {
             updateActivePresetStatusBar();
         }
@@ -51,6 +70,25 @@
         } catch(e) {}
 
         calculate();
+
+        // Keep all multi-option tabs in sync with the inquiry's global Child Extra Bed / Child Sharing Bed checkboxes
+        if (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 0) {
+            window.costingOptionsList.forEach(opt => {
+                if (!opt) return;
+                if (opt.pricingAdj && opt.pricingAdj.settings) {
+                    opt.pricingAdj.settings.includeChildExtraBed = hasExtra;
+                    opt.pricingAdj.settings.includeChildSharingBed = hasShare;
+                }
+                if (opt.pricingSummary) {
+                    opt.pricingSummary.includeChildExtraBed = hasExtra;
+                    opt.pricingSummary.includeChildSharingBed = hasShare;
+                    opt.pricingSummary.hasChildPrices = Boolean(hasExtra || hasShare);
+                }
+            });
+            if (typeof snapshotCurrentCostingOption === 'function') {
+                snapshotCurrentCostingOption();
+            }
+        }
     }
 
     function captureAllPricingAdjustments() {

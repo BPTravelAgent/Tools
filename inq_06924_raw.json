@@ -1,0 +1,3073 @@
+{
+  "name": "projects/sun-leisure-world-portal/databases/(default)/documents/slw_quotations/INQ-06924",
+  "fields": {
+    "quotationDate": {
+      "stringValue": "2026-11-09"
+    },
+    "tplRate5": {
+      "integerValue": "1200"
+    },
+    "packageName": {
+      "stringValue": "Option 1: 01N Pattaya 03N Bangkok"
+    },
+    "activePackageId": {
+      "stringValue": "pkg_1794225160083_62tl"
+    },
+    "clientPhone": {
+      "stringValue": "94762306924"
+    },
+    "clientName": {
+      "stringValue": "."
+    },
+    "cities": {
+      "stringValue": "1N Pattaya + 3N Bangkok"
+    },
+    "includeChildSharingBed": {
+      "booleanValue": true
+    },
+    "tplRate3": {
+      "integerValue": "800"
+    },
+    "summary": {
+      "stringValue": "1N Pattaya + 3N Bangkok • 3 Tours �� 3 Transfers"
+    },
+    "travelYear": {
+      "stringValue": "2026"
+    },
+    "isTplActive": {
+      "booleanValue": true
+    },
+    "date": {
+      "stringValue": "2026-11-09"
+    },
+    "tplRoomsCount": {
+      "integerValue": "1"
+    },
+    "paxText": {
+      "stringValue": "07 Pax"
+    },
+    "costing": {
+      "mapValue": {
+        "fields": {
+          "availableTransfers": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Arrival at Bangkok Airport and Transfer to Pattaya Hotel (Private Transfer)"
+                      },
+                      "price": {
+                        "integerValue": "2500"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Transfer Pattaya Hotel to Bangkok Hotel (Private Transfer)"
+                      },
+                      "price": {
+                        "integerValue": "1900"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Private Transfer Bangkok Hotel to Bangkok Airport"
+                      },
+                      "price": {
+                        "integerValue": "1000"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "tplRate3": {
+            "integerValue": "800"
+          },
+          "hasChildPrices": {
+            "booleanValue": true
+          },
+          "totalRoomsCount": {
+            "integerValue": "1"
+          },
+          "includeChildExtraBed": {
+            "booleanValue": false
+          },
+          "pricingAdj": {
+            "mapValue": {
+              "fields": {
+                "cardMarkups": {
+                  "mapValue": {
+                    "fields": {
+                      "mix": {
+                        "mapValue": {
+                          "fields": {
+                            "child_sharing": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "875.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  }
+                                }
+                              }
+                            },
+                            "child_extra": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "1316.67"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  }
+                                }
+                              }
+                            },
+                            "adult": {
+                              "mapValue": {
+                                "fields": {
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  },
+                                  "thb": {
+                                    "stringValue": "1655.95"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "3star": {
+                        "mapValue": {
+                          "fields": {
+                            "adult": {
+                              "mapValue": {
+                                "fields": {
+                                  "pct": {
+                                    "stringValue": "25"
+                                  },
+                                  "manual": {
+                                    "booleanValue": true
+                                  },
+                                  "thb": {
+                                    "stringValue": "1655.95"
+                                  }
+                                }
+                              }
+                            },
+                            "child_sharing": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "875.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  }
+                                }
+                              }
+                            },
+                            "child_extra": {
+                              "mapValue": {
+                                "fields": {
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  },
+                                  "thb": {
+                                    "stringValue": "1316.67"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "5star": {
+                        "mapValue": {
+                          "fields": {
+                            "child_sharing": {
+                              "mapValue": {
+                                "fields": {
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "thb": {
+                                    "stringValue": "525.00"
+                                  }
+                                }
+                              }
+                            },
+                            "child_extra": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "925.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  }
+                                }
+                              }
+                            },
+                            "adult": {
+                              "mapValue": {
+                                "fields": {
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "thb": {
+                                    "stringValue": "1264.29"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "4star": {
+                        "mapValue": {
+                          "fields": {
+                            "child_extra": {
+                              "mapValue": {
+                                "fields": {
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  },
+                                  "thb": {
+                                    "stringValue": "1566.67"
+                                  }
+                                }
+                              }
+                            },
+                            "adult": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "1601.00"
+                                  },
+                                  "pct": {
+                                    "stringValue": "21"
+                                  },
+                                  "manual": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            "child_sharing": {
+                              "mapValue": {
+                                "fields": {
+                                  "thb": {
+                                    "stringValue": "975.00"
+                                  },
+                                  "manual": {
+                                    "booleanValue": false
+                                  },
+                                  "pct": {
+                                    "stringValue": "25.00"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "renderedFinalPrices": {
+                  "mapValue": {
+                    "fields": {
+                      "4star": {
+                        "mapValue": {
+                          "fields": {
+                            "child_extra": {
+                              "stringValue": "LKR 85,700.00"
+                            },
+                            "child_sharing": {
+                              "stringValue": "LKR 53,700.00"
+                            },
+                            "adult": {
+                              "stringValue": "LKR 100,700.00"
+                            }
+                          }
+                        }
+                      },
+                      "3star": {
+                        "mapValue": {
+                          "fields": {
+                            "child_extra": {
+                              "stringValue": "LKR 72,100.00"
+                            },
+                            "adult": {
+                              "stringValue": "LKR 90,500.00"
+                            },
+                            "child_sharing": {
+                              "stringValue": "LKR 48,300.00"
+                            }
+                          }
+                        }
+                      },
+                      "mix": {
+                        "mapValue": {
+                          "fields": {
+                            "child_sharing": {
+                              "stringValue": "LKR 48,300.00"
+                            },
+                            "child_extra": {
+                              "stringValue": "LKR 72,100.00"
+                            },
+                            "adult": {
+                              "stringValue": "LKR 90,500.00"
+                            }
+                          }
+                        }
+                      },
+                      "5star": {
+                        "mapValue": {
+                          "fields": {
+                            "child_sharing": {
+                              "stringValue": "LKR 29,400.00"
+                            },
+                            "adult": {
+                              "stringValue": "LKR 69,300.00"
+                            },
+                            "child_extra": {
+                              "stringValue": "LKR 51,000.00"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "settings": {
+                  "mapValue": {
+                    "fields": {
+                      "markup": {
+                        "integerValue": "25"
+                      },
+                      "lkrRate": {
+                        "doubleValue": 10.8
+                      },
+                      "waterPricePerDay": {
+                        "stringValue": ""
+                      },
+                      "mealDays": {
+                        "stringValue": ""
+                      },
+                      "adultManualMarkup": {
+                        "stringValue": ""
+                      },
+                      "includeChildExtraBed": {
+                        "booleanValue": false
+                      },
+                      "includeChildSharingBed": {
+                        "booleanValue": true
+                      },
+                      "tplRate3": {
+                        "integerValue": "800"
+                      },
+                      "mealPricePerDay": {
+                        "stringValue": ""
+                      },
+                      "guideDays": {
+                        "stringValue": ""
+                      },
+                      "totalRoomsCount": {
+                        "integerValue": "1"
+                      },
+                      "childExtraBedManualMarkup": {
+                        "stringValue": ""
+                      },
+                      "usdDivisor": {
+                        "integerValue": "31"
+                      },
+                      "tplRoomsCount": {
+                        "integerValue": "1"
+                      },
+                      "childSharingManualMarkup": {
+                        "stringValue": ""
+                      },
+                      "isTplActive": {
+                        "booleanValue": true
+                      },
+                      "numPeopleTransfer": {
+                        "integerValue": "7"
+                      },
+                      "waterDays": {
+                        "stringValue": ""
+                      },
+                      "tplRate4": {
+                        "integerValue": "1000"
+                      },
+                      "guidePricePerDay": {
+                        "stringValue": ""
+                      },
+                      "numPeopleHotel": {
+                        "integerValue": "3"
+                      },
+                      "tplRate5": {
+                        "integerValue": "1200"
+                      }
+                    }
+                  }
+                },
+                "customFinalPriceOverrides": {
+                  "mapValue": {}
+                }
+              }
+            }
+          },
+          "includeChildSharingBed": {
+            "booleanValue": true
+          },
+          "tplRoomsCount": {
+            "integerValue": "1"
+          },
+          "isTplActive": {
+            "booleanValue": true
+          },
+          "availableTours": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Coral Island tour with Lunch (Join Transfer)"
+                      },
+                      "price": {
+                        "integerValue": "300"
+                      },
+                      "transferPrice": {
+                        "integerValue": "0"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Chao Phraya Dinner Cruise (Private Transfer)"
+                      },
+                      "price": {
+                        "integerValue": "800"
+                      },
+                      "transferPrice": {
+                        "integerValue": "1400"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Dream World with Snow Town and Lunch - Super Visa (Private Transfer)"
+                      },
+                      "price": {
+                        "integerValue": "1000"
+                      },
+                      "transferPrice": {
+                        "integerValue": "2700"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "tplRate5": {
+            "integerValue": "1200"
+          },
+          "hasMix": {
+            "booleanValue": false
+          },
+          "tplRate4": {
+            "integerValue": "1000"
+          },
+          "availableCities": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Pattaya"
+                      },
+                      "isSplit": {
+                        "booleanValue": false
+                      },
+                      "numberOfNights": {
+                        "integerValue": "1"
+                      },
+                      "hotel3Nights": {
+                        "integerValue": "1"
+                      },
+                      "hotel4Nights": {
+                        "integerValue": "1"
+                      },
+                      "hotel5Nights": {
+                        "integerValue": "1"
+                      },
+                      "hotel3Name": {
+                        "stringValue": "Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                      },
+                      "hotel3Price": {
+                        "integerValue": "1500"
+                      },
+                      "hotel3Meal": {
+                        "integerValue": "350"
+                      },
+                      "hotel3Tpl": {
+                        "integerValue": "800"
+                      },
+                      "hotel4Name": {
+                        "stringValue": "Grand Bella 4*,Sunbeam Hotel 4* or Similar 4*"
+                      },
+                      "hotel4Price": {
+                        "integerValue": "1900"
+                      },
+                      "hotel4Meal": {
+                        "integerValue": "450"
+                      },
+                      "hotel4Tpl": {
+                        "integerValue": "1000"
+                      },
+                      "hotel5Name": {
+                        "stringValue": ""
+                      },
+                      "hotel5Price": {
+                        "integerValue": "0"
+                      },
+                      "hotel5Meal": {
+                        "integerValue": "0"
+                      },
+                      "hotel5Tpl": {
+                        "integerValue": "1200"
+                      },
+                      "mixPref": {
+                        "stringValue": "none"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "name": {
+                        "stringValue": "Bangkok"
+                      },
+                      "isSplit": {
+                        "booleanValue": false
+                      },
+                      "numberOfNights": {
+                        "integerValue": "3"
+                      },
+                      "hotel3Nights": {
+                        "integerValue": "3"
+                      },
+                      "hotel4Nights": {
+                        "integerValue": "3"
+                      },
+                      "hotel5Nights": {
+                        "integerValue": "3"
+                      },
+                      "hotel3Name": {
+                        "stringValue": "Picnic Hotel 3*,Hotel De Bangkok 3*,Tango Vibrant Hotel Bangkok  or Similar 3*"
+                      },
+                      "hotel3Price": {
+                        "integerValue": "1600"
+                      },
+                      "hotel3Meal": {
+                        "integerValue": "350"
+                      },
+                      "hotel3Tpl": {
+                        "integerValue": "800"
+                      },
+                      "hotel4Name": {
+                        "stringValue": "De Prime Hotel 4*,Century Park 4* or Similar 4*"
+                      },
+                      "hotel4Price": {
+                        "integerValue": "2200"
+                      },
+                      "hotel4Meal": {
+                        "integerValue": "450"
+                      },
+                      "hotel4Tpl": {
+                        "integerValue": "1000"
+                      },
+                      "hotel5Name": {
+                        "stringValue": ""
+                      },
+                      "hotel5Price": {
+                        "integerValue": "0"
+                      },
+                      "hotel5Meal": {
+                        "integerValue": "0"
+                      },
+                      "hotel5Tpl": {
+                        "integerValue": "1200"
+                      },
+                      "mixPref": {
+                        "stringValue": "none"
+                      },
+                      "selected": {
+                        "booleanValue": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pax": {
+      "integerValue": "7"
+    },
+    "googleSheetUrl": {
+      "stringValue": "https://docs.google.com/spreadsheets/d/1NH8QjJKYgHh2bsAOOuRAkEKzw3PwPL8r6ycm4K5YnYM/edit"
+    },
+    "totalRoomsCount": {
+      "integerValue": "1"
+    },
+    "includeChildExtraBed": {
+      "booleanValue": false
+    },
+    "itinerary": {
+      "mapValue": {
+        "fields": {
+          "lastDayNote": {
+            "stringValue": "If you’re planning to go shopping on this day, please ensure you check out of the hotel in the morning or by 12:00 PM. You may safely store your luggage at the hotel reception. Your airport transfer is scheduled for 4:00 PM, so kindly be in the hotel lobby on time for pickup."
+          },
+          "inq": {
+            "stringValue": "INQ -06924"
+          },
+          "exclusions": {
+            "arrayValue": {
+              "values": [
+                {
+                  "stringValue": "Air fare"
+                },
+                {
+                  "stringValue": "Everything which is not Mentioned in the itinerary"
+                },
+                {
+                  "stringValue": "Thailand Visa"
+                }
+              ]
+            }
+          },
+          "customizationText": {
+            "stringValue": "Let us know if there is anything you'd like to add or modify to suit your preferences. We are here to create the perfect tour for you!"
+          },
+          "coverImage": {
+            "stringValue": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/33/fb/5c/pattaya.jpg?w=1200&h=700&s=1"
+          },
+          "spacers": {
+            "mapValue": {
+              "fields": {
+                "options-section-before": {
+                  "integerValue": "200"
+                }
+              }
+            }
+          },
+          "inclusions": {
+            "arrayValue": {
+              "values": [
+                {
+                  "stringValue": "1N Pattaya 3N Bangkok&nbsp; 3* Hotel Accommdation with Breakfast&nbsp;"
+                },
+                {
+                  "stringValue": "Private Transfer from Airport - Hotel - Airport"
+                },
+                {
+                  "stringValue": "Tour by air-conditioned vehicles"
+                },
+                {
+                  "stringValue": "<b>Coral Island tour with Lunch (Join Transfer)</b>"
+                },
+                {
+                  "stringValue": "<b>Chao Phraya Cruise Dinner (Private Transfer)</b>"
+                },
+                {
+                  "stringValue": "<b>Dream World &amp; Snow Town with Lunch - Super Visa&nbsp; (Private Transfer)</b>"
+                },
+                {
+                  "stringValue": "Meals (04 Breakfast / 02 Lunch / 01 Dinner)"
+                }
+              ]
+            }
+          },
+          "rateValidity": {
+            "stringValue": "This rate is valid for 7 days"
+          },
+          "pax": {
+            "stringValue": "07pax-01 Child 7y"
+          },
+          "titleStyles": {
+            "mapValue": {
+              "fields": {
+                "fontSize": {
+                  "integerValue": "44"
+                },
+                "textAlign": {
+                  "stringValue": "left"
+                },
+                "color": {
+                  "stringValue": "#ffffff"
+                }
+              }
+            }
+          },
+          "date": {
+            "stringValue": "Dec/2026"
+          },
+          "days": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "2"
+                      },
+                      "title": {
+                        "stringValue": "Day-01"
+                      },
+                      "meal": {
+                        "stringValue": "(-/L/--)"
+                      },
+                      "activities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Private Arrival at Bangkok  Airport and Transfer to Pattaya  Hotel"
+                            },
+                            {
+                              "stringValue": "<b>Coral Island tour with Lunch (Join Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "14.00Check in at  Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                            },
+                            {
+                              "stringValue": "Overnight at Hotel"
+                            }
+                          ]
+                        }
+                      },
+                      "note": {
+                        "stringValue": ""
+                      },
+                      "images": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/14/00/78/df.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.6
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/otrsefnmc66mjtp9xczv.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.5
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/16/79/85/2d.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.4
+                                  },
+                                  "x": {
+                                    "integerValue": "-10"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "3"
+                      },
+                      "title": {
+                        "stringValue": "Day-02"
+                      },
+                      "meal": {
+                        "stringValue": "(B/--/D)"
+                      },
+                      "activities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Breakfast at Hotel"
+                            },
+                            {
+                              "stringValue": "12.00 Check out from Hotel "
+                            },
+                            {
+                              "stringValue": "private Transfer Pattaya  Hotel to Bangkok  Hotel "
+                            },
+                            {
+                              "stringValue": "14.00 Check in at Hotel De Bangkok 3* or&nbsp; &nbsp;Tango Vibrant Hotel Bangkok&nbsp; or Similar 3*"
+                            },
+                            {
+                              "stringValue": "<b>Chao Phraya Cruise Dinner&nbsp; (Private Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "Overnight at Hotel "
+                            }
+                          ]
+                        }
+                      },
+                      "note": {
+                        "stringValue": ""
+                      },
+                      "images": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://www.bangkokchaophrayacruise.com/userfiles2/directUpload/skin/thingstodo_36822/etc/cruise/cruise11.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.3
+                                  },
+                                  "x": {
+                                    "integerValue": "-25"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/8e/ed/33.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.5
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "1781176895342"
+                      },
+                      "title": {
+                        "stringValue": "Day-03"
+                      },
+                      "meal": {
+                        "stringValue": "(B/L/--)"
+                      },
+                      "activities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Breakfast at Hotel"
+                            },
+                            {
+                              "stringValue": "<b>Dream World &amp; Snow Town with Lunch - Super Visa&nbsp; (Private Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "Overnight at Hotel"
+                            }
+                          ]
+                        }
+                      },
+                      "images": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/12/26/0a/85.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.4
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://phuketdreamcompany.asia/wp-content/uploads/2018/12/Bangkok-Dream-World-Ticket-Entry.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.2
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "10"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "url": {
+                                    "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/07/98/f1/4d.jpg"
+                                  },
+                                  "zoom": {
+                                    "doubleValue": 0.4
+                                  },
+                                  "x": {
+                                    "integerValue": "0"
+                                  },
+                                  "y": {
+                                    "integerValue": "0"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "1781176907564"
+                      },
+                      "title": {
+                        "stringValue": "Day-04"
+                      },
+                      "meal": {
+                        "stringValue": "(B/--/--)"
+                      },
+                      "activities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Breakfast at Hotel"
+                            },
+                            {
+                              "stringValue": "<b>Free For Leisure</b>"
+                            },
+                            {
+                              "stringValue": "Overnight at Hotel"
+                            }
+                          ]
+                        }
+                      },
+                      "images": {
+                        "arrayValue": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "4"
+                      },
+                      "title": {
+                        "stringValue": "Day-05"
+                      },
+                      "meal": {
+                        "stringValue": "(B/--/--)"
+                      },
+                      "activities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Breakfast at Hotel"
+                            },
+                            {
+                              "stringValue": "12.00pm Checkout from Hotel"
+                            },
+                            {
+                              "stringValue": "Private Transfer Bangkok Hotel to Bangkok Airport"
+                            },
+                            {
+                              "stringValue": "Tour End!"
+                            }
+                          ]
+                        }
+                      },
+                      "note": {
+                        "stringValue": ""
+                      },
+                      "images": {
+                        "arrayValue": {}
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "contact": {
+            "mapValue": {
+              "fields": {
+                "facebook": {
+                  "stringValue": "https://web.facebook.com/sunleisureworldsrilanak"
+                },
+                "hotline": {
+                  "stringValue": "0117-911700"
+                },
+                "map": {
+                  "stringValue": "https://maps.app.goo.gl/Egag7Mgey5JSwju69"
+                },
+                "email": {
+                  "stringValue": "info@sunleisureworld.lk"
+                },
+                "instagram": {
+                  "stringValue": "https://www.instagram.com/sun_leisure_world_sri_lanka"
+                },
+                "address": {
+                  "stringValue": "No.70/17 Lucky Plaza,\nSt Anthony’s Mawatha,\nColombo - 03, Sri Lanka."
+                },
+                "tel": {
+                  "stringValue": "077 887 7054\n077 775 3191"
+                }
+              }
+            }
+          },
+          "title": {
+            "stringValue": " 01N Pattaya 03N Bangkok "
+          },
+          "footerImage": {
+            "stringValue": "https://raw.githubusercontent.com/BPTravelAgent/Tools/main/Image/Contact%20Bakcground%20(1).png"
+          },
+          "specialNotes": {
+            "arrayValue": {
+              "values": [
+                {
+                  "stringValue": "Should you have any questions, please feel free to contact us. We do hope the above proposal has thoroughly covered your requirements."
+                },
+                {
+                  "stringValue": "Please note that we are not holding any accommodation or services for you at this point. If you wish to proceed kindly confirm to us."
+                },
+                {
+                  "stringValue": "Children below 3 years old and shorter than 90 cm will not be charged for our package (free of charge)."
+                },
+                {
+                  "stringValue": "Please note that above rates are valid for mentioned time period only."
+                },
+                {
+                  "stringValue": "Please note that above rates are subject to availability & change."
+                },
+                {
+                  "stringValue": "We look forward to creating a memorable experience for you."
+                }
+              ]
+            }
+          },
+          "bookingProcess": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "1"
+                      },
+                      "step": {
+                        "stringValue": "Step 01: Air Ticket Booking Process"
+                      },
+                      "items": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Passport Details: Please provide the passport bio page of all passengers traveling."
+                            },
+                            {
+                              "stringValue": "Booking Air Tickets: Once we receive the passport details, we will proceed to book the air tickets based on your preferred travel dates. Please note that the airfare can only be held for 3 hours."
+                            },
+                            {
+                              "stringValue": "Invoice and Payment: Within this time frame, we will send you an invoice, and full payment for the air tickets will be required. Upon receiving the payment, we will issue your air tickets. If you prefer to book the air tickets on your own, that’s absolutely fine too — just let us know."
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "2"
+                      },
+                      "step": {
+                        "stringValue": "Step 02: Tour Package Payment Process"
+                      },
+                      "items": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Advance Payment: To check hotel availability, an advance payment of LKR 25,000 per person for the tour package is required. We will send an invoice for this amount once you confirm your package."
+                            },
+                            {
+                              "stringValue": "Hotel Confirmation and Final Payment: After confirming hotel availability, the remaining balance will be due. Once the full payment is received, your tour package details will be finalized."
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "clientName": {
+            "stringValue": "\n"
+          },
+          "logo": {
+            "stringValue": "https://raw.githubusercontent.com/BPTravelAgent/Tools/main/Image/LOGO.png"
+          },
+          "options": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "id": {
+                        "integerValue": "1"
+                      },
+                      "name": {
+                        "stringValue": "Option 01 - Standard"
+                      },
+                      "description": {
+                        "stringValue": ""
+                      },
+                      "hotels": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "rating": {
+                                    "stringValue": "3* Hotel Options"
+                                  },
+                                  "names": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Pattaya-Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                                        },
+                                        {
+                                          "stringValue": "Bangkok,Hotel De Bangkok 3*,Tango Vibrant Hotel Bangkok&nbsp; or Similar 3*"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "price": {
+                                    "stringValue": "LKR 79,500 Per Person (Minimum 02Pax)"
+                                  },
+                                  "prices": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "label": {
+                                                "stringValue": "PER PERSON (MINIMUM 07PAX)"
+                                              },
+                                              "amount": {
+                                                "stringValue": "LKR 86,800"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "label": {
+                                                "stringValue": "Per Child (Sharing Bed 7Y)"
+                                              },
+                                              "amount": {
+                                                "stringValue": "LKR 42,200"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "rating": {
+                                    "stringValue": "4* Hotel Options"
+                                  },
+                                  "names": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Pattaya - Grand Bella 4*,Sunbeam Hotel 4* or Similar 4*"
+                                        },
+                                        {
+                                          "stringValue": "Bangkok -Century Park 4* or Similar 4*"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "price": {
+                                    "stringValue": "LKR 90,100 Per Person (Minimum 02Pax)"
+                                  },
+                                  "prices": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "label": {
+                                                "stringValue": "PER PERSON (MINIMUM 07PAX)"
+                                              },
+                                              "amount": {
+                                                "stringValue": "LKR 97,100"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "label": {
+                                                "stringValue": "Per Child (Sharing Bed 7Y)"
+                                              },
+                                              "amount": {
+                                                "stringValue": "LKR 49,600"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "packages": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "id": {
+                  "stringValue": "pkg_1794225160083_62tl"
+                },
+                "packageName": {
+                  "stringValue": "Option 1: 01N Pattaya 03N Bangkok"
+                },
+                "title": {
+                  "stringValue": " 01N Pattaya 03N Bangkok "
+                },
+                "cities": {
+                  "stringValue": "1N Pattaya + 3N Bangkok"
+                },
+                "summary": {
+                  "stringValue": "1N Pattaya + 3N Bangkok • 3 Tours • 3 Transfers"
+                },
+                "rates": {
+                  "mapValue": {
+                    "fields": {
+                      "p3": {
+                        "stringValue": "90,500"
+                      },
+                      "pMix": {
+                        "stringValue": "90,500"
+                      },
+                      "p4": {
+                        "stringValue": "100,700"
+                      },
+                      "p5": {
+                        "stringValue": "69,300"
+                      },
+                      "childExtra3": {
+                        "stringValue": ""
+                      },
+                      "childShare3": {
+                        "stringValue": "48,300"
+                      },
+                      "childExtra4": {
+                        "stringValue": ""
+                      },
+                      "childShare4": {
+                        "stringValue": "53,700"
+                      },
+                      "childExtraMix": {
+                        "stringValue": ""
+                      },
+                      "childShareMix": {
+                        "stringValue": ""
+                      }
+                    }
+                  }
+                },
+                "pax": {
+                  "integerValue": "7"
+                },
+                "transferPax": {
+                  "integerValue": "7"
+                },
+                "hotelDivisor": {
+                  "integerValue": "3"
+                },
+                "paxText": {
+                  "stringValue": "07 Pax"
+                },
+                "isTplActive": {
+                  "booleanValue": true
+                },
+                "tplRoomsCount": {
+                  "integerValue": "1"
+                },
+                "totalRoomsCount": {
+                  "integerValue": "1"
+                },
+                "tplRate3": {
+                  "integerValue": "800"
+                },
+                "tplRate4": {
+                  "integerValue": "1000"
+                },
+                "tplRate5": {
+                  "integerValue": "1200"
+                },
+                "hasChildPrices": {
+                  "booleanValue": true
+                },
+                "includeChildExtraBed": {
+                  "booleanValue": false
+                },
+                "includeChildSharingBed": {
+                  "booleanValue": true
+                },
+                "childExtraLabel": {
+                  "stringValue": "PER CHILD (WITH EXTRA BED)"
+                },
+                "childShareLabel": {
+                  "stringValue": "PER CHILD (SHARING BED)"
+                },
+                "costing": {
+                  "mapValue": {
+                    "fields": {
+                      "hasMix": {
+                        "booleanValue": false
+                      },
+                      "hasChildPrices": {
+                        "booleanValue": true
+                      },
+                      "includeChildExtraBed": {
+                        "booleanValue": false
+                      },
+                      "includeChildSharingBed": {
+                        "booleanValue": true
+                      },
+                      "isTplActive": {
+                        "booleanValue": true
+                      },
+                      "tplRoomsCount": {
+                        "integerValue": "1"
+                      },
+                      "totalRoomsCount": {
+                        "integerValue": "1"
+                      },
+                      "tplRate3": {
+                        "integerValue": "800"
+                      },
+                      "tplRate4": {
+                        "integerValue": "1000"
+                      },
+                      "tplRate5": {
+                        "integerValue": "1200"
+                      },
+                      "availableCities": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Pattaya"
+                                  },
+                                  "isSplit": {
+                                    "booleanValue": false
+                                  },
+                                  "numberOfNights": {
+                                    "integerValue": "1"
+                                  },
+                                  "hotel3Nights": {
+                                    "integerValue": "1"
+                                  },
+                                  "hotel4Nights": {
+                                    "integerValue": "1"
+                                  },
+                                  "hotel5Nights": {
+                                    "integerValue": "1"
+                                  },
+                                  "hotel3Name": {
+                                    "stringValue": "Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                                  },
+                                  "hotel3Price": {
+                                    "integerValue": "1500"
+                                  },
+                                  "hotel3Meal": {
+                                    "integerValue": "350"
+                                  },
+                                  "hotel3Tpl": {
+                                    "integerValue": "800"
+                                  },
+                                  "hotel4Name": {
+                                    "stringValue": "Grand Bella 4*,Sunbeam Hotel 4* or Similar 4*"
+                                  },
+                                  "hotel4Price": {
+                                    "integerValue": "1900"
+                                  },
+                                  "hotel4Meal": {
+                                    "integerValue": "450"
+                                  },
+                                  "hotel4Tpl": {
+                                    "integerValue": "1000"
+                                  },
+                                  "hotel5Name": {
+                                    "stringValue": ""
+                                  },
+                                  "hotel5Price": {
+                                    "integerValue": "0"
+                                  },
+                                  "hotel5Meal": {
+                                    "integerValue": "0"
+                                  },
+                                  "hotel5Tpl": {
+                                    "integerValue": "1200"
+                                  },
+                                  "mixPref": {
+                                    "stringValue": "none"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Bangkok"
+                                  },
+                                  "isSplit": {
+                                    "booleanValue": false
+                                  },
+                                  "numberOfNights": {
+                                    "integerValue": "3"
+                                  },
+                                  "hotel3Nights": {
+                                    "integerValue": "3"
+                                  },
+                                  "hotel4Nights": {
+                                    "integerValue": "3"
+                                  },
+                                  "hotel5Nights": {
+                                    "integerValue": "3"
+                                  },
+                                  "hotel3Name": {
+                                    "stringValue": "Picnic Hotel 3*,Hotel De Bangkok 3*,Tango Vibrant Hotel Bangkok  or Similar 3*"
+                                  },
+                                  "hotel3Price": {
+                                    "integerValue": "1600"
+                                  },
+                                  "hotel3Meal": {
+                                    "integerValue": "350"
+                                  },
+                                  "hotel3Tpl": {
+                                    "integerValue": "800"
+                                  },
+                                  "hotel4Name": {
+                                    "stringValue": "De Prime Hotel 4*,Century Park 4* or Similar 4*"
+                                  },
+                                  "hotel4Price": {
+                                    "integerValue": "2200"
+                                  },
+                                  "hotel4Meal": {
+                                    "integerValue": "450"
+                                  },
+                                  "hotel4Tpl": {
+                                    "integerValue": "1000"
+                                  },
+                                  "hotel5Name": {
+                                    "stringValue": ""
+                                  },
+                                  "hotel5Price": {
+                                    "integerValue": "0"
+                                  },
+                                  "hotel5Meal": {
+                                    "integerValue": "0"
+                                  },
+                                  "hotel5Tpl": {
+                                    "integerValue": "1200"
+                                  },
+                                  "mixPref": {
+                                    "stringValue": "none"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "availableTours": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Coral Island tour with Lunch (Join Transfer)"
+                                  },
+                                  "price": {
+                                    "integerValue": "300"
+                                  },
+                                  "transferPrice": {
+                                    "integerValue": "0"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Chao Phraya Dinner Cruise (Private Transfer)"
+                                  },
+                                  "price": {
+                                    "integerValue": "800"
+                                  },
+                                  "transferPrice": {
+                                    "integerValue": "1400"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Dream World with Snow Town and Lunch - Super Visa (Private Transfer)"
+                                  },
+                                  "price": {
+                                    "integerValue": "1000"
+                                  },
+                                  "transferPrice": {
+                                    "integerValue": "2700"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "availableTransfers": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Arrival at Bangkok Airport and Transfer to Pattaya Hotel (Private Transfer)"
+                                  },
+                                  "price": {
+                                    "integerValue": "2500"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Transfer Pattaya Hotel to Bangkok Hotel (Private Transfer)"
+                                  },
+                                  "price": {
+                                    "integerValue": "1900"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "name": {
+                                    "stringValue": "Private Transfer Bangkok Hotel to Bangkok Airport"
+                                  },
+                                  "price": {
+                                    "integerValue": "1000"
+                                  },
+                                  "selected": {
+                                    "booleanValue": true
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "pricingAdj": {
+                        "mapValue": {
+                          "fields": {
+                            "settings": {
+                              "mapValue": {
+                                "fields": {
+                                  "numPeopleTransfer": {
+                                    "integerValue": "7"
+                                  },
+                                  "numPeopleHotel": {
+                                    "integerValue": "3"
+                                  },
+                                  "markup": {
+                                    "integerValue": "25"
+                                  },
+                                  "lkrRate": {
+                                    "doubleValue": 10.8
+                                  },
+                                  "usdDivisor": {
+                                    "integerValue": "31"
+                                  },
+                                  "includeChildExtraBed": {
+                                    "booleanValue": false
+                                  },
+                                  "includeChildSharingBed": {
+                                    "booleanValue": true
+                                  },
+                                  "adultManualMarkup": {
+                                    "stringValue": ""
+                                  },
+                                  "childExtraBedManualMarkup": {
+                                    "stringValue": ""
+                                  },
+                                  "childSharingManualMarkup": {
+                                    "stringValue": ""
+                                  },
+                                  "guidePricePerDay": {
+                                    "stringValue": ""
+                                  },
+                                  "guideDays": {
+                                    "stringValue": ""
+                                  },
+                                  "waterPricePerDay": {
+                                    "stringValue": ""
+                                  },
+                                  "waterDays": {
+                                    "stringValue": ""
+                                  },
+                                  "mealPricePerDay": {
+                                    "stringValue": ""
+                                  },
+                                  "mealDays": {
+                                    "stringValue": ""
+                                  },
+                                  "isTplActive": {
+                                    "booleanValue": true
+                                  },
+                                  "tplRoomsCount": {
+                                    "integerValue": "1"
+                                  },
+                                  "totalRoomsCount": {
+                                    "integerValue": "1"
+                                  },
+                                  "tplRate3": {
+                                    "integerValue": "800"
+                                  },
+                                  "tplRate4": {
+                                    "integerValue": "1000"
+                                  },
+                                  "tplRate5": {
+                                    "integerValue": "1200"
+                                  }
+                                }
+                              }
+                            },
+                            "cardMarkups": {
+                              "mapValue": {
+                                "fields": {
+                                  "3star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1655.95"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25"
+                                              },
+                                              "manual": {
+                                                "booleanValue": true
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_extra": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1316.67"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_sharing": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "875.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "4star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1601.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "21"
+                                              },
+                                              "manual": {
+                                                "booleanValue": true
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_extra": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1566.67"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_sharing": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "975.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "5star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1264.29"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_extra": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "925.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_sharing": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "525.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "mix": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1655.95"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_extra": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "1316.67"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "child_sharing": {
+                                          "mapValue": {
+                                            "fields": {
+                                              "thb": {
+                                                "stringValue": "875.00"
+                                              },
+                                              "pct": {
+                                                "stringValue": "25.00"
+                                              },
+                                              "manual": {
+                                                "booleanValue": false
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "customFinalPriceOverrides": {
+                              "mapValue": {}
+                            },
+                            "renderedFinalPrices": {
+                              "mapValue": {
+                                "fields": {
+                                  "3star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "stringValue": "LKR 90,500.00"
+                                        },
+                                        "child_extra": {
+                                          "stringValue": "LKR 72,100.00"
+                                        },
+                                        "child_sharing": {
+                                          "stringValue": "LKR 48,300.00"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "4star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "stringValue": "LKR 100,700.00"
+                                        },
+                                        "child_extra": {
+                                          "stringValue": "LKR 85,700.00"
+                                        },
+                                        "child_sharing": {
+                                          "stringValue": "LKR 53,700.00"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "5star": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "stringValue": "LKR 69,300.00"
+                                        },
+                                        "child_extra": {
+                                          "stringValue": "LKR 51,000.00"
+                                        },
+                                        "child_sharing": {
+                                          "stringValue": "LKR 29,400.00"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "mix": {
+                                    "mapValue": {
+                                      "fields": {
+                                        "adult": {
+                                          "stringValue": "LKR 90,500.00"
+                                        },
+                                        "child_extra": {
+                                          "stringValue": "LKR 72,100.00"
+                                        },
+                                        "child_sharing": {
+                                          "stringValue": "LKR 48,300.00"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "itinerary": {
+                  "mapValue": {
+                    "fields": {
+                      "title": {
+                        "stringValue": " 01N Pattaya 03N Bangkok "
+                      },
+                      "pax": {
+                        "stringValue": "07pax-01 Child 7y"
+                      },
+                      "date": {
+                        "stringValue": "Dec/2026"
+                      },
+                      "inq": {
+                        "stringValue": "INQ -06924"
+                      },
+                      "clientName": {
+                        "stringValue": "\n"
+                      },
+                      "logo": {
+                        "stringValue": "https://raw.githubusercontent.com/BPTravelAgent/Tools/main/Image/LOGO.png"
+                      },
+                      "coverImage": {
+                        "stringValue": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/33/fb/5c/pattaya.jpg?w=1200&h=700&s=1"
+                      },
+                      "days": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "2"
+                                  },
+                                  "title": {
+                                    "stringValue": "Day-01"
+                                  },
+                                  "meal": {
+                                    "stringValue": "(-/L/--)"
+                                  },
+                                  "activities": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Private Arrival at Bangkok  Airport and Transfer to Pattaya  Hotel"
+                                        },
+                                        {
+                                          "stringValue": "<b>Coral Island tour with Lunch (Join Transfer)</b>"
+                                        },
+                                        {
+                                          "stringValue": "14.00Check in at  Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                                        },
+                                        {
+                                          "stringValue": "Overnight at Hotel"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "note": {
+                                    "stringValue": ""
+                                  },
+                                  "images": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/14/00/78/df.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.6
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/otrsefnmc66mjtp9xczv.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.5
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/16/79/85/2d.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.4
+                                              },
+                                              "x": {
+                                                "integerValue": "-10"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "3"
+                                  },
+                                  "title": {
+                                    "stringValue": "Day-02"
+                                  },
+                                  "meal": {
+                                    "stringValue": "(B/--/D)"
+                                  },
+                                  "activities": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Breakfast at Hotel"
+                                        },
+                                        {
+                                          "stringValue": "12.00 Check out from Hotel "
+                                        },
+                                        {
+                                          "stringValue": "private Transfer Pattaya  Hotel to Bangkok  Hotel "
+                                        },
+                                        {
+                                          "stringValue": "14.00 Check in at Hotel De Bangkok 3* or&nbsp; &nbsp;Tango Vibrant Hotel Bangkok&nbsp; or Similar 3*"
+                                        },
+                                        {
+                                          "stringValue": "<b>Chao Phraya Cruise Dinner&nbsp; (Private Transfer)</b>"
+                                        },
+                                        {
+                                          "stringValue": "Overnight at Hotel "
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "note": {
+                                    "stringValue": ""
+                                  },
+                                  "images": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://www.bangkokchaophrayacruise.com/userfiles2/directUpload/skin/thingstodo_36822/etc/cruise/cruise11.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.3
+                                              },
+                                              "x": {
+                                                "integerValue": "-25"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/8e/ed/33.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.5
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "1781176895342"
+                                  },
+                                  "title": {
+                                    "stringValue": "Day-03"
+                                  },
+                                  "meal": {
+                                    "stringValue": "(B/L/--)"
+                                  },
+                                  "activities": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Breakfast at Hotel"
+                                        },
+                                        {
+                                          "stringValue": "<b>Dream World &amp; Snow Town with Lunch - Super Visa&nbsp; (Private Transfer)</b>"
+                                        },
+                                        {
+                                          "stringValue": "Overnight at Hotel"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "images": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/12/26/0a/85.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.4
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://phuketdreamcompany.asia/wp-content/uploads/2018/12/Bangkok-Dream-World-Ticket-Entry.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.2
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "10"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "url": {
+                                                "stringValue": "https://media.tacdn.com/media/attractions-splice-spp-674x446/07/98/f1/4d.jpg"
+                                              },
+                                              "zoom": {
+                                                "doubleValue": 0.4
+                                              },
+                                              "x": {
+                                                "integerValue": "0"
+                                              },
+                                              "y": {
+                                                "integerValue": "0"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "1781176907564"
+                                  },
+                                  "title": {
+                                    "stringValue": "Day-04"
+                                  },
+                                  "meal": {
+                                    "stringValue": "(B/--/--)"
+                                  },
+                                  "activities": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Breakfast at Hotel"
+                                        },
+                                        {
+                                          "stringValue": "<b>Free For Leisure</b>"
+                                        },
+                                        {
+                                          "stringValue": "Overnight at Hotel"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "images": {
+                                    "arrayValue": {}
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "4"
+                                  },
+                                  "title": {
+                                    "stringValue": "Day-05"
+                                  },
+                                  "meal": {
+                                    "stringValue": "(B/--/--)"
+                                  },
+                                  "activities": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Breakfast at Hotel"
+                                        },
+                                        {
+                                          "stringValue": "12.00pm Checkout from Hotel"
+                                        },
+                                        {
+                                          "stringValue": "Private Transfer Bangkok Hotel to Bangkok Airport"
+                                        },
+                                        {
+                                          "stringValue": "Tour End!"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "note": {
+                                    "stringValue": ""
+                                  },
+                                  "images": {
+                                    "arrayValue": {}
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "lastDayNote": {
+                        "stringValue": "If you’re planning to go shopping on this day, please ensure you check out of the hotel in the morning or by 12:00 PM. You may safely store your luggage at the hotel reception. Your airport transfer is scheduled for 4:00 PM, so kindly be in the hotel lobby on time for pickup."
+                      },
+                      "rateValidity": {
+                        "stringValue": "This rate is valid for 7 days"
+                      },
+                      "inclusions": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "1N Pattaya 3N Bangkok&nbsp; 3* Hotel Accommdation with Breakfast&nbsp;"
+                            },
+                            {
+                              "stringValue": "Private Transfer from Airport - Hotel - Airport"
+                            },
+                            {
+                              "stringValue": "Tour by air-conditioned vehicles"
+                            },
+                            {
+                              "stringValue": "<b>Coral Island tour with Lunch (Join Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "<b>Chao Phraya Cruise Dinner (Private Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "<b>Dream World &amp; Snow Town with Lunch - Super Visa&nbsp; (Private Transfer)</b>"
+                            },
+                            {
+                              "stringValue": "Meals (04 Breakfast / 02 Lunch / 01 Dinner)"
+                            }
+                          ]
+                        }
+                      },
+                      "exclusions": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Air fare"
+                            },
+                            {
+                              "stringValue": "Everything which is not Mentioned in the itinerary"
+                            },
+                            {
+                              "stringValue": "Thailand Visa"
+                            }
+                          ]
+                        }
+                      },
+                      "options": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "1"
+                                  },
+                                  "name": {
+                                    "stringValue": "Option 01 - Standard"
+                                  },
+                                  "description": {
+                                    "stringValue": ""
+                                  },
+                                  "hotels": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "rating": {
+                                                "stringValue": "3* Hotel Options"
+                                              },
+                                              "names": {
+                                                "arrayValue": {
+                                                  "values": [
+                                                    {
+                                                      "stringValue": "Pattaya-Baron  Beach Resort Pattaya 3*,Golden Beach Hotel 3*  or Similar 3*"
+                                                    },
+                                                    {
+                                                      "stringValue": "Bangkok,Hotel De Bangkok 3*,Tango Vibrant Hotel Bangkok&nbsp; or Similar 3*"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "price": {
+                                                "stringValue": "LKR 79,500 Per Person (Minimum 02Pax)"
+                                              },
+                                              "prices": {
+                                                "arrayValue": {
+                                                  "values": [
+                                                    {
+                                                      "mapValue": {
+                                                        "fields": {
+                                                          "label": {
+                                                            "stringValue": "PER PERSON (MINIMUM 07PAX)"
+                                                          },
+                                                          "amount": {
+                                                            "stringValue": "LKR 86,800"
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "mapValue": {
+                                                        "fields": {
+                                                          "label": {
+                                                            "stringValue": "Per Child (Sharing Bed 7Y)"
+                                                          },
+                                                          "amount": {
+                                                            "stringValue": "LKR 42,200"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "mapValue": {
+                                            "fields": {
+                                              "rating": {
+                                                "stringValue": "4* Hotel Options"
+                                              },
+                                              "names": {
+                                                "arrayValue": {
+                                                  "values": [
+                                                    {
+                                                      "stringValue": "Pattaya - Grand Bella 4*,Sunbeam Hotel 4* or Similar 4*"
+                                                    },
+                                                    {
+                                                      "stringValue": "Bangkok -Century Park 4* or Similar 4*"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "price": {
+                                                "stringValue": "LKR 90,100 Per Person (Minimum 02Pax)"
+                                              },
+                                              "prices": {
+                                                "arrayValue": {
+                                                  "values": [
+                                                    {
+                                                      "mapValue": {
+                                                        "fields": {
+                                                          "label": {
+                                                            "stringValue": "PER PERSON (MINIMUM 07PAX)"
+                                                          },
+                                                          "amount": {
+                                                            "stringValue": "LKR 97,100"
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "mapValue": {
+                                                        "fields": {
+                                                          "label": {
+                                                            "stringValue": "Per Child (Sharing Bed 7Y)"
+                                                          },
+                                                          "amount": {
+                                                            "stringValue": "LKR 49,600"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "specialNotes": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "Should you have any questions, please feel free to contact us. We do hope the above proposal has thoroughly covered your requirements."
+                            },
+                            {
+                              "stringValue": "Please note that we are not holding any accommodation or services for you at this point. If you wish to proceed kindly confirm to us."
+                            },
+                            {
+                              "stringValue": "Children below 3 years old and shorter than 90 cm will not be charged for our package (free of charge)."
+                            },
+                            {
+                              "stringValue": "Please note that above rates are valid for mentioned time period only."
+                            },
+                            {
+                              "stringValue": "Please note that above rates are subject to availability & change."
+                            },
+                            {
+                              "stringValue": "We look forward to creating a memorable experience for you."
+                            }
+                          ]
+                        }
+                      },
+                      "customizationText": {
+                        "stringValue": "Let us know if there is anything you'd like to add or modify to suit your preferences. We are here to create the perfect tour for you!"
+                      },
+                      "bookingProcess": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "1"
+                                  },
+                                  "step": {
+                                    "stringValue": "Step 01: Air Ticket Booking Process"
+                                  },
+                                  "items": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Passport Details: Please provide the passport bio page of all passengers traveling."
+                                        },
+                                        {
+                                          "stringValue": "Booking Air Tickets: Once we receive the passport details, we will proceed to book the air tickets based on your preferred travel dates. Please note that the airfare can only be held for 3 hours."
+                                        },
+                                        {
+                                          "stringValue": "Invoice and Payment: Within this time frame, we will send you an invoice, and full payment for the air tickets will be required. Upon receiving the payment, we will issue your air tickets. If you prefer to book the air tickets on your own, that’s absolutely fine too — just let us know."
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "id": {
+                                    "integerValue": "2"
+                                  },
+                                  "step": {
+                                    "stringValue": "Step 02: Tour Package Payment Process"
+                                  },
+                                  "items": {
+                                    "arrayValue": {
+                                      "values": [
+                                        {
+                                          "stringValue": "Advance Payment: To check hotel availability, an advance payment of LKR 25,000 per person for the tour package is required. We will send an invoice for this amount once you confirm your package."
+                                        },
+                                        {
+                                          "stringValue": "Hotel Confirmation and Final Payment: After confirming hotel availability, the remaining balance will be due. Once the full payment is received, your tour package details will be finalized."
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "footerImage": {
+                        "stringValue": "https://raw.githubusercontent.com/BPTravelAgent/Tools/main/Image/Contact%20Bakcground%20(1).png"
+                      },
+                      "contact": {
+                        "mapValue": {
+                          "fields": {
+                            "address": {
+                              "stringValue": "No.70/17 Lucky Plaza,\nSt Anthony’s Mawatha,\nColombo - 03, Sri Lanka."
+                            },
+                            "tel": {
+                              "stringValue": "077 887 7054\n077 775 3191"
+                            },
+                            "hotline": {
+                              "stringValue": "0117-911700"
+                            },
+                            "email": {
+                              "stringValue": "info@sunleisureworld.lk"
+                            },
+                            "facebook": {
+                              "stringValue": "https://web.facebook.com/sunleisureworldsrilanak"
+                            },
+                            "instagram": {
+                              "stringValue": "https://www.instagram.com/sun_leisure_world_sri_lanka"
+                            },
+                            "map": {
+                              "stringValue": "https://maps.app.goo.gl/Egag7Mgey5JSwju69"
+                            }
+                          }
+                        }
+                      },
+                      "titleStyles": {
+                        "mapValue": {
+                          "fields": {
+                            "fontSize": {
+                              "integerValue": "44"
+                            },
+                            "textAlign": {
+                              "stringValue": "left"
+                            },
+                            "color": {
+                              "stringValue": "#ffffff"
+                            }
+                          }
+                        }
+                      },
+                      "spacers": {
+                        "mapValue": {
+                          "fields": {
+                            "options-section-before": {
+                              "integerValue": "200"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "pricingSummary": {
+                  "mapValue": {
+                    "fields": {
+                      "title": {
+                        "stringValue": "01N Pattaya 03N Bangkok"
+                      },
+                      "pax": {
+                        "stringValue": "03Pax"
+                      },
+                      "hasChildPrices": {
+                        "booleanValue": true
+                      },
+                      "includeChildExtraBed": {
+                        "booleanValue": false
+                      },
+                      "includeChildSharingBed": {
+                        "booleanValue": true
+                      },
+                      "prices3Star": {
+                        "mapValue": {
+                          "fields": {
+                            "adult": {
+                              "stringValue": "LKR 90,500"
+                            },
+                            "childExtra": {
+                              "nullValue": null
+                            },
+                            "childShare": {
+                              "stringValue": "LKR 48,300"
+                            }
+                          }
+                        }
+                      },
+                      "prices4Star": {
+                        "mapValue": {
+                          "fields": {
+                            "adult": {
+                              "stringValue": "LKR 100,700"
+                            },
+                            "childExtra": {
+                              "nullValue": null
+                            },
+                            "childShare": {
+                              "stringValue": "LKR 53,700"
+                            }
+                          }
+                        }
+                      },
+                      "pricesMix": {
+                        "nullValue": null
+                      },
+                      "prices5Star": {
+                        "mapValue": {
+                          "fields": {
+                            "adult": {
+                              "stringValue": "LKR 69,300"
+                            },
+                            "childExtra": {
+                              "nullValue": null
+                            },
+                            "childShare": {
+                              "stringValue": "LKR 29,400"
+                            }
+                          }
+                        }
+                      },
+                      "childExtraLabel": {
+                        "stringValue": "PER CHILD (WITH EXTRA BED)"
+                      },
+                      "childShareLabel": {
+                        "stringValue": "PER CHILD (SHARING BED)"
+                      },
+                      "timestamp": {
+                        "integerValue": "1794225160082"
+                      }
+                    }
+                  }
+                },
+                "updatedAt": {
+                  "stringValue": "2026-11-09T12:02:21.598Z"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "updatedAt": {
+      "stringValue": "2026-11-09T12:02:21.598Z"
+    },
+    "createdAt": {
+      "stringValue": "2026-11-09T11:52:40.082Z"
+    },
+    "pricingSummary": {
+      "mapValue": {
+        "fields": {
+          "prices4Star": {
+            "mapValue": {
+              "fields": {
+                "adult": {
+                  "stringValue": "LKR 100,700"
+                },
+                "childExtra": {
+                  "nullValue": null
+                },
+                "childShare": {
+                  "stringValue": "LKR 53,700"
+                }
+              }
+            }
+          },
+          "title": {
+            "stringValue": "01N Pattaya 03N Bangkok"
+          },
+          "hasChildPrices": {
+            "booleanValue": true
+          },
+          "pax": {
+            "stringValue": "03Pax"
+          },
+          "childExtraLabel": {
+            "stringValue": "PER CHILD (WITH EXTRA BED)"
+          },
+          "pricesMix": {
+            "nullValue": null
+          },
+          "includeChildSharingBed": {
+            "booleanValue": true
+          },
+          "timestamp": {
+            "integerValue": "1794225160082"
+          },
+          "prices5Star": {
+            "mapValue": {
+              "fields": {
+                "childExtra": {
+                  "nullValue": null
+                },
+                "adult": {
+                  "stringValue": "LKR 69,300"
+                },
+                "childShare": {
+                  "stringValue": "LKR 29,400"
+                }
+              }
+            }
+          },
+          "includeChildExtraBed": {
+            "booleanValue": false
+          },
+          "prices3Star": {
+            "mapValue": {
+              "fields": {
+                "adult": {
+                  "stringValue": "LKR 90,500"
+                },
+                "childShare": {
+                  "stringValue": "LKR 48,300"
+                },
+                "childExtra": {
+                  "nullValue": null
+                }
+              }
+            }
+          },
+          "childShareLabel": {
+            "stringValue": "PER CHILD (SHARING BED)"
+          }
+        }
+      }
+    },
+    "tplRate4": {
+      "integerValue": "1000"
+    },
+    "transferPax": {
+      "integerValue": "7"
+    },
+    "travelMonth": {
+      "stringValue": "Dec"
+    },
+    "title": {
+      "stringValue": "01N Pattaya 03N Bangkok"
+    },
+    "hasChildPrices": {
+      "booleanValue": true
+    },
+    "rates": {
+      "mapValue": {
+        "fields": {
+          "childShareMix": {
+            "stringValue": ""
+          },
+          "childShare4": {
+            "stringValue": "53,700"
+          },
+          "childExtraMix": {
+            "stringValue": ""
+          },
+          "childExtra3": {
+            "stringValue": ""
+          },
+          "childShare3": {
+            "stringValue": "48,300"
+          },
+          "p5": {
+            "stringValue": "69,300"
+          },
+          "p4": {
+            "stringValue": "100,700"
+          },
+          "p3": {
+            "stringValue": "90,500"
+          },
+          "pMix": {
+            "stringValue": "90,500"
+          },
+          "childExtra4": {
+            "stringValue": ""
+          }
+        }
+      }
+    },
+    "inq": {
+      "stringValue": "INQ-06924"
+    },
+    "travelMonthDate": {
+      "stringValue": "Dec-2026"
+    },
+    "hotelDivisor": {
+      "integerValue": "3"
+    }
+  },
+  "createTime": "2026-11-09T11:52:39.933448Z",
+  "updateTime": "2026-11-09T12:02:24.982606Z"
+}

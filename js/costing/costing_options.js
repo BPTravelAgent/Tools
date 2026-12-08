@@ -18,11 +18,14 @@
 
     function _slwCaptureCurrentHotelNames() {
         const selectedCities = (availableCities || []).filter(c => c.selected);
-        const star3 = selectedCities.map(c => `${c.name}-${c.hotel3Name}`).filter(Boolean);
-        const star4 = selectedCities.map(c => `${c.name} - ${c.hotel4Name}`).filter(Boolean);
-        const star5 = selectedCities.map(c => c.hotel5Name ? `${c.name} - ${c.hotel5Name}` : '').filter(Boolean);
+        const effH = (cityObj, star) => (typeof window.slwGetEffectiveCityHotelName === 'function')
+            ? window.slwGetEffectiveCityHotelName(cityObj, star)
+            : String(star === 4 ? cityObj.hotel4Name : (star === 5 ? cityObj.hotel5Name : cityObj.hotel3Name) || '').trim();
+        const star3 = selectedCities.map(c => `${c.name}-${effH(c, 3)}`).filter(Boolean);
+        const star4 = selectedCities.map(c => `${c.name} - ${effH(c, 4)}`).filter(Boolean);
+        const star5 = selectedCities.map(c => { const h5 = effH(c, 5); return h5 ? `${c.name} - ${h5}` : ''; }).filter(Boolean);
         const mix = selectedCities.map(c => {
-            const hName = c.mixPref === '4' ? c.hotel4Name : (c.mixPref === '5' ? (c.hotel5Name || c.hotel4Name) : c.hotel3Name);
+            const hName = c.mixPref === '4' ? effH(c, 4) : (c.mixPref === '5' ? (effH(c, 5) || effH(c, 4)) : effH(c, 3));
             return hName ? `${c.name} - ${hName}` : '';
         }).filter(Boolean);
         return { star3, star4, star5, mix };

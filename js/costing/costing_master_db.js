@@ -1393,7 +1393,7 @@
         const select = document.getElementById('city' + star + 'StarDbSelect');
         if (!select) return;
 
-        let hotels = (masterDb.hotels || []).filter(h => parseInt(h.star) === star);
+        let hotels = (masterDb.hotels || []).filter(h => _slwParseHotelStarNum(h.star) === Number(star));
         if (searchVal) {
             hotels = hotels.filter(h =>
                 (h.name || '').toLowerCase().includes(searchVal) ||
@@ -1494,27 +1494,143 @@
         if (typeof saveState === 'function') saveState();
     }
 
+    const SLW_CANONICAL_CITY_HOTELS = {
+        'bangkok': {
+            3: { name: 'Picnic Hotel 3*, Hotel De Bangkok 3*, Tango Vibrant Hotel Bangkok or Similar 3*', price: 1400, mealPrice: 250 },
+            4: { name: 'De Prime Hotel 4*, Century Park 4* or Similar 4*', price: 2600, mealPrice: 450 },
+            5: { name: 'Berkeley Hotel Pratunam 5*, Amari Watergate Bangkok 5* or Similar 5*', price: 5200, mealPrice: 650 }
+        },
+        'pattaya': {
+            3: { name: 'Baron Beach Resort Pattaya 3*, Golden Beach Hotel 3* or Similar 3*', price: 1400, mealPrice: 350 },
+            4: { name: 'Grand Bella 4*, Sunbeam Hotel 4* or Similar 4*', price: 2300, mealPrice: 350 },
+            5: { name: 'Mytt Hotel Pattaya 5*, Long Beach Garden Hotel & Pavilions 5* or Similar 5*', price: 4500, mealPrice: 600 }
+        },
+        'phuket': {
+            3: { name: 'AIM Hotel 3*, Patong Lodge Hotel 3* or Similar 3*', price: 1400, mealPrice: 250 },
+            4: { name: 'Andekira Hotel 4*, Citrus Patong Hotel 4* or Similar 4*', price: 2600, mealPrice: 350 },
+            5: { name: 'Diamond Cliff Resort & Spa 5* or Similar 5*', price: 5200, mealPrice: 650 }
+        },
+        'krabi': {
+            3: { name: 'Days Inn Ao Nang Krabi 3* or Similar 3*', price: 1400, mealPrice: 250 },
+            4: { name: 'Aonang Princeville Villa Resort & Spa 4* or Similar 4*', price: 2500, mealPrice: 350 },
+            5: { name: 'Dusit Thani Krabi Beach Resort 5* or Similar 5*', price: 5500, mealPrice: 650 }
+        },
+        'chiang mai': {
+            3: { name: 'Imm Hotel Thaphae Chiang Mai 3* or Similar 3*', price: 2400, mealPrice: 250 },
+            4: { name: 'Duangtawan Hotel Chiang Mai 4* or Similar 4*', price: 3800, mealPrice: 400 },
+            5: { name: 'Shangri-La Chiang Mai 5* or Similar 5*', price: 6200, mealPrice: 650 }
+        }
+    };
+
+    function _slwParseHotelStarNum(rawStar) {
+        const digits = String(rawStar ?? '').replace(/[^0-9]/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function _slwHasWrongStarTag(nameStr, targetStar) {
+        const s = String(nameStr || '').trim();
+        if (!s) return true;
+        const targetNum = Number(targetStar);
+        const hasTarget = new RegExp(`(?:^|[^0-9])${targetNum}\\s*\\*`, 'i').test(s);
+        const otherStars = [3, 4, 5].filter(n => n !== targetNum);
+        const hasOther = otherStars.some(n => new RegExp(`(?:^|[^0-9])${n}\\s*\\*`, 'i').test(s));
+        return hasOther && !hasTarget;
+    }
+
+    function _slwIsPlaceholderOrInvalidHotelName(rawName, targetStar, cityObj = null) {
+        const trimmed = String(rawName || '').trim();
+        if (!trimmed) return true;
+        if (/^hotel\s*(\d\s*\*?)?$/i.test(trimmed)) return true;
+        if (/^standard\s+\d\s*\*?\s+hotel\b/i.test(trimmed)) return true;
+        if (/^hotel\s+in\s+.+\s+\d\s*\*?$/i.test(trimmed)) return true;
+        if (_slwHasWrongStarTag(trimmed, targetStar)) return true;
+        if (cityObj) {
+            const low = trimmed.toLowerCase();
+            if (Number(targetStar) === 4 && cityObj.hotel3Name && low === String(cityObj.hotel3Name).trim().toLowerCase()) return true;
+            if (Number(targetStar) === 3 && cityObj.hotel4Name && low === String(cityObj.hotel4Name).trim().toLowerCase()) return true;
+        }
+        return false;
+    }
+
+    function slwResolveDefaultCityHotel(cityName, star) {
+        const targetStar = Number(star) || 3;
+        const cleanCity = String(cityName || '').trim().toLowerCase();
+        if (!cleanCity) return null;
+
+        const dbHotels = (typeof masterDb !== 'undefined' && Array.isArray(masterDb.hotels)) ? masterDb.hotels : [];
+        let candidates = dbHotels.filter(h => {
+            if (!h || !h.name) return false;
+            if (_slwParseHotelStarNum(h.star) !== targetStar) return false;
+            if (_slwHasWrongStarTag(h.name, targetStar)) return false;
+            const loc = String(h.location || '').trim().toLowerCase();
+            if (loc) return loc === cleanCity;
+            return String(h.name || '').toLowerCase().includes(cleanCity);
+        });
+
+        if (candidates.length > 0) {
+            // Prefer agency multi-hotel option entries (e.g. "De Prime Hotel 4*, Century Park 4* or Similar 4*")
+            const multiOpt = candidates.find(h => h.name.includes(',') || /or\s*similar/i.test(h.name));
+            return multiOpt || candidates[0];
+        }
+
+        const canonicalKey = Object.keys(SLW_CANONICAL_CITY_HOTELS).find(k => cleanCity === k || cleanCity.includes(k));
+        if (canonicalKey && SLW_CANONICAL_CITY_HOTELS[canonicalKey][targetStar]) {
+            return SLW_CANONICAL_CITY_HOTELS[canonicalKey][targetStar];
+        }
+        return null;
+    }
+
+    function slwGetEffectiveCityHotelName(cityObj, star) {
+        if (!cityObj) return '';
+        const targetStar = Number(star) || 3;
+        const prop = targetStar === 4 ? 'hotel4Name' : (targetStar === 5 ? 'hotel5Name' : 'hotel3Name');
+        const raw = String(cityObj[prop] || '').trim();
+        if (!_slwIsPlaceholderOrInvalidHotelName(raw, targetStar, cityObj)) {
+            return raw.replace(/([a-z])or\s+similar\b/gi, '$1 or Similar');
+        }
+        const resolved = slwResolveDefaultCityHotel(cityObj.name, targetStar);
+        if (resolved && resolved.name) {
+            return resolved.name;
+        }
+        if (targetStar === 5) return '';
+        const cityLabel = String(cityObj.name || 'City').trim();
+        return `${cityLabel} ${targetStar}* Hotel`;
+    }
+
+    window.slwResolveDefaultCityHotel = slwResolveDefaultCityHotel;
+    window.slwGetEffectiveCityHotelName = slwGetEffectiveCityHotelName;
+    window._slwIsPlaceholderOrInvalidHotelName = _slwIsPlaceholderOrInvalidHotelName;
+
     function fillCityNameFromDb() {
         const select = document.getElementById('cityNameDbSelect');
         if (!select || !select.value) return;
-        const cityName = select.value;
+        const cityName = select.value.trim();
         document.getElementById('newCityName').value = cityName;
 
         // Auto-fill hotel dropdowns for matching city
         [3, 4, 5].forEach(star => {
             const hotelSelect = document.getElementById('city' + star + 'StarDbSelect');
-            if (!hotelSelect) return;
-            const matchingHotel = (masterDb.hotels || []).find(h => parseInt(h.star) === star && (h.location || '').trim() === cityName);
-            if (matchingHotel) {
+            const matchingHotel = slwResolveDefaultCityHotel(cityName, star);
+            if (matchingHotel && hotelSelect) {
+                let matchedDropdown = false;
                 for (let i = 1; i < hotelSelect.options.length; i++) {
                     try {
                         const optData = decodeDbOptionValue(hotelSelect.options[i].value);
-                        if (optData && ((matchingHotel.id && optData.id === matchingHotel.id) || (optData.name === matchingHotel.name && optData.price === matchingHotel.price))) {
+                        if (optData && ((matchingHotel.id && optData.id === matchingHotel.id) || (String(optData.name || '').trim().toLowerCase() === String(matchingHotel.name || '').trim().toLowerCase()))) {
                             hotelSelect.selectedIndex = i;
                             fillHotelFromDb(star);
+                            matchedDropdown = true;
                             break;
                         }
                     } catch (e) {}
+                }
+                if (!matchedDropdown && matchingHotel.name) {
+                    const nameEl = document.getElementById('newCity' + star + 'StarName');
+                    const priceEl = document.getElementById('newCity' + star + 'StarPrice');
+                    const mealEl = document.getElementById('newCity' + star + 'StarMeal');
+                    if (nameEl) nameEl.value = matchingHotel.name;
+                    if (priceEl && matchingHotel.price) priceEl.value = matchingHotel.price;
+                    if (mealEl && matchingHotel.mealPrice !== undefined) mealEl.value = matchingHotel.mealPrice;
                 }
             }
         });

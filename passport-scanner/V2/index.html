@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport Scanner</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <h2>Passport Scanner Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div id="login-error" class="error-text hidden"></div>
+                <button type="submit" class="btn btn-primary login-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="main-app">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-titles">
+                    <h1>Passport Scanner</h1>
+                    <p>Upload your passport data page to extract details automatically.</p>
+                </div>
+                <div id="user-profile" class="user-profile hidden">
+                    <img id="profile-pic" src="" alt="Profile" class="profile-pic hidden">
+                    <div class="user-info">
+                        <span id="profile-name" class="profile-name"></span>
+                        <div class="profile-actions">
+                            <button id="btn-admin-panel" class="btn-logout hidden" style="margin-right: 8px;">Admin</button>
+                            <button id="btn-logout" class="btn-logout">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section" id="upload-section">
+                <div class="drop-zone" id="drop-zone">
+                    <span class="material-icons upload-icon">upload_file</span>
+                    <p class="drop-text">Drag and drop, <span class="browse-link">browse</span>, or paste (Ctrl+V) an image or PDF</p>
+                    <p class="file-limits">(.JPG, .JPEG, .PNG, .PDF Limit Size is 3 MB, Multiple allowed)</p>
+                    <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg, application/pdf" multiple hidden>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <p style="margin-bottom: 15px; color: var(--text-light); font-weight: 500;">OR</p>
+                    <button class="btn btn-primary" id="btn-open-camera" style="width: 100%; max-width: 350px; font-size: 16px; padding: 12px;">
+                        <span class="material-icons" style="vertical-align: text-bottom; margin-right: 8px;">photo_camera</span>
+                        Scan with Camera
+                    </button>
+                </div>
+            </section>
+
+            <!-- Camera Interface -->
+            <section class="camera-section hidden" id="camera-section">
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <div class="mrz-guide"></div>
+                        <p class="guide-text">Align Passport MRZ (Bottom Lines) inside the box</p>
+                    </div>
+                </div>
+                <div class="camera-actions">
+                    <button class="btn btn-secondary" id="btn-close-camera" style="flex: 1; padding: 12px; font-size: 16px;">Cancel</button>
+                    <button class="btn btn-primary" id="btn-capture-camera" style="flex: 2; padding: 12px; font-size: 16px;">
+                        <span class="material-icons" style="vertical-align: text-bottom; margin-right: 5px;">camera</span>
+                        Capture
+                    </button>
+                </div>
+                <canvas id="camera-canvas" hidden></canvas>
+            </section>
+
+            <!-- Global Actions -->
+            <div id="global-actions" class="global-actions hidden">
+                <button class="btn btn-secondary" id="btn-add-more">Add More Passports</button>
+                <button class="btn btn-secondary" id="btn-reset-all">Reset All</button>
+                <button class="btn btn-primary" id="btn-copy-all-global"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">content_copy</span> Copy All Data</button>
+            </div>
+
+            <!-- Container for Passport Cards -->
+            <div id="cards-container" class="cards-container"></div>
+            
+            <!-- Template for Passport Card -->
+            <template id="passport-card-template">
+                <div class="passport-card">
+                    <button class="btn-remove-card" title="Remove Passport"><span class="material-icons">close</span></button>
+                    <!-- Image Preview Section -->
+                    <div class="preview-container">
+                        <div class="zoom-controls">
+                            <button class="btn-rotate-left" title="Rotate Left"><span class="material-icons">rotate_left</span></button>
+                            <button class="btn-rotate-right" title="Rotate Right"><span class="material-icons">rotate_right</span></button>
+                            <button class="btn-zoom-in" title="Zoom In"><span class="material-icons">zoom_in</span></button>
+                            <button class="btn-zoom-out" title="Zoom Out"><span class="material-icons">zoom_out</span></button>
+                            <button class="btn-zoom-reset" title="Reset Zoom"><span class="material-icons">fit_screen</span></button>
+                        </div>
+                        <div class="img-wrapper">
+                            <img class="image-preview" src="" alt="Passport Preview">
+                        </div>
+                        <div class="scanning-overlay hidden">
+                            <div class="spinner"></div>
+                            <p class="scan-status">Analyzing Passport Data...</p>
+                        </div>
+                        <div class="card-image-actions">
+                            <button class="btn btn-secondary btn-rescan"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">refresh</span> Re-scan Image</button>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section hidden">
+                        <h2>Extracted Information</h2>
+                        <div class="results-table">
+                            <div class="row"><div class="label">First name</div><div class="value-container"><input type="text" class="value-input res-first-name" data-field="First name"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Last name</div><div class="value-container"><input type="text" class="value-input res-last-name" data-field="Last name"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Sex</div><div class="value-container"><input type="text" class="value-input res-sex" data-field="Sex"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Nationality</div><div class="value-container"><input type="text" class="value-input res-nationality" data-field="Nationality"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Date of Birth</div><div class="value-container"><input type="text" class="value-input res-dob" data-field="Date of Birth"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Type</div><div class="value-container"><input type="text" class="value-input res-type" value="PASSPORT" data-field="Type"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Passport No</div><div class="value-container"><input type="text" class="value-input res-passport-no" data-field="Passport No"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                            <div class="row"><div class="label">Date of Expiry</div><div class="value-container"><input type="text" class="value-input res-expiry" data-field="Date of Expiry"><span class="material-icons copy-btn" title="Copy">content_copy</span></div></div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-copy-card"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">content_copy</span> Copy All Details</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Banner -->
+                    <div class="error-banner hidden">
+                        <span class="material-icons">error</span>
+                        <span class="error-message">Failed to read passport.</span>
+                    </div>
+                </div>
+            </template>
+        </main>
+
+        <!-- Admin Dashboard Section -->
+        <section id="admin-dashboard" class="admin-dashboard hidden">
+            <div class="admin-header">
+                <h2>User Management</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="btn-back-to-scanner">Back to Scanner</button>
+                    <button class="btn btn-primary" id="btn-open-add-user">Add New User</button>
+                </div>
+            </div>
+            
+            <!-- Summary Cards -->
+            <div class="dashboard-summary">
+                <div class="summary-card">
+                    <div class="summary-icon"><span class="material-icons">group</span></div>
+                    <div class="summary-info">
+                        <h3>Total Users</h3>
+                        <p id="stat-total-users">0</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon"><span class="material-icons" style="color: var(--success-color);">online_prediction</span></div>
+                    <div class="summary-info">
+                        <h3>Online Now</h3>
+                        <p id="stat-online-users">0</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon"><span class="material-icons" style="color: var(--secondary-color);">document_scanner</span></div>
+                    <div class="summary-info">
+                        <h3>Total Scans</h3>
+                        <p id="stat-total-scans">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="user-table" id="user-table">
+                    <thead>
+                        <tr>
+                            <th>Profile</th>
+                            <th>Status</th>
+                            <th>Username</th>
+                            <th>Location</th>
+                            <th>Role</th>
+                            <th>Type</th>
+                            <th>Days Left</th>
+                            <th>Last Login</th>
+                            <th>Scan Count</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="user-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" id="close-user-modal">&times;</span>
+            <h2 id="modal-title">Add New User</h2>
+            <form id="user-form">
+                <input type="hidden" id="edit-original-username">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="add-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="text" id="add-password" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="add-role" class="form-control">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="add-type" class="form-control">
+                        <option value="trial">Trial</option>
+                        <option value="pro">Pro (No limit)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="trial-days-group">
+                    <label>Trial Days (From Today)</label>
+                    <input type="number" id="add-trial-days" value="14" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Profile Picture</label>
+                    <input type="file" id="add-profile-pic" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">Save User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PDF Page Selector Modal -->
+    <div id="pdf-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 800px; width: 90%; max-height: 90vh; display: flex; flex-direction: column;">
+            <span class="close-modal" id="close-pdf-modal">&times;</span>
+            <h2 id="pdf-modal-title">Select Passport Page</h2>
+            <p style="margin-bottom: 15px; color: var(--text-light); flex-shrink: 0;">This PDF has multiple pages. Click on the page that contains the passport bio data to scan it.</p>
+            <div id="pdf-thumbnails-container" class="pdf-thumbnails-grid" style="max-height: none; flex: 1; overflow-y: auto; min-height: 0;">
+                <!-- PDF page thumbnails will be rendered here -->
+            </div>
+            <div id="pdf-loading-indicator" class="hidden" style="text-align: center; padding: 20px;">
+                <div class="spinner" style="margin: 0 auto 10px auto;"></div>
+                <p>Loading PDF pages...</p>
+            </div>
+            <div class="modal-footer" style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span id="pdf-selection-count" style="font-weight: 500; color: var(--text-muted);">0 pages selected</span>
+                <button id="btn-scan-selected-pdf" class="btn btn-primary">
+                    <span class="material-icons" style="vertical-align: text-bottom; margin-right: 5px;">document_scanner</span>
+                    Scan Selected Pages
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
+    
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    
+    <!-- Main Script -->
+    <script src="script.js?v=13"></script>
+</body>
+</html>

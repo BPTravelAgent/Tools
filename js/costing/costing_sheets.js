@@ -205,6 +205,7 @@
         );
 
         const canonicalPayload = {
+            sheetFmtVer: 2,
             cities: selectedCities,
             tours: selectedTours,
             transfers: selectedTransfers,
@@ -983,8 +984,8 @@
                 const optRoe = parseFloat(adjSettings.lkrRate) || roe;
                 const optTrPax = Number(adjSettings.numPeopleTransfer) || transferPax;
                 const optHotelDiv = Number(adjSettings.numPeopleHotel) || hotelDivisor;
-                const optIncExtra = Boolean(s.includeChildExtraBed ?? adjSettings.includeChildExtraBed ?? includeChildExtraBed);
-                const optIncShare = Boolean(s.includeChildSharingBed ?? adjSettings.includeChildSharingBed ?? includeChildSharingBed);
+                const optIncExtra = Boolean(includeChildExtraBed);
+                const optIncShare = Boolean(includeChildSharingBed);
                 const optHasMix = resolveSheetMixActive({ hasMix: typeof s.hasMix === 'boolean' ? s.hasMix : undefined }, null, opt.availableCities);
                 return {
                     id: opt.id || ('opt_' + (idx + 1)),
@@ -1031,7 +1032,18 @@
                 };
             });
         } else if (activeLoadedInqData && Array.isArray(activeLoadedInqData.packages) && activeLoadedInqData.packages.length > 1) {
-            costingPayload.packages = activeLoadedInqData.packages;
+            costingPayload.packages = activeLoadedInqData.packages.map(pkg => ({
+                ...pkg,
+                hasChildPrices: Boolean(includeChildExtraBed || includeChildSharingBed),
+                includeChildExtraBed: Boolean(includeChildExtraBed),
+                includeChildSharingBed: Boolean(includeChildSharingBed),
+                costing: pkg.costing ? {
+                    ...pkg.costing,
+                    hasChildPrices: Boolean(includeChildExtraBed || includeChildSharingBed),
+                    includeChildExtraBed: Boolean(includeChildExtraBed),
+                    includeChildSharingBed: Boolean(includeChildSharingBed)
+                } : pkg.costing
+            }));
         }
 
         // Locate existing Google Sheet URL & per-option sync state

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SLW Firebase JSON Uploader</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: sans-serif; background: #0f172a; color: #e2e8f0; padding: 30px; }
+        h1 { color: #0d9488; margin-bottom: 6px; }
+        p { color: #94a3b8; margin-bottom: 24px; font-size: 14px; }
+        .card { background: #1e293b; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+        input[type=file] { 
+            display: block; width: 100%; padding: 12px;
+            background: #0f172a; border: 2px dashed #334155; border-radius: 8px;
+            color: #e2e8f0; font-size: 14px; cursor: pointer; margin-bottom: 16px;
+        }
+        input[type=file]:hover { border-color: #0d9488; }
+        button { 
+            background: #0d9488; color: white; border: none; padding: 14px 24px;
+            border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%;
+        }
+        button:hover { background: #0f766e; }
+        button:disabled { background: #334155; cursor: not-allowed; }
+        #log { margin-top: 20px; }
+        .log-item { 
+            padding: 10px 14px; margin-bottom: 8px; border-radius: 8px;
+            font-size: 13px; font-family: monospace;
+        }
+        .log-ok { background: #064e3b; color: #6ee7b7; }
+        .log-err { background: #450a0a; color: #fca5a5; }
+        .log-info { background: #1e3a5f; color: #93c5fd; }
+        .progress { 
+            background: #0f172a; border-radius: 99px; height: 8px; 
+            overflow: hidden; margin: 12px 0;
+        }
+        .progress-bar { 
+            height: 100%; background: #0d9488; width: 0%; 
+            transition: width 0.3s;
+        }
+        #stats { display: flex; gap: 16px; margin-top: 16px; }
+        .stat { background: #0f172a; padding: 12px 16px; border-radius: 8px; text-align: center; flex: 1; }
+        .stat-num { font-size: 28px; font-weight: 700; color: #0d9488; }
+        .stat-label { font-size: 12px; color: #64748b; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<h1>☁️ SLW Firebase JSON Uploader</h1>
+<p>JSON folder eke files tika Firebase Storage eka upload karanna meke files select karanna.</p>
+
+<div class="card">
+    <label>JSON files select karanna (Ctrl+A wala select karanna):</label>
+    <input type="file" id="fileInput" accept=".json" multiple>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <button id="uploadBtn" onclick="startUpload()">☁️ Upload All to Firebase</button>
+</div>
+
+<div id="stats" style="display:none">
+    <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Done</div></div>
+    <div class="stat"><div class="stat-num" id="statFail">0</div><div class="stat-label">Failed</div></div>
+    <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+</div>
+
+<div id="log"></div>
+
+<script>
+    // Firebase config
+    const firebaseConfig = {
+        apiKey: "AIzaSyCpY9ZhcJaRcHOWhPWKBEigb7Tw2_qOYEM",
+        authDomain: "sun-leisure-world-portal.firebaseapp.com",
+        projectId: "sun-leisure-world-portal",
+        storageBucket: "sun-leisure-world-portal.firebasestorage.app",
+        messagingSenderId: "630137017192",
+        appId: "1:630137017192:web:f0dc5a77e74099ec6f7cdd"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    function log(msg, type = 'info') {
+        const div = document.createElement('div');
+        div.className = 'log-item log-' + type;
+        div.textContent = msg;
+        document.getElementById('log').prepend(div);
+    }
+
+    let done = 0, failed = 0, total = 0;
+
+    function updateStats() {
+        document.getElementById('statDone').textContent = done;
+        document.getElementById('statFail').textContent = failed;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('progressBar').style.width = 
+            total > 0 ? ((done + failed) / total * 100) + '%' : '0%';
+    }
+
+    async function startUpload() {
+        const files = document.getElementById('fileInput').files;
+        if (!files || files.length === 0) {
+            alert('Aadhama JSON file ekak select karanna!');
+            return;
+        }
+
+        document.getElementById('uploadBtn').disabled = true;
+        document.getElementById('stats').style.display = 'flex';
+        document.getElementById('log').innerHTML = '';
+        done = 0; failed = 0; total = files.length;
+        updateStats();
+
+        log(`Starting upload of ${total} files...`, 'info');
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const presetName = file.name.replace(/\.json$/i, '');
+            const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+
+            log(`⏳ Uploading: ${file.name} (${sizeMB} MB)...`, 'info');
+
+            try {
+                // Read file content
+                const content = await new Promise((res, rej) => {
+                    const reader = new FileReader();
+                    reader.onload = e => res(e.target.result);
+                    reader.onerror = rej;
+                    reader.readAsText(file);
+                });
+
+                // Upload to Firebase Storage
+                const storageRef = storage.ref('itinerary_presets/' + file.name);
+                const uploadTask = storageRef.putString(content, 'raw', { contentType: 'application/json' });
+
+                await new Promise((resolve, reject) => {
+                    uploadTask.on('state_changed', 
+                        snapshot => {
+                            const pct = Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100);
+                            // mini progress update
+                        },
+                        reject,
+                        resolve
+                    );
+                });
+
+                // Register in Firestore
+                await db.collection('slw_itinerary_presets').doc(presetName).set({
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    fileName: file.name,
+                    sizeBytes: file.size
+                });
+
+                done++;
+                log(`✅ Done: ${file.name}`, 'ok');
+
+            } catch (err) {
+                failed++;
+                log(`❌ Error - ${file.name}: ${err.message}`, 'err');
+            }
+
+            updateStats();
+        }
+
+        log(`\n=== Complete! ${done} uploaded, ${failed} failed ===`, done === total ? 'ok' : 'err');
+        document.getElementById('uploadBtn').disabled = false;
+        document.getElementById('uploadBtn').textContent = '✅ Upload Complete! Refresh the Builder to see files.';
+    }
+</script>
+
+</body>
+</html>

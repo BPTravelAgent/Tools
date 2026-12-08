@@ -42,10 +42,26 @@
     },
     {
       "id": "h_1786131731353",
-      "name": "Andekira Hotel 4*,Citrus Patong Hotelor Similar 4*",
+      "name": "Andekira Hotel 4*, Citrus Patong Hotel 4* or Similar 4*",
       "location": "Phuket",
       "star": "4",
       "price": 2600,
+      "mealPrice": 350
+    },
+    {
+      "id": "h_1786131800001",
+      "name": "Days Inn Ao Nang Krabi 3* or Similar 3*",
+      "location": "Krabi",
+      "star": "3",
+      "price": 1400,
+      "mealPrice": 250
+    },
+    {
+      "id": "h_1786131800002",
+      "name": "Aonang Princeville Villa Resort & Spa 4* or Similar 4*",
+      "location": "Krabi",
+      "star": "4",
+      "price": 2500,
       "mealPrice": 350
     },
     {
@@ -172,7 +188,7 @@
       "id": "h_1786000000021",
       "name": "KULB Hotel 4*",
       "location": "Bangkok",
-      "star": "3",
+      "star": "4",
       "price": 3600,
       "mealPrice": 0
     },
