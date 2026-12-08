@@ -870,6 +870,9 @@
         const resolvedMMix = pkg.markupMix ?? (parseFloat(adjCards['mix']?.adult?.pct) || fallbackGlobalMarkup);
         const resolvedM4 = pkg.markup4 ?? (parseFloat(adjCards['4star']?.adult?.pct) || fallbackGlobalMarkup);
 
+        const normTours = (Array.isArray(costing.availableTours) ? costing.availableTours : (Array.isArray(pkg.tours) ? pkg.tours : (Array.isArray(parentDoc.tours) ? parentDoc.tours : []))).filter(t => t && t.selected !== false);
+        const normTransfers = (Array.isArray(costing.availableTransfers) ? costing.availableTransfers : (Array.isArray(pkg.transfers) ? pkg.transfers : (Array.isArray(parentDoc.transfers) ? parentDoc.transfers : []))).filter(t => t && t.selected !== false);
+
         return {
             ...parentDoc,
             ...costing,
@@ -900,9 +903,13 @@
             transferPax: pkg.transferPax || costing.transferPax || Number(adjSettings.numPeopleTransfer) || parentDoc.transferPax || parentDoc.pax,
             hotelDivisor: pkg.hotelDivisor || costing.hotelDivisor || Number(adjSettings.numPeopleHotel) || parentDoc.hotelDivisor || 2,
             cities: normCities,
-            tours: (Array.isArray(costing.availableTours) ? costing.availableTours : (Array.isArray(pkg.tours) ? pkg.tours : (Array.isArray(parentDoc.tours) ? parentDoc.tours : []))).filter(t => t && t.selected !== false),
-            transfers: (Array.isArray(costing.availableTransfers) ? costing.availableTransfers : (Array.isArray(pkg.transfers) ? pkg.transfers : (Array.isArray(parentDoc.transfers) ? parentDoc.transfers : []))).filter(t => t && t.selected !== false),
-            days: pkg.itinerary?.days || costing.days || pkg.days || null,
+            tours: normTours,
+            transfers: normTransfers,
+            // Isolate per-option schedule, inclusions, and hotel cards when cities are present
+            // so Option 1's itinerary/hotels never leak into Option 2 / Option 3!
+            days: normCities.length > 0 ? null : (pkg.itinerary?.days || costing.days || pkg.days || null),
+            inclusions: normCities.length > 0 ? null : (pkg.itinerary?.inclusions || pkg.inclusions || parentDoc.inclusions || null),
+            options: normCities.length > 0 ? null : normOptions,
             itinerary: pkg.itinerary || parentDoc.itinerary,
             rates: cleanRates,
             pricingAdj: resolvedPricingAdj,
@@ -954,6 +961,19 @@
         const tours = [...(payload.tours || [])];
         const transfers = [...(payload.transfers || [])];
         let days = Array.isArray(payload.days) && payload.days.length > 0 ? payload.days : null;
+        if (days && cities.length > 0) {
+            const expectedDaysCount = cities.reduce((sum, c) => {
+                const n = c.isSplit
+                    ? ((Number(c.hotel3Nights) || 0) + (Number(c.hotel4Nights) || 0) + (Number(c.hotel5Nights) || 0))
+                    : (Number(c.numberOfNights) || 1);
+                return sum + n;
+            }, 0) + 1;
+            const firstCityKey = String(cities[0]?.name || '').trim().toLowerCase();
+            const firstDayDump = JSON.stringify(days[0] || {}).toLowerCase();
+            if (days.length !== expectedDaysCount || (firstCityKey && !firstDayDump.includes(firstCityKey))) {
+                days = null;
+            }
+        }
         if (!days || days.length === 0) {
             days = generateSmartDays(cities, tours, transfers);
         }
@@ -2241,15 +2261,18 @@
         currentRow++;
 
         // 4. Inclusions Breakdown Lines
+        // When cities are available, always build fresh option-accurate inclusions so city order, nights, and tours match 100%
         let allInclusionLines = [];
-        if (Array.isArray(payload.inclusions) && payload.inclusions.length > 0) {
+        if (cities.length === 0 && Array.isArray(payload.inclusions) && payload.inclusions.length > 0) {
             allInclusionLines = payload.inclusions
                 .map(i => cleanTourNameTags(stripHtml(i)))
                 .filter(Boolean);
         } else {
-            // Build fresh clean inclusions list if not provided
+            const getCityStayNights = (c) => c.isSplit
+                ? ((Number(c.hotel3Nights) || 0) + (Number(c.hotel4Nights) || 0) + (Number(c.hotel5Nights) || 0))
+                : (Number(c.numberOfNights) || 1);
             const accLine = cities.length > 0 
-                ? cities.map(c => `${c.numberOfNights}N ${c.name}`).join(' ') + ' 3* Hotel Accommdation with Breakfast'
+                ? cities.map(c => `${getCityStayNights(c)}N ${c.name}`).join(' ') + ' 3* Hotel Accommdation with Breakfast'
                 : `${stripHtml(tourTitle)} Hotel Accomodation with Breakfast`;
             allInclusionLines.push(accLine);
             allInclusionLines.push('Private Transfer from Airport - Hotel - Airport');
@@ -2284,16 +2307,50 @@
         }
         allInclusionLines.push(mealLine);
 
+        const stripTrailingTransferModeTag = (s) => String(s || '')
+            .replace(/\s*\((private|join|shared|sic|ticket\s*only)[^)]*\)\s*$/i, '')
+            .trim();
+
+        const knownTourNormSet = new Set();
+        tours.forEach(t => {
+            const rawT = cleanTourNameTags(stripHtml(t?.name || '').trim());
+            if (rawT) {
+                knownTourNormSet.add(normalizeText(rawT));
+                knownTourNormSet.add(normalizeText(stripTrailingTransferModeTag(rawT)));
+            }
+        });
+
         function isTourOrMealInclusion(text) {
             if (!text) return false;
-            const norm = normalizeText(text);
-            if (norm.startsWith('meal') || (norm.includes('breakfast') && (norm.includes('lunch') || norm.includes('dinner')))) {
+            const rawTrimmed = String(text).trim();
+            const fullNorm = normalizeText(rawTrimmed);
+            const baseWithoutTag = stripTrailingTransferModeTag(rawTrimmed);
+            const baseNorm = normalizeText(baseWithoutTag);
+
+            // 1. Meal summary line -> always Blue Bold
+            if (fullNorm.startsWith('meal') || (fullNorm.includes('breakfast') && (fullNorm.includes('lunch') || fullNorm.includes('dinner')))) {
                 return true;
             }
-            if (norm.includes('hotel accom') || norm.includes('airport hotel airport') || norm.includes('private transfer') ||
-                norm.includes('air conditioned vehicles') || norm.includes('all admisson fees')) {
+
+            // 2. Direct match against any selected tour -> always Blue Bold (including "(Private Transfer)" tours!)
+            if ((baseNorm && knownTourNormSet.has(baseNorm)) || (fullNorm && knownTourNormSet.has(fullNorm))) {
+                return true;
+            }
+
+            // 3. Non-tour general package header lines -> Black Regular
+            if (baseNorm.includes('hotel accom') ||
+                baseNorm.includes('airport hotel airport') ||
+                baseNorm.includes('air conditioned vehicle') ||
+                baseNorm.includes('all admisson fee') ||
+                baseNorm.includes('all admission fee')) {
                 return false;
             }
+
+            // Generic airport or intercity transfer header lines (not tours ending with "(Private Transfer)")
+            if (baseNorm.includes('airport') || /^(private|join|shared|return|intercity)?\s*transfers?\b/i.test(baseWithoutTag)) {
+                return false;
+            }
+
             return true;
         }
 
@@ -2636,45 +2693,85 @@
         currentRow += 1;
 
         // 6. Summary Client Quotation Cards (Dynamic based on hotelCols)
-        // Resolves options/hotels from payload.options or cities
-        const builderOptions = payload.options && payload.options[0] ? payload.options[0].hotels : null;
+        // Always build hotel option lines directly from this option's active `cities` when available,
+        // preventing stale or Option-01 `payload.options[0].hotels` from dropping newly added cities (e.g. Krabi)
+        // or colliding with Mix titles!
+        const matchedBuilderOptionEntry = Array.isArray(payload.options) && payload.options.length > 0
+            ? (payload.options.find(o => o && payload.packageName && normalizeText(o.name) === normalizeText(payload.packageName)) || payload.options[0])
+            : null;
+        const builderOptions = (matchedBuilderOptionEntry && Array.isArray(matchedBuilderOptionEntry.hotels))
+            ? matchedBuilderOptionEntry.hotels
+            : null;
+
+        const formatCityHotelOptionLine = (cityName, rawHotelName, starLabel) => {
+            let cleanHName = String(rawHotelName || `Hotel ${starLabel}`).trim();
+            cleanHName = cleanHName.replace(/(\s*,?\s*or\s+similar\s*(\d*\*?|\*)?)+/gi, '').trim();
+            if (cleanHName.endsWith(',')) cleanHName = cleanHName.slice(0, -1).trim();
+            if (!cleanHName) cleanHName = `Hotel ${starLabel}`;
+            cleanHName += `, or Similar ${starLabel}`;
+            return `${cityName} - ${cleanHName}`;
+        };
 
         hotelCols.forEach(hCol => {
-            // Find option hotels from builder if available
             let optHotelNames = [];
             let matchedOpt = null;
 
             if (builderOptions) {
                 matchedOpt = builderOptions.find(o => {
                     const rNorm = normalizeText(o.rating);
-                    if (hCol.key === 'h3') return rNorm.includes('3');
-                    if (hCol.key === 'hMix') return rNorm.includes('mix');
-                    if (hCol.key === 'h4') return rNorm.includes('4') && !rNorm.includes('mix');
+                    if (hCol.key === 'h3') return rNorm.includes('3') && !rNorm.includes('4') && !rNorm.includes('5') && !rNorm.includes('mix');
+                    if (hCol.key === 'hMix') return rNorm.includes('mix') || (rNorm.includes('3') && rNorm.includes('4')) || (rNorm.includes('4') && rNorm.includes('5'));
+                    if (hCol.key === 'h4') return rNorm.includes('4') && !rNorm.includes('3') && !rNorm.includes('5') && !rNorm.includes('mix');
                     return false;
                 });
-                if (matchedOpt && Array.isArray(matchedOpt.names)) {
-                    optHotelNames = matchedOpt.names;
-                }
             }
 
-            // Fallback hotel names from cities
-            if (optHotelNames.length === 0) {
-                cities.forEach((c, cIdx) => {
-                    let hName = c.hotel3Name || 'Hotel 3*';
-                    let star = '3*';
+            // Authoritative source: build directly from this option's selected cities
+            if (cities.length > 0) {
+                cities.forEach(c => {
                     if (hCol.key === 'hMix') {
-                        star = c.mixPref === '4' ? '4*' : (c.mixPref === '5' ? '5*' : '3*');
-                        hName = c.mixPref === '4' ? (c.hotel4Name || 'Hotel 4*') : (c.mixPref === '5' ? (c.hotel5Name || 'Hotel 5*') : (c.hotel3Name || 'Hotel 3*'));
+                        if (c.isSplit) {
+                            const splitParts = [];
+                            const n3 = Number(c.hotel3Nights) || 0;
+                            const n4 = Number(c.hotel4Nights) || 0;
+                            const n5 = Number(c.hotel5Nights) || 0;
+                            if (n3 > 0) {
+                                const h3Clean = String(c.hotel3Name || 'Hotel 3*').replace(/(\s*,?\s*or\s+similar\s*(\d*\*?|\*)?)+/gi, '').trim();
+                                splitParts.push(`${n3}N ${h3Clean} (3*)`);
+                            }
+                            if (n4 > 0) {
+                                const h4Clean = String(c.hotel4Name || 'Hotel 4*').replace(/(\s*,?\s*or\s+similar\s*(\d*\*?|\*)?)+/gi, '').trim();
+                                splitParts.push(`${n4}N ${h4Clean} (4*)`);
+                            }
+                            if (n5 > 0) {
+                                const h5Clean = String(c.hotel5Name || 'Hotel 5*').replace(/(\s*,?\s*or\s+similar\s*(\d*\*?|\*)?)+/gi, '').trim();
+                                splitParts.push(`${n5}N ${h5Clean} (5*)`);
+                            }
+                            if (splitParts.length > 0) {
+                                optHotelNames.push(`${c.name} - ${splitParts.join(' + ')}, or Similar`);
+                            } else {
+                                optHotelNames.push(formatCityHotelOptionLine(c.name, c.hotel3Name || c.hotel4Name, '3*'));
+                            }
+                        } else {
+                            const star = c.mixPref === '4' ? '4*' : (c.mixPref === '5' ? '5*' : '3*');
+                            const hMixRaw = c.mixPref === '4'
+                                ? ((c.hotel4Name || '').trim() || (c.hotel3Name || '').trim() || 'Hotel 4*')
+                                : (c.mixPref === '5'
+                                    ? ((c.hotel5Name || '').trim() || (c.hotel4Name || '').trim() || 'Hotel 5*')
+                                    : ((c.hotel3Name || '').trim() || (c.hotel4Name || '').trim() || 'Hotel 3*'));
+                            optHotelNames.push(formatCityHotelOptionLine(c.name, hMixRaw, star));
+                        }
                     } else if (hCol.key === 'h4') {
-                        star = '4*';
-                        hName = c.hotel4Name || 'Hotel 4*';
+                        const h4Raw = (c.hotel4Name || '').trim() || (c.hotel5Name || '').trim() || (c.hotel3Name || '').trim() || 'Hotel 4*';
+                        optHotelNames.push(formatCityHotelOptionLine(c.name, h4Raw, '4*'));
+                    } else {
+                        const h3Raw = (c.hotel3Name || '').trim() || (c.hotel4Name || '').trim() || (c.hotel5Name || '').trim() || 'Hotel 3*';
+                        optHotelNames.push(formatCityHotelOptionLine(c.name, h3Raw, '3*'));
                     }
-                    let cleanHName = hName;
-                    cleanHName = cleanHName.replace(/(\s*,?\s*or\s+similar\s*(\d*\*?|\*)?)+/gi, '').trim();
-                    if (cleanHName.endsWith(',')) cleanHName = cleanHName.slice(0, -1).trim();
-                    cleanHName += `, or Similar ${star}`;
-                    optHotelNames.push(`${c.name} - ${cleanHName}`);
                 });
+            } else if (matchedOpt && Array.isArray(matchedOpt.names)) {
+                // Fallback only when no cities array exists in payload
+                optHotelNames = matchedOpt.names;
             }
 
             // Print Hotel Option Lines (Merged C:D with framed borders)

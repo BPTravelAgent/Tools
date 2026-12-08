@@ -1,10 +1,10 @@
-const CACHE_NAME = 'bp-tools-v55';
+const CACHE_NAME = 'bp-tools-v56';
 
 const ASSETS_TO_CACHE = [
   '.',
   './index.html',
   './tour_costing.html',
-  './slw_excel_generator.js?v=45',
+  './slw_excel_generator.js?v=46',
   './js/costing/costing_state.js?v=45',
   './js/costing/costing_master_db.js?v=45',
   './js/costing/costing_ui.js?v=47',
