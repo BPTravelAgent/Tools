@@ -1271,6 +1271,11 @@
                             <i class="fas fa-external-link-alt"></i>
                             <span>Open Existing Google Sheet Directly</span>
                         </a>
+                        ${(inqKey && typeof pullChangesFromGoogleSheet === 'function') ? `
+                        <button type="button" id="slwChoicePullFromSheetBtn" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2" title="Read manual changes (Margin %, Prices, Tour Day Order, Text/Spelling) from Google Sheet back into Costing &amp; Self-Learning Engine">
+                            <i class="fas fa-cloud-download-alt text-amber-600"></i>
+                            <span>📥 Pull Manual Edits from Sheet → Update Costing</span>
+                        </button>` : ''}
                         ${typeof onForceAllSync === 'function' ? `
                         <button type="button" id="slwChoiceForceAllBtn" class="w-full py-1.5 px-3 bg-gray-50 hover:bg-gray-100 text-gray-500 border border-gray-200 font-semibold rounded-xl text-[11px] transition flex items-center justify-center gap-1.5">
                             <i class="fas fa-redo-alt text-[10px]"></i>
@@ -1284,6 +1289,13 @@
             overlay.querySelector('#slwChoiceOpenExistingLink')?.addEventListener('click', () => {
                 showNotification(`📂 Opening existing Google Sheet for ${inqKey}...`, false);
                 setTimeout(() => overlay.remove(), 50);
+            });
+            overlay.querySelector('#slwChoicePullFromSheetBtn')?.addEventListener('click', (ev) => {
+                const btnRef = ev.currentTarget;
+                overlay.remove();
+                if (typeof pullChangesFromGoogleSheet === 'function') {
+                    pullChangesFromGoogleSheet(inqKey, btnRef);
+                }
             });
             overlay.querySelectorAll('.slw-sheet-opt-chk').forEach(chk => {
                 chk.addEventListener('change', () => {

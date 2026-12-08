@@ -41,8 +41,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="firebase_init.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-    <script src="slw_learning_engine.js?v=1.1"></script>
-    <script src="slw_excel_generator.js?v=46"></script>
+    <script src="slw_learning_engine.js?v=1.2"></script>
+    <script src="slw_excel_generator.js?v=47"></script>
 </head>
 <body class="bg-gray-100 flex items-center justify-center min-h-screen py-12">
 
@@ -447,7 +447,10 @@
                 <p class="text-xs text-indigo-100 mt-1 truncate" id="activeInqBannerTitle">Modify prices or services below. Click "Update Quotation" to save changes.</p>
             </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button onclick="if(typeof pullChangesFromGoogleSheet==='function') pullChangesFromGoogleSheet(activeLoadedInqKey, this);" class="py-2 px-3.5 bg-teal-500 hover:bg-teal-400 text-teal-950 font-black rounded-lg text-xs shadow-md transition flex items-center gap-1.5 transform hover:-translate-y-0.5" title="Pull manual edits (Margin %, Prices, Tour Day Order, Spelling/Text) from Google Sheet back into Costing &amp; Self-Learn">
+                <i class="fas fa-cloud-download-alt text-sm"></i> <span>Pull Sheet Edits</span>
+            </button>
             <button onclick="openSaveQuotationModal()" class="py-2 px-4 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-black rounded-lg text-xs shadow-md transition flex items-center gap-1.5 transform hover:-translate-y-0.5">
                 <i class="fas fa-cloud-upload-alt text-sm"></i> <span>Update Quotation</span>
             </button>
@@ -2054,11 +2057,12 @@
     <script src="js/costing/costing_state.js?v=45"></script>
     <script src="js/costing/costing_master_db.js?v=45"></script>
     <script src="js/costing/costing_ui.js?v=47"></script>
-    <script src="js/costing/costing_itinerary_sync.js?v=46"></script>
+    <script src="js/costing/costing_itinerary_sync.js?v=47"></script>
     <script src="js/costing/costing_calculator.js?v=45"></script>
     <script src="js/costing/costing_presets.js?v=45"></script>
-    <script src="js/costing/costing_inq_hub.js?v=50"></script>
-    <script src="js/costing/costing_sheets.js?v=51"></script>
+    <script src="js/costing/costing_inq_hub.js?v=51"></script>
+    <script src="js/costing/costing_sheets.js?v=52"></script>
+    <script src="js/costing/costing_sheet_pull.js?v=1"></script>
     <script src="js/costing/costing_options.js?v=45"></script>
     <script src="js/costing/costing_init.js?v=45"></script>
 

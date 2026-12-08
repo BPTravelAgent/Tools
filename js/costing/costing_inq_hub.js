@@ -1899,12 +1899,15 @@
                         <i class="fas fa-file-excel"></i> <span>Excel</span>
                     </button>
                     <div class="flex items-center shrink-0">
-                        <button onclick="exportInqQuotationToGoogleSheets('${item.inq}', false, this)" class="py-1.5 px-2 ${item.googleSheetUrl ? 'bg-teal-700 text-white hover:bg-teal-800 rounded-l-lg' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg'} font-bold text-xs shadow-2xs transition flex items-center justify-center gap-1" title="${item.googleSheetUrl ? 'Open Google Sheet or Smart-Sync New/Changed Options' : 'Convert & Open in Google Sheets'}">
+                        <button onclick="exportInqQuotationToGoogleSheets('${item.inq}', false, this)" class="py-1.5 px-2 ${item.googleSheetUrl ? 'bg-teal-700 text-white hover:bg-teal-800 rounded-l-lg' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg'} font-bold text-xs shadow-2xs transition flex items-center justify-center gap-1" title="${item.googleSheetUrl ? 'Open Google Sheet, Sync Options, or Pull Edits' : 'Convert & Open in Google Sheets'}">
                             <i class="fab fa-google-drive"></i> <span>Sheet</span>
                         </button>
                         ${item.googleSheetUrl ? `
-                        <button onclick="event.stopPropagation(); exportInqQuotationToGoogleSheets('${item.inq}', true, this)" class="py-1.5 px-1.5 bg-teal-800 hover:bg-teal-900 text-teal-200 hover:text-white font-bold rounded-r-lg text-xs transition border-l border-teal-600" title="⚡ Smart Sync: Generate ONLY New or Modified Options">
+                        <button onclick="event.stopPropagation(); exportInqQuotationToGoogleSheets('${item.inq}', true, this)" class="py-1.5 px-1.5 bg-teal-800 hover:bg-teal-900 text-teal-200 hover:text-white font-bold text-xs transition border-l border-teal-600" title="⚡ Smart Sync (Costing → Sheet): Generate ONLY New or Modified Options">
                             <i class="fas fa-sync-alt text-[10px]"></i>
+                        </button>
+                        <button onclick="event.stopPropagation(); if(typeof pullChangesFromGoogleSheet==='function') pullChangesFromGoogleSheet('${item.inq}', this);" class="py-1.5 px-1.5 bg-amber-500 hover:bg-amber-600 text-amber-950 hover:text-white font-bold rounded-r-lg text-xs transition border-l border-amber-300" title="📥 Pull Edits from Google Sheet → Update Costing &amp; Self-Learn Text/Order">
+                            <i class="fas fa-cloud-download-alt text-[10px]"></i>
                         </button>
                         ` : ''}
                     </div>

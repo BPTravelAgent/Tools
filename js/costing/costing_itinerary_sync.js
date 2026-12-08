@@ -475,22 +475,50 @@
             return [];
         };
 
-        // Group tours by city
+        let learnedRules = [];
+        try {
+            if (window.SlwLearningEngine && typeof window.SlwLearningEngine.getRules === 'function') {
+                learnedRules = window.SlwLearningEngine.getRules().filter(r => r.active !== false);
+            }
+        } catch(e) {}
+
+        const applySyncLearnedText = (s) => {
+            if (!s || !window.SlwLearningEngine || typeof window.SlwLearningEngine.applyTextFixes !== 'function') return s;
+            try { return window.SlwLearningEngine.applyTextFixes(s); } catch (e) { return s; }
+        };
+
+        // Group tours by city (applying learned text auto-fixes & tour_day_order priority)
         const toursByCity = {};
         selectedCities.forEach(c => {
             toursByCity[c.name.toLowerCase()] = [];
         });
 
         selectedTours.forEach(tour => {
-            const detected = detectTourCity(tour.name, selectedCities).toLowerCase();
+            const fixedTour = { ...tour, name: applySyncLearnedText(tour.name) };
+            const detected = detectTourCity(fixedTour.name, selectedCities).toLowerCase();
             if (toursByCity[detected]) {
-                toursByCity[detected].push(tour);
+                toursByCity[detected].push(fixedTour);
             } else {
                 const firstCity = selectedCities[0]?.name.toLowerCase() || 'bangkok';
                 if (!toursByCity[firstCity]) toursByCity[firstCity] = [];
-                toursByCity[firstCity].push(tour);
+                toursByCity[firstCity].push(fixedTour);
             }
         });
+
+        const orderRules = learnedRules.filter(r => r.type === 'tour_day_order' && r.pattern);
+        if (orderRules.length > 0) {
+            Object.keys(toursByCity).forEach(cityKey => {
+                toursByCity[cityKey].sort((a, b) => {
+                    const na = (a.name || '').toLowerCase();
+                    const nb = (b.name || '').toLowerCase();
+                    const ra = orderRules.find(r => (!r.city || r.city.toLowerCase() === cityKey) && na.includes(r.pattern));
+                    const rb = orderRules.find(r => (!r.city || r.city.toLowerCase() === cityKey) && nb.includes(r.pattern));
+                    const rankA = ra && Number.isFinite(Number(ra.priorityRank)) ? Number(ra.priorityRank) : 500;
+                    const rankB = rb && Number.isFinite(Number(rb.priorityRank)) ? Number(rb.priorityRank) : 500;
+                    return rankA - rankB;
+                });
+            });
+        }
 
         // Helper to match and consume transfers
         const usedTransfers = new Set();
@@ -498,7 +526,7 @@
             for (const tr of selectedTransfers) {
                 if (!usedTransfers.has(tr) && predicate(tr)) {
                     usedTransfers.add(tr);
-                    return tr;
+                    return { ...tr, name: applySyncLearnedText(tr.name) };
                 }
             }
             return null;
@@ -506,13 +534,6 @@
 
         let currentCityIdx = 0;
         let nightsInCurCity = 0;
-
-        let learnedRules = [];
-        try {
-            if (window.SlwLearningEngine && typeof window.SlwLearningEngine.getRules === 'function') {
-                learnedRules = window.SlwLearningEngine.getRules().filter(r => r.active !== false);
-            }
-        } catch(e) {}
 
         const formatHotelCheckIn = (hotelName, fallbackCity, star = '3*') => {
             let hName = (hotelName || `${fallbackCity.name} Hotel ${star}`).trim();
@@ -555,6 +576,10 @@
                 // Arrival/en-route tour, or day tour when City 1 only has 1 night (e.g. 1N Pattaya Coral Island)
                 let cityTourIdx = curCityTours.findIndex(t => {
                     const n = t.name.toLowerCase();
+                    const explicitOrderRule = orderRules.find(r => (!r.city || r.city.toLowerCase() === curCityKey) && n.includes(r.pattern));
+                    if (explicitOrderRule) {
+                        return explicitOrderRule.timing === 'day_1_en_route';
+                    }
                     if (learnedRules.some(r => r.type === 'en_route' && r.timing === 'day_1_en_route' && n.includes(r.pattern))) return true;
                     return n.includes('city tour') || n.includes('half day') || n.includes('viewpoint') || n.includes('big buddha');
                 });
@@ -684,6 +709,10 @@
                     // Check for evening or afternoon tour in next city (or only tour if nextCity has 1 night)
                     let trTourIdx = nextCityTours.findIndex(t => {
                         const n = t.name.toLowerCase();
+                        const explicitOrderRule = orderRules.find(r => (!r.city || r.city.toLowerCase() === nextCityKey) && n.includes(r.pattern));
+                        if (explicitOrderRule) {
+                            return explicitOrderRule.timing === 'transition_day';
+                        }
                         if (learnedRules.some(r => (r.type === 'tour_timing' || r.type === 'evening_tour') && n.includes(r.pattern))) return true;
                         return isEveningTourNameSync(n);
                     });

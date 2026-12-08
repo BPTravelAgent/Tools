@@ -1,19 +1,18 @@
 /**
- * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v4.1 — Live Tab Inspect & Smart Delta Sync)
- * Automatically converts Tour Costing Excel files to native Google Sheets.
+ * BP TRAVEL TOOLS — GOOGLE SHEETS & DRIVE SYNC ENGINE (v5.0 — 2-Way Sync & Live Tab Inspect)
+ * Automatically converts Tour Costing Excel files to native Google Sheets
+ * and reads manual Google Sheet edits (Prices, Margins, Day Order, Text) back into Tour Costing!
  *
  * Features:
  *  1. Smart Drive Matching: Matches existing Google Sheets by explicit sheetId/sheetUrl,
- *     EXACT spreadsheet fileName, OR matching INQ reference number in "BP Travel Costings"
- *     so duplicate files are NEVER created in Drive.
+ *     EXACT spreadsheet fileName, OR matching INQ reference number in "BP Travel Costings".
  *  2. Live Sheet Tab Inspection (action === "inspect_sheet"):
- *     - Quickly reads the real tabs (tabName + gid) currently inside the Google Sheet
- *       so manually deleted tabs (or trashed files) are detected and cleanly recreated!
- *  3. Smart Per-Option Delta Sync (updateMode === "smart_delta"):
- *     - Unchanged options are skipped before upload (and verified against existing tabs for legacy sheets).
- *     - Brand new or deleted-in-sheet options are added cleanly using their exact Option name.
- *     - Modified existing options keep the old tab intact and add an "Updated - <Option Name>" tab (Method 2).
- *  4. Auto-Recovery & Temp Cleanup: Safely trashes temporary converted files.
+ *     - Quickly reads the real tabs (tabName + gid) currently inside the Google Sheet.
+ *  3. 2-Way Sheet Data Reader (action === "read_sheet_data"):
+ *     - Reads display values, raw numeric values, live formulas, and hidden Column Z row metadata
+ *       across all option tabs so manual Google Sheet edits sync straight back to Tour Costing & Learning Engine!
+ *  4. Smart Per-Option Delta Sync (updateMode === "smart_delta"):
+ *     - Skips unchanged options, recreates deleted tabs, and adds "Updated - <Option>" for modified options.
  */
 
 function doPost(e) {
@@ -56,6 +55,100 @@ function doPost(e) {
         sheetUrl: String(inspSs.getUrl()).split("#")[0],
         matchedBy: inspMatch.matchedBy,
         tabs: liveTabs
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Full 2-Way Sync Reader: returns display values, raw numbers, formulas, and hidden Col Z metadata
+    if (action === "read_sheet_data") {
+      var readFolders = DriveApp.getFoldersByName(folderName);
+      var readFolder = readFolders.hasNext() ? readFolders.next() : null;
+      var readMatch = resolveTargetSpreadsheet(readFolder, existingSheetId, fileName, inqRef);
+      if (!readMatch.spreadsheet) {
+        return ContentService.createTextOutput(JSON.stringify({
+          success: false,
+          exists: false,
+          error: "Google Sheet could not be found in Google Drive for " + (inqRef || fileName)
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var readSs = readMatch.spreadsheet;
+      var allSheets = readSs.getSheets();
+      var targetGids = Array.isArray(payload.targetGids) ? payload.targetGids : null;
+      var tabsPayload = [];
+
+      for (var shIdx = 0; shIdx < allSheets.length; shIdx++) {
+        var sh = allSheets[shIdx];
+        var shGid = sh.getSheetId();
+        if (targetGids && targetGids.length > 0 && targetGids.indexOf(shGid) === -1) {
+          continue;
+        }
+        var lastR = sh.getLastRow();
+        var lastC = Math.min(26, Math.max(10, sh.getLastColumn()));
+        var rowsOut = [];
+
+        if (lastR >= 1 && lastC >= 3) {
+          var range = sh.getRange(1, 1, lastR, lastC);
+          var dispGrid = range.getDisplayValues();
+          var rawGrid = range.getValues();
+          var formGrid = range.getFormulas();
+
+          for (var r = 0; r < lastR; r++) {
+            var dispRow = dispGrid[r];
+            var rawRow = rawGrid[r];
+            var formRow = formGrid[r];
+            var hasAny = false;
+            var maxUsedCol = 0;
+            for (var c = 0; c < dispRow.length; c++) {
+              if (c === 25) continue; // Check visible cols separately from Col Z metadata
+              if (dispRow[c] !== "" || formRow[c] !== "") {
+                hasAny = true;
+                maxUsedCol = c + 1;
+              }
+            }
+            var metaObj = null;
+            if (lastC >= 26 && rawRow[25]) {
+              var metaStr = String(rawRow[25]).trim();
+              if (metaStr.indexOf("{") === 0) {
+                try { metaObj = JSON.parse(metaStr); } catch (eMeta) {}
+              }
+            }
+            if (!hasAny && !metaObj) continue;
+
+            var compactDisp = {};
+            var compactRaw = {};
+            var compactForm = {};
+            for (var colIdx = 0; colIdx < Math.min(maxUsedCol, 25); colIdx++) {
+              var colNum = colIdx + 1; // 1-based column index matching ExcelJS (3=C, 6=F, 7=G, 8=H...)
+              if (dispRow[colIdx] !== "") compactDisp[colNum] = dispRow[colIdx];
+              if (rawRow[colIdx] !== "" && rawRow[colIdx] !== null) {
+                compactRaw[colNum] = (rawRow[colIdx] instanceof Date) ? dispRow[colIdx] : rawRow[colIdx];
+              }
+              if (formRow[colIdx] !== "") compactForm[colNum] = formRow[colIdx];
+            }
+            rowsOut.push({
+              r: r + 1,
+              d: compactDisp,
+              v: compactRaw,
+              f: compactForm,
+              m: metaObj
+            });
+          }
+        }
+
+        tabsPayload.push({
+          tabName: sh.getName(),
+          gid: shGid,
+          rows: rowsOut
+        });
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        exists: true,
+        fileId: readSs.getId(),
+        fileName: readSs.getName(),
+        sheetUrl: String(readSs.getUrl()).split("#")[0],
+        matchedBy: readMatch.matchedBy,
+        tabs: tabsPayload
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -459,7 +552,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
     message: "BP Travel Google Sheets API is running!",
-    version: "4.1-live-tab-inspect-and-delta-sync"
+    version: "5.0-two-way-sheet-sync-and-learning"
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

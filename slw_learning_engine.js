@@ -248,7 +248,11 @@
     function registerRule(rule) {
         if (!rule || !rule.title) return;
         const rules = getRules();
-        const existingIdx = rules.findIndex(r => r.id === rule.id || (r.pattern && rule.pattern && r.pattern.toLowerCase() === rule.pattern.toLowerCase() && r.type === rule.type));
+        const existingIdx = rules.findIndex(r =>
+            r.id === rule.id ||
+            (r.type === 'text_autocorrect' && rule.type === 'text_autocorrect' && r.wrongText && rule.wrongText && r.wrongText.toLowerCase() === rule.wrongText.toLowerCase()) ||
+            (r.type !== 'text_autocorrect' && r.pattern && rule.pattern && r.pattern.toLowerCase() === rule.pattern.toLowerCase() && r.type === rule.type && (r.city || '').toLowerCase() === (rule.city || '').toLowerCase())
+        );
         
         const nowIso = new Date().toISOString();
         const cleanRule = {
@@ -257,8 +261,13 @@
             category: rule.category || 'General',
             title: rule.title,
             pattern: (rule.pattern || '').toLowerCase(),
+            wrongText: rule.wrongText ? String(rule.wrongText).trim() : '',
+            correctText: rule.correctText ? String(rule.correctText).trim() : '',
+            entityType: rule.entityType || '',
             city: rule.city || '',
             timing: rule.timing || '',
+            cityStayDayIndex: (rule.cityStayDayIndex !== undefined && rule.cityStayDayIndex !== null) ? Number(rule.cityStayDayIndex) : null,
+            priorityRank: (rule.priorityRank !== undefined && rule.priorityRank !== null) ? Number(rule.priorityRank) : null,
             meal: rule.meal || '',
             transferPrice: Number(rule.transferPrice) || 0,
             targetColumn: rule.targetColumn || '',
@@ -276,6 +285,70 @@
 
         saveRules(rules, true);
         return cleanRule;
+    }
+
+    /**
+     * Apply active learned text/spelling auto-corrections to any tour, hotel, transfer, or activity string
+     */
+    function applyTextFixes(inputStr) {
+        if (!inputStr || typeof inputStr !== 'string') return inputStr;
+        const textRules = getRules().filter(r => r && r.active !== false && r.type === 'text_autocorrect' && r.wrongText && r.correctText);
+        if (textRules.length === 0) return inputStr;
+        let out = inputStr;
+        for (let i = 0; i < textRules.length; i++) {
+            const w = textRules[i].wrongText;
+            const c = textRules[i].correctText;
+            if (!w || !c || w.toLowerCase() === c.toLowerCase() && w === c) continue;
+            const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rx = new RegExp(escaped, 'gi');
+            if (rx.test(out)) {
+                out = out.replace(rx, c);
+            }
+        }
+        return out;
+    }
+
+    function registerTextCorrection(wrongText, correctText, meta = {}) {
+        const w = String(wrongText || '').trim();
+        const c = String(correctText || '').trim();
+        if (!w || !c || w === c) return null;
+        return registerRule({
+            id: 'rule_text_fix_' + w.toLowerCase().replace(/[^a-z0-9]/g, '_').substring(0, 40),
+            type: 'text_autocorrect',
+            category: 'Text Auto-Fix',
+            title: `Text Fix: "${w.substring(0, 34)}" → "${c.substring(0, 34)}"`,
+            pattern: w.toLowerCase(),
+            wrongText: w,
+            correctText: c,
+            entityType: meta.entityType || 'text',
+            city: meta.city || '',
+            description: `Automatically replaces "${w}" with "${c}" across future Excel, Google Sheets & Itinerary documents.`,
+            learnedFromInq: meta.inqKey || 'Google Sheet Sync'
+        });
+    }
+
+    function registerTourOrderRule(tourBaseName, city, timing, priorityRank, cityStayDayIndex, inqKey = '') {
+        const cleanBase = String(tourBaseName || '')
+            .replace(/\s*\((private|join|shared|sic|ticket\s*only)[^)]*\)\s*$/i, '')
+            .trim();
+        if (!cleanBase) return null;
+        const normPat = cleanBase.toLowerCase();
+        const timingLabel = timing === 'day_1_en_route'
+            ? 'Arrival / En-Route Day 1'
+            : (timing === 'transition_day' ? 'City Transition Day' : `City Stay Slot #${(Number(priorityRank) || 1)}`);
+        return registerRule({
+            id: 'rule_tour_order_' + (city ? city.toLowerCase() + '_' : '') + normPat.replace(/[^a-z0-9]/g, '_').substring(0, 36),
+            type: 'tour_day_order',
+            category: 'Tour Order & Timing',
+            title: `${cleanBase} → ${city ? city + ' ' : ''}${timingLabel}`,
+            pattern: normPat,
+            city: city || '',
+            timing: timing || 'stay_day',
+            cityStayDayIndex: cityStayDayIndex ?? 1,
+            priorityRank: priorityRank ?? 10,
+            description: `Schedules "${cleanBase}" at ${timingLabel}${city ? ' in ' + city : ''} based on your Google Sheet arrangement.`,
+            learnedFromInq: inqKey || 'Google Sheet Sync'
+        });
     }
 
     /**
@@ -397,8 +470,8 @@
                         const isAct = rule.active !== false;
                         let catBg = 'bg-blue-100 text-blue-800 border-blue-200';
                         if (rule.category === 'Transfer Addon') catBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                        if (rule.category === 'En-Route Tour') catBg = 'bg-amber-100 text-amber-800 border-amber-200';
-                        if (rule.category === 'Text Formatting') catBg = 'bg-purple-100 text-purple-800 border-purple-200';
+                        if (rule.category === 'En-Route Tour' || rule.category === 'Tour Order & Timing') catBg = 'bg-amber-100 text-amber-800 border-amber-200';
+                        if (rule.category === 'Text Formatting' || rule.category === 'Text Auto-Fix') catBg = 'bg-purple-100 text-purple-800 border-purple-200';
 
                         return `
                             <div class="p-4 bg-white rounded-xl border ${isAct ? 'border-indigo-100 shadow-2xs' : 'border-gray-200 opacity-60'} transition hover:border-indigo-300 flex items-start justify-between gap-3">
@@ -460,6 +533,9 @@
         toggleRule: toggleRule,
         handleToggleRule: handleToggleRule,
         registerRule: registerRule,
+        applyTextFixes: applyTextFixes,
+        registerTextCorrection: registerTextCorrection,
+        registerTourOrderRule: registerTourOrderRule,
         learnFromQuotation: learnFromQuotation,
         syncWithCloud: syncWithCloud,
         openTodaySummaryModal: openTodaySummaryModal,

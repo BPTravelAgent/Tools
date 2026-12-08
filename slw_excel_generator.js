@@ -412,12 +412,23 @@
 
         // Retrieve active learned rules from SLW Learning Engine
         let learnedRules = [];
+        let learningEngineRef = null;
         try {
-            const engine = (typeof root !== 'undefined' && root.SlwLearningEngine) ? root.SlwLearningEngine : (typeof window !== 'undefined' ? window.SlwLearningEngine : null);
-            if (engine && typeof engine.getRules === 'function') {
-                learnedRules = engine.getRules().filter(r => r.active !== false);
+            learningEngineRef = (typeof root !== 'undefined' && root.SlwLearningEngine) ? root.SlwLearningEngine : (typeof window !== 'undefined' ? window.SlwLearningEngine : null);
+            if (learningEngineRef && typeof learningEngineRef.getRules === 'function') {
+                learnedRules = learningEngineRef.getRules().filter(r => r.active !== false);
             }
         } catch (e) {}
+
+        const applyLearnedText = (txt) => {
+            if (!txt) return txt;
+            try {
+                if (learningEngineRef && typeof learningEngineRef.applyTextFixes === 'function') {
+                    return learningEngineRef.applyTextFixes(txt);
+                }
+            } catch (e) {}
+            return txt;
+        };
 
         // Group tours by city
         const toursByCity = {};
@@ -426,15 +437,32 @@
         });
 
         selectedTours.forEach(tour => {
-            const detected = detectTourCity(tour.name, selectedCities).toLowerCase();
+            const fixedTour = { ...tour, name: applyLearnedText(tour.name) };
+            const detected = detectTourCity(fixedTour.name, selectedCities).toLowerCase();
             if (toursByCity[detected]) {
-                toursByCity[detected].push(tour);
+                toursByCity[detected].push(fixedTour);
             } else {
                 const firstCity = selectedCities[0]?.name.toLowerCase() || 'bangkok';
                 if (!toursByCity[firstCity]) toursByCity[firstCity] = [];
-                toursByCity[firstCity].push(tour);
+                toursByCity[firstCity].push(fixedTour);
             }
         });
+
+        // Sort each city's tour queue according to learned tour_day_order rules
+        const orderRules = learnedRules.filter(r => r.type === 'tour_day_order' && r.pattern);
+        if (orderRules.length > 0) {
+            Object.keys(toursByCity).forEach(cityKey => {
+                toursByCity[cityKey].sort((a, b) => {
+                    const na = (a.name || '').toLowerCase();
+                    const nb = (b.name || '').toLowerCase();
+                    const ra = orderRules.find(r => (!r.city || r.city.toLowerCase() === cityKey) && na.includes(r.pattern));
+                    const rb = orderRules.find(r => (!r.city || r.city.toLowerCase() === cityKey) && nb.includes(r.pattern));
+                    const rankA = ra && Number.isFinite(Number(ra.priorityRank)) ? Number(ra.priorityRank) : 500;
+                    const rankB = rb && Number.isFinite(Number(rb.priorityRank)) ? Number(rb.priorityRank) : 500;
+                    return rankA - rankB;
+                });
+            });
+        }
 
         // Helper to match and consume transfers
         const usedTransfers = new Set();
@@ -494,6 +522,10 @@
                 // Check for arrival/en-route tour, or day tour when City 1 only has 1 night (e.g. 1N Pattaya Coral Island)
                 let cityTourIdx = curCityTours.findIndex(t => {
                     const n = t.name.toLowerCase();
+                    const explicitOrderRule = orderRules.find(r => (!r.city || r.city.toLowerCase() === curCityKey) && n.includes(r.pattern));
+                    if (explicitOrderRule) {
+                        return explicitOrderRule.timing === 'day_1_en_route';
+                    }
                     if (learnedRules.some(r => r.type === 'en_route' && r.timing === 'day_1_en_route' && n.includes(r.pattern))) return true;
                     return n.includes('city tour') || n.includes('half day') || n.includes('viewpoint') || n.includes('big buddha');
                 });
@@ -621,6 +653,10 @@
                     // Check for evening or afternoon tour in next city (or only tour if nextCity has 1 night)
                     let trTourIdx = nextCityTours.findIndex(t => {
                         const n = t.name.toLowerCase();
+                        const explicitOrderRule = orderRules.find(r => (!r.city || r.city.toLowerCase() === nextCityKey) && n.includes(r.pattern));
+                        if (explicitOrderRule) {
+                            return explicitOrderRule.timing === 'transition_day';
+                        }
                         if (learnedRules.some(r => (r.type === 'tour_timing' || r.type === 'evening_tour') && n.includes(r.pattern))) return true;
                         return isEveningTourName(n);
                     });
@@ -956,10 +992,20 @@
         const tplRate4 = isTplActive ? (Number(payload.tplRate4) >= 0 ? Number(payload.tplRate4) : 1000) : 0;
         const tplRate5 = isTplActive ? (Number(payload.tplRate5) >= 0 ? Number(payload.tplRate5) : 1200) : 0;
 
-        // Cities, Tours, Transfers & Days
-        const cities = payload.cities || [];
-        const tours = [...(payload.tours || [])];
-        const transfers = [...(payload.transfers || [])];
+        // Cities, Tours, Transfers & Days (apply any learned text auto-fixes seamlessly)
+        const _activeEngine = (typeof root !== 'undefined' && root.SlwLearningEngine) ? root.SlwLearningEngine : (typeof window !== 'undefined' ? window.SlwLearningEngine : null);
+        const _fixTxt = (s) => {
+            if (!s || !_activeEngine || typeof _activeEngine.applyTextFixes !== 'function') return s;
+            try { return _activeEngine.applyTextFixes(s); } catch (e) { return s; }
+        };
+        const cities = (payload.cities || []).map(c => c ? ({
+            ...c,
+            hotel3Name: _fixTxt(c.hotel3Name),
+            hotel4Name: _fixTxt(c.hotel4Name),
+            hotel5Name: _fixTxt(c.hotel5Name)
+        }) : c);
+        const tours = (payload.tours || []).map(t => t ? ({ ...t, name: _fixTxt(t.name) }) : t);
+        const transfers = (payload.transfers || []).map(tr => tr ? ({ ...tr, name: _fixTxt(tr.name) }) : tr);
         let days = Array.isArray(payload.days) && payload.days.length > 0 ? payload.days : null;
         if (days && cities.length > 0) {
             const expectedDaysCount = cities.reduce((sum, c) => {
@@ -1220,6 +1266,23 @@
             }
         }
 
+        // Hidden Column Z (Col 26) for 2-Way Google Sheet -> Tour Costing row tracking metadata
+        const META_COL = 26;
+        ws.getColumn(META_COL).width = 4;
+        ws.getColumn(META_COL).hidden = true;
+        function mergeRowMeta(targetRow, patch) {
+            if (!targetRow || !patch) return;
+            let prevObj = {};
+            const existingRaw = targetRow.getCell(META_COL).value;
+            if (existingRaw && typeof existingRaw === 'string' && existingRaw.startsWith('{')) {
+                try { prevObj = JSON.parse(existingRaw); } catch (e) {}
+            }
+            const nextObj = Object.assign({}, prevObj, patch);
+            const metaCell = targetRow.getCell(META_COL);
+            metaCell.value = JSON.stringify(nextObj);
+            metaCell.font = { name: 'Arial', size: 8, color: { argb: 'FFCCCCCC' } };
+        }
+
         // ── ROW 2: Tour Name Header (Matches User Design) ──
         const r2 = ws.getRow(2);
         const cellC2 = r2.getCell(3);
@@ -1228,6 +1291,17 @@
         cellC2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.TITLE_GREEN } };
         const cellD2 = r2.getCell(4);
         cellD2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.TITLE_GREEN } };
+        mergeRowMeta(r2, {
+            t: 'sheet_meta',
+            inq: inqRef,
+            pax: transferPax,
+            hotelDiv: hotelDivisor,
+            roe: roe,
+            buffer: buffer,
+            isTpl: isTplActive,
+            tplRooms: tplRoomsCount,
+            totRooms: totalRoomsCount
+        });
 
         // ── ROW 3: Pax, Child info, Month & Inquiry Ref (Matches User Screenshot: 02Pax-01Child(7y)-Dec-2026 | INQ-20177) ──
         const r3 = ws.getRow(3);
@@ -1310,6 +1384,7 @@
 
                 // 1. Day Header Row
                 const hdrRow = ws.getRow(currentRow);
+                mergeRowMeta(hdrRow, { dayHdr: dayNum });
                 hdrRow.getCell(3).value = dayStr;
                 hdrRow.getCell(3).font = { name: 'Calibri', size: 11 };
                 hdrRow.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.DAY_PALE_GREEN } };
@@ -1460,6 +1535,8 @@
                     const isBoilerplateRow = isNonActivityBoilerplate(actText);
                     const matchedTour = isBoilerplateRow ? null : matchAndConsumeTour(actText, remainingTours);
                     if (matchedTour) {
+                        const origTourIdx = tours.indexOf(matchedTour);
+                        mergeRowMeta(row, { tourIdx: origTourIdx, origTour: matchedTour.name, day: dayNum });
                         row.getCell(6).value = Number(matchedTour.price) || 0;
                         row.getCell(6).font = { name: 'Arial', size: 10 };
                         row.getCell(6).alignment = { horizontal: 'right' };
@@ -1496,6 +1573,8 @@
                     if (!row.getCell(7).value && !matchedTour) {
                         const matchedTransfer = matchAndConsumeTransfer(actText, remainingTransfers);
                         if (matchedTransfer) {
+                            const origTrfIdx = transfers.indexOf(matchedTransfer);
+                            mergeRowMeta(row, { trfIdx: origTrfIdx, origTrf: matchedTransfer.name, day: dayNum });
                             row.getCell(7).value = Number(matchedTransfer.price) || 0;
                             row.getCell(7).font = { name: 'Arial', size: 10 };
                             row.getCell(7).alignment = { horizontal: 'right' };
@@ -1506,6 +1585,8 @@
                     // Place Hotel Rates on designated row for overnight stay
                     const shouldPlaceBaseHotelRate = isStayNight && !hotelBaseRatePlaced && (actIdx === 0 || actText.toLowerCase().includes('arrival') || actText.toLowerCase().includes('breakfast'));
                     if (shouldPlaceBaseHotelRate) {
+                        const curCityForMeta = getCityForNight(dayIdx);
+                        mergeRowMeta(row, { hotelCityIdx: cities.indexOf(curCityForMeta), city: curCityForMeta.name, day: dayNum });
                         hotelCols.forEach(hCol => {
                             let bPrice = totalRoomsCount * base3;
                             if (hCol.key === 'hMix') {
@@ -1522,6 +1603,8 @@
                         hotelBaseRatePlaced = true;
                     } else if (isStayNight && isTplActive && tplRoomsCount > 0 && hotelBaseRatePlaced && !hotelTplRatePlaced) {
                         // Place TPL Room Supplement on Row 2 directly under Base Rate (matches agency standard & Screenshot 2)
+                        const curCityForTplMeta = getCityForNight(dayIdx);
+                        mergeRowMeta(row, { tplCityIdx: cities.indexOf(curCityForTplMeta), city: curCityForTplMeta.name, day: dayNum });
                         hotelCols.forEach(hCol => {
                             let sPrice = tplRoomsCount * cityTpl3;
                             if (hCol.key === 'hMix') {
@@ -2366,19 +2449,26 @@
         const rInc1 = ws.getRow(currentRow++);
         setIncCell(rInc1, 0);
 
-        // Inc 2: Transfers & Markup Row
+        // Inc 2: Transfers & Markup Row (Live Percentage Cell & Dynamic Formula Link)
         const markupRowIdx = currentRow;
         const rInc2 = ws.getRow(markupRowIdx);
         setIncCell(rInc2, 1);
+        mergeRowMeta(rInc2, { calcRow: 'markup', m3: hotelCols[0]?.markup });
 
-        rInc2.getCell(7).value = `${hotelCols[0].markup}%`;
+        const baseAdultMarkupNum = Number(hotelCols[0].markup) || 0;
+        rInc2.getCell(7).value = baseAdultMarkupNum / 100;
+        rInc2.getCell(7).numFmt = '0.##%';
         rInc2.getCell(7).font = { name: 'Calibri', size: 11, bold: true };
         rInc2.getCell(7).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
         rInc2.getCell(7).alignment = { horizontal: 'center' };
         rInc2.getCell(7).border = BORDER_THIN;
 
         hotelCols.forEach(hCol => {
-            rInc2.getCell(hCol.col).value = { formula: `SUM(${hCol.letter}${netRowIdx}*${(100 + hCol.markup)}/100)`, result: hCol.thbAdult };
+            const sameAsGlobalPct = Math.abs((Number(hCol.markup) || 0) - baseAdultMarkupNum) < 0.001;
+            const adultMarkupFormula = sameAsGlobalPct
+                ? `${hCol.letter}${netRowIdx}*(1+$G$${markupRowIdx})`
+                : `SUM(${hCol.letter}${netRowIdx}*${(100 + hCol.markup)}/100)`;
+            rInc2.getCell(hCol.col).value = { formula: adultMarkupFormula, result: hCol.thbAdult };
             rInc2.getCell(hCol.col).font = { name: 'Calibri', size: 11, bold: true };
             rInc2.getCell(hCol.col).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
             rInc2.getCell(hCol.col).border = BORDER_THIN;
@@ -2386,16 +2476,23 @@
 
         if (hasChildPrices) {
             const extraLabelCol = hasMix ? 13 : 12;
+            const extraLabelLetter = hasMix ? 'M' : 'L';
             const shareLabelCol = hasMix ? 19 : 17;
+            const shareLabelLetter = hasMix ? 'S' : 'Q';
             const spacerCol = hasMix ? 17 : 15;
 
-            rInc2.getCell(extraLabelCol).value = `${hotelCols[0].extraMarkup}%`;
+            const baseExtraMarkupNum = Number(hotelCols[0].extraMarkup) || 0;
+            const baseShareMarkupNum = Number(hotelCols[0].shareMarkup) || 0;
+
+            rInc2.getCell(extraLabelCol).value = baseExtraMarkupNum / 100;
+            rInc2.getCell(extraLabelCol).numFmt = '0.##%';
             rInc2.getCell(extraLabelCol).font = { name: 'Calibri', size: 11, bold: true };
             rInc2.getCell(extraLabelCol).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
             rInc2.getCell(extraLabelCol).alignment = { horizontal: 'center' };
             rInc2.getCell(extraLabelCol).border = BORDER_THIN;
 
-            rInc2.getCell(shareLabelCol).value = `${hotelCols[0].shareMarkup}%`;
+            rInc2.getCell(shareLabelCol).value = baseShareMarkupNum / 100;
+            rInc2.getCell(shareLabelCol).numFmt = '0.##%';
             rInc2.getCell(shareLabelCol).font = { name: 'Calibri', size: 11, bold: true };
             rInc2.getCell(shareLabelCol).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
             rInc2.getCell(shareLabelCol).alignment = { horizontal: 'center' };
@@ -2404,12 +2501,20 @@
             rInc2.getCell(spacerCol).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.WHITE } };
 
             hotelCols.forEach(hCol => {
-                rInc2.getCell(hCol.extraCol).value = { formula: `SUM(${hCol.extraLetter}${netRowIdx}*${(100 + hCol.extraMarkup)}/100)`, result: hCol.thbExtra };
+                const sameExtraPct = Math.abs((Number(hCol.extraMarkup) || 0) - baseExtraMarkupNum) < 0.001;
+                const extraMarkupFormula = sameExtraPct
+                    ? `${hCol.extraLetter}${netRowIdx}*(1+$${extraLabelLetter}$${markupRowIdx})`
+                    : `SUM(${hCol.extraLetter}${netRowIdx}*${(100 + hCol.extraMarkup)}/100)`;
+                rInc2.getCell(hCol.extraCol).value = { formula: extraMarkupFormula, result: hCol.thbExtra };
                 rInc2.getCell(hCol.extraCol).font = { name: 'Calibri', size: 11, bold: true };
                 rInc2.getCell(hCol.extraCol).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
                 rInc2.getCell(hCol.extraCol).border = BORDER_THIN;
 
-                rInc2.getCell(hCol.shareCol).value = { formula: `SUM(${hCol.shareLetter}${netRowIdx}*${(100 + hCol.shareMarkup)}/100)`, result: hCol.thbShare };
+                const sameSharePct = Math.abs((Number(hCol.shareMarkup) || 0) - baseShareMarkupNum) < 0.001;
+                const shareMarkupFormula = sameSharePct
+                    ? `${hCol.shareLetter}${netRowIdx}*(1+$${shareLabelLetter}$${markupRowIdx})`
+                    : `SUM(${hCol.shareLetter}${netRowIdx}*${(100 + hCol.shareMarkup)}/100)`;
+                rInc2.getCell(hCol.shareCol).value = { formula: shareMarkupFormula, result: hCol.thbShare };
                 rInc2.getCell(hCol.shareCol).font = { name: 'Calibri', size: 11, bold: true };
                 rInc2.getCell(hCol.shareCol).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.MARKUP_ORANGE } };
                 rInc2.getCell(hCol.shareCol).border = BORDER_THIN;
@@ -2531,6 +2636,7 @@
         const lkrRowIdx = currentRow;
         const rInc7 = ws.getRow(lkrRowIdx);
         setIncCell(rInc7, 6);
+        mergeRowMeta(rInc7, { calcRow: 'lkr', roe: roe });
 
         rInc7.getCell(7).value = 'LKR';
         rInc7.getCell(7).font = { name: 'Calibri', size: 11, bold: true };
@@ -2653,6 +2759,7 @@
         // Final Buffer (+1000) Row
         const finalBufferRowIdx = currentRow;
         const rBuffer = ws.getRow(finalBufferRowIdx);
+        mergeRowMeta(rBuffer, { calcRow: 'buffer', buffer: buffer });
         hotelCols.forEach(hCol => {
             rBuffer.getCell(hCol.col).value = { formula: `${hCol.letter}${roundRowIdx}+${buffer}`, result: hCol.bufferAdult };
             rBuffer.getCell(hCol.col).font = { name: 'Arial', size: 10, bold: true };
@@ -2684,10 +2791,11 @@
             ? payload.exclusions 
             : ['Air fare', 'Everything which is not mentioned in the program', 'Thailand Visa'];
 
-        exclusionsList.forEach(excText => {
+        exclusionsList.forEach((excText, excIdx) => {
             const rExc = ws.getRow(currentRow++);
             rExc.getCell(3).value = excText;
             rExc.getCell(3).font = { name: 'Arial', size: 10 };
+            mergeRowMeta(rExc, { excIdx: excIdx });
         });
 
         currentRow += 1;
@@ -2786,6 +2894,7 @@
                 rOptHotel.getCell(3).value = optText;
                 rOptHotel.getCell(3).font = { name: 'Arial', size: 10, italic: true };
                 rOptHotel.getCell(3).alignment = { vertical: 'middle', wrapText: true };
+                mergeRowMeta(rOptHotel, { cardHotel: hCol.key, cityIdx: hIdx, city: cities[hIdx]?.name || '' });
 
                 const optBorder = {
                     left: { style: 'thin', color: { argb: 'FF000000' } },
@@ -2823,10 +2932,16 @@
             }
 
             const roomSharingSuffix = isTplActive ? ' (Triple Sharing)' : '';
-            const displayPrice = `LKR ${cardPriceVal.toLocaleString('en-US')} Per Person${roomSharingSuffix} (Minimum ${paxStr})`;
+            const adultSuffixText = ` Per Person${roomSharingSuffix} (Minimum ${paxStr})`;
+            const displayPrice = `LKR ${cardPriceVal.toLocaleString('en-US')}${adultSuffixText}`;
+            const isLiveFormulaAdult = Math.abs(cardPriceVal - (hCol.bufferAdult || 0)) <= 5;
+            const safeAdultSuffix = adultSuffixText.replace(/"/g, '""');
 
-            rPriceCard.getCell(3).value = displayPrice;
+            rPriceCard.getCell(3).value = isLiveFormulaAdult
+                ? { formula: `"LKR "&TEXT(${hCol.letter}${finalBufferRowIdx},"#,##0")&"${safeAdultSuffix}"`, result: displayPrice }
+                : displayPrice;
             rPriceCard.getCell(3).font = { name: 'Calibri', size: 11, bold: true };
+            mergeRowMeta(rPriceCard, { cardPrice: hCol.key, role: 'adult' });
             rPriceCard.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hCol.cardColor } };
             rPriceCard.getCell(3).alignment = { vertical: 'middle' };
 
@@ -2880,9 +2995,14 @@
                     ws.mergeCells(extraRowIdx, 3, extraRowIdx, 4);
                     const rExtraCard = ws.getRow(extraRowIdx);
                     const extraDisplay = `LKR ${extraPriceVal.toLocaleString('en-US')} ${childExtraLabel}`;
+                    const isLiveExtra = Math.abs(extraPriceVal - (hCol.bufferExtra || 0)) <= 5;
+                    const safeExtraLbl = (` ${childExtraLabel}`).replace(/"/g, '""');
 
-                    rExtraCard.getCell(3).value = extraDisplay;
+                    rExtraCard.getCell(3).value = isLiveExtra
+                        ? { formula: `"LKR "&TEXT(${hCol.extraLetter}${finalBufferRowIdx},"#,##0")&"${safeExtraLbl}"`, result: extraDisplay }
+                        : extraDisplay;
                     rExtraCard.getCell(3).font = { name: 'Calibri', size: 11, bold: true };
+                    mergeRowMeta(rExtraCard, { cardPrice: hCol.key, role: 'childExtra' });
                     rExtraCard.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.CHILD_EXTRA_CARD } };
                     rExtraCard.getCell(3).alignment = { vertical: 'middle' };
 
@@ -2906,9 +3026,14 @@
                     ws.mergeCells(shareRowIdx, 3, shareRowIdx, 4);
                     const rShareCard = ws.getRow(shareRowIdx);
                     const shareDisplay = `LKR ${sharePriceVal.toLocaleString('en-US')} ${childShareLabel}`;
+                    const isLiveShare = Math.abs(sharePriceVal - (hCol.bufferShare || 0)) <= 5;
+                    const safeShareLbl = (` ${childShareLabel}`).replace(/"/g, '""');
 
-                    rShareCard.getCell(3).value = shareDisplay;
+                    rShareCard.getCell(3).value = isLiveShare
+                        ? { formula: `"LKR "&TEXT(${hCol.shareLetter}${finalBufferRowIdx},"#,##0")&"${safeShareLbl}"`, result: shareDisplay }
+                        : shareDisplay;
                     rShareCard.getCell(3).font = { name: 'Calibri', size: 11, bold: true };
+                    mergeRowMeta(rShareCard, { cardPrice: hCol.key, role: 'childShare' });
                     rShareCard.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.CHILD_SHARE_CARD } };
                     rShareCard.getCell(3).alignment = { vertical: 'middle' };
 
