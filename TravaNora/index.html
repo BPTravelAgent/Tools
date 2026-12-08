@@ -4836,18 +4836,38 @@ window.slwApplyAllCostingOptions = function() {
                     });
                 });
 
-                setTimeout(() => {
-                    const clientName = window.__slwActiveInqClient ? ` (${window.__slwActiveInqClient})` : '';
-                    const inqTag = window.__slwActiveInq ? ` [${window.__slwActiveInq}]` : '';
+                const shouldAutoLoadDirect = (parsedData._autoLoadDirect !== false);
+                delete parsedData._autoLoadDirect;
+                const targetFileName = (window.__slwActiveInq || 'Costing_Itinerary') + '.json';
 
-                    if (confirm(`⚡ Tour Costing එකෙන් '${rawTitle}'${inqTag}${clientName} සඳහා සකස් කළ සම්පූර්ණ Itinerary එකක් ලැබී ඇත!\n\nමෙම Itinerary එක දැන්ම Editor එකට Load කිරීමට අවශ්‍යද?\n\n(OK = Load Itinerary, Cancel = Choose from Presets)`)) {
-                        slwInjectItineraryIntoReact(parsedData, (window.__slwActiveInq || 'Costing_Itinerary') + '.json');
-                        slwShowSuccess("⚡ Itinerary Loaded!", `'${rawTitle}' සාර්ථකව Editor එකට Load කරන ලදී. අවශ්‍ය පරිදි සංස්කරණය කර 'Save to INQ Cloud' ඔබන්න.`);
+                const waitForReactAndInject = (attempt = 0) => {
+                    const hasInput = Boolean(document.querySelector('input[type="file"]'));
+                    if (hasInput && slwInjectItineraryIntoReact(parsedData, targetFileName)) {
+                        slwUpdateInqBadges(true);
+                        slwShowSuccess("⚡ Itinerary Auto-Loaded!", `'${rawTitle}' සාර්ථකව Editor එකට Load කරන ලදී. අවශ්‍ය පරිදි සංස්කරණය කර 'Save to INQ Cloud' ඔබන්න.`);
                         return;
                     }
-                    const panel = document.getElementById('slw-quick-load-panel');
-                    if (panel) panel.classList.add('open');
-                }, 600);
+                    if (attempt < 85) {
+                        setTimeout(() => waitForReactAndInject(attempt + 1), 120);
+                    } else {
+                        console.error('[SLW] Timed out waiting for React file input to mount');
+                    }
+                };
+
+                if (shouldAutoLoadDirect) {
+                    setTimeout(() => waitForReactAndInject(0), 150);
+                } else {
+                    setTimeout(() => {
+                        const clientName = window.__slwActiveInqClient ? ` (${window.__slwActiveInqClient})` : '';
+                        const inqTag = window.__slwActiveInq ? ` [${window.__slwActiveInq}]` : '';
+                        if (confirm(`⚡ Tour Costing එකෙන් '${rawTitle}'${inqTag}${clientName} සඳහා සකස් කළ සම්පූර්ණ Itinerary එකක් ලැබී ඇත!\n\nමෙම Itinerary එක දැන්ම Editor එකට Load කිරීමට අවශ්‍යද?\n\n(OK = Load Itinerary, Cancel = Choose from Presets)`)) {
+                            waitForReactAndInject(0);
+                            return;
+                        }
+                        const panel = document.getElementById('slw-quick-load-panel');
+                        if (panel) panel.classList.add('open');
+                    }, 600);
+                }
             } else {
                 // Auto-open Quick Load Presets drawer so user can instantly pick their preset
                 setTimeout(() => {

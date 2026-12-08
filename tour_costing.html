@@ -448,6 +448,9 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button onclick="openInqQuotationItinerary(activeLoadedInqKey)" class="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black rounded-lg text-xs shadow-md transition flex items-center gap-1.5 transform hover:-translate-y-0.5" title="Open this INQ directly in Tour Itinerary Builder">
+                <i class="fas fa-route text-sm"></i> <span>Open Itinerary</span>
+            </button>
             <button onclick="if(typeof pullChangesFromGoogleSheet==='function') pullChangesFromGoogleSheet(activeLoadedInqKey, this);" class="py-2 px-3.5 bg-teal-500 hover:bg-teal-400 text-teal-950 font-black rounded-lg text-xs shadow-md transition flex items-center gap-1.5 transform hover:-translate-y-0.5" title="Pull manual edits (Margin %, Prices, Tour Day Order, Spelling/Text) from Google Sheet back into Costing &amp; Self-Learn">
                 <i class="fas fa-cloud-download-alt text-sm"></i> <span>Pull Sheet Edits</span>
             </button>
@@ -2057,10 +2060,10 @@
     <script src="js/costing/costing_state.js?v=45"></script>
     <script src="js/costing/costing_master_db.js?v=46"></script>
     <script src="js/costing/costing_ui.js?v=47"></script>
-    <script src="js/costing/costing_itinerary_sync.js?v=48"></script>
+    <script src="js/costing/costing_itinerary_sync.js?v=49"></script>
     <script src="js/costing/costing_calculator.js?v=45"></script>
     <script src="js/costing/costing_presets.js?v=45"></script>
-    <script src="js/costing/costing_inq_hub.js?v=52"></script>
+    <script src="js/costing/costing_inq_hub.js?v=53"></script>
     <script src="js/costing/costing_sheets.js?v=52"></script>
     <script src="js/costing/costing_sheet_pull.js?v=1"></script>
     <script src="js/costing/costing_options.js?v=46"></script>

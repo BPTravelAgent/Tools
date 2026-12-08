@@ -698,6 +698,42 @@
         }, 150);
     }
 
+    function openPendingItineraryBuilderTab(label = 'Tour Itinerary') {
+        const targetUrl = 'archives/Itinerary_Builder_App New.html';
+        let win = null;
+        try {
+            win = window.open('about:blank', '_blank');
+            if (win && win.document) {
+                const safeLbl = String(label || 'Tour Itinerary').replace(/[<>&"]/g, '');
+                win.document.open();
+                win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Opening ${safeLbl}...</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif}.box{text-align:center;padding:32px;border-radius:16px;background:#1e293b;border:1px solid rgba(20,184,166,.35);box-shadow:0 20px 40px rgba(0,0,0,.4);max-width:420px}.spin{width:40px;height:40px;margin:0 auto 16px;border:4px solid rgba(20,184,166,.25);border-top-color:#14b8a6;border-radius:50%;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style></head><body><div class="box"><div class="spin"></div><div style="font-size:16px;font-weight:700;color:#5eead4;margin-bottom:6px">🚀 Opening Tour Itinerary Builder...</div><div style="font-size:13px;color:#94a3b8">Preparing quotation <b>${safeLbl}</b></div></div></body></html>`);
+                win.document.close();
+            }
+        } catch (e) {}
+
+        return {
+            navigate() {
+                if (win && !win.closed) {
+                    try {
+                        win.location.replace(targetUrl);
+                        return;
+                    } catch (e) {
+                        try { win.location.href = targetUrl; return; } catch (e2) {}
+                    }
+                }
+                const fb = window.open(targetUrl, '_blank');
+                if (!fb) {
+                    window.location.href = targetUrl;
+                }
+            },
+            close() {
+                if (win && !win.closed) {
+                    try { win.close(); } catch (e) {}
+                }
+            }
+        };
+    }
+
     async function executeSaveQuotation(andOpenItinerary = false) {
         const isNewInqMode = Boolean(document.getElementById('savePackageModeNewInq')?.checked);
         let inqRaw = '';
@@ -744,6 +780,9 @@
             return s;
         }
         const inqKey = slwNormalizeInqKey(inqRaw);
+
+        // Open pending Itinerary Builder tab SYNCHRONOUSLY before any await so browser popup blocker never blocks it!
+        const pendingItinTab = andOpenItinerary ? openPendingItineraryBuilderTab(inqKey) : null;
 
         // Submit button loading state
         const btn = document.getElementById('btnSaveQuotationSubmit');
@@ -1287,18 +1326,31 @@
                     : `Successfully saved Quotation [${inqKey}]!`);
             showNotification('✅ ' + pkgSuccessMsg, false);
 
-            // If user clicked "Save & Open Itinerary"
+            // If user clicked "Save & Open Itinerary" or "Save INQ & Open Builder"
             if (andOpenItinerary) {
+                const activeSavedIdx = (hasMultiWorkspaceOptions && activeOptIdx >= 0 && activeOptIdx < existingPackages.length)
+                    ? activeOptIdx
+                    : Math.max(0, existingPackages.findIndex(p => p && p.id === currentPackageId));
+                const activeSavedPkg = existingPackages[activeSavedIdx] || null;
+                const itinForOpen = JSON.parse(JSON.stringify((activeSavedPkg && activeSavedPkg.itinerary) || fullDoc.itinerary));
+                itinForOpen._autoLoadDirect = true;
+
                 localStorage.setItem('SLW_ACTIVE_INQ', inqKey);
                 localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', clientName || '');
                 localStorage.setItem('SLW_ACTIVE_INQ_TITLE', title || '');
-                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', currentPackageId);
-                localStorage.setItem('SLW_PENDING_COSTING_ITINERARY', JSON.stringify(fullDoc.itinerary));
+                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(activeSavedIdx));
+                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', (activeSavedPkg && activeSavedPkg.id) || currentPackageId);
+                localStorage.setItem('SLW_PENDING_COSTING_ITINERARY', JSON.stringify(itinForOpen));
                 localStorage.setItem('SLW_LATEST_COSTING_PRICES', JSON.stringify(fullDoc.pricingSummary));
-                window.open('archives/Itinerary_Builder_App New.html', '_blank');
+                if (pendingItinTab) {
+                    pendingItinTab.navigate();
+                } else {
+                    window.open('archives/Itinerary_Builder_App New.html', '_blank');
+                }
             }
 
         } catch(err) {
+            if (pendingItinTab) pendingItinTab.close();
             console.error("Error saving INQ quotation:", err);
             alert("Error saving quotation: " + err.message);
         } finally {
@@ -1485,27 +1537,44 @@
     async function openInqQuotationItinerary(inqKey, targetPackageId = null) {
         if (!inqKey) return;
 
+        // Open pending tab synchronously BEFORE any cloud await so Chrome popup blocker never blocks it!
+        const pendingItinTab = openPendingItineraryBuilderTab(inqKey);
+
         let docData = null;
-        try {
-            const localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + inqKey);
-            if (localRaw) docData = JSON.parse(localRaw);
-        } catch(e) {}
+        const candidateKeys = (typeof window.slwNormalizeSheetInqVariants === 'function')
+            ? window.slwNormalizeSheetInqVariants(inqKey)
+            : [inqKey, String(inqKey).trim().toUpperCase(), 'INQ-' + String(inqKey).replace(/^INQ[-\s]*/i, '').trim()];
+
+        for (const k of candidateKeys) {
+            try {
+                const localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + k);
+                if (localRaw) {
+                    docData = JSON.parse(localRaw);
+                    break;
+                }
+            } catch(e) {}
+        }
 
         if (!docData && typeof db !== 'undefined' && db) {
             try {
                 showNotification('☁️ Fetching itinerary for [' + inqKey + ']...', false);
-                const snap = await db.collection('slw_quotations').doc(inqKey).get();
-                if (snap.exists) {
-                    docData = snap.data();
-                    localStorage.setItem(SLW_INQ_DOC_PREFIX + inqKey, JSON.stringify(docData));
+                for (const k of candidateKeys) {
+                    const snap = await db.collection('slw_quotations').doc(k).get();
+                    if (snap.exists) {
+                        docData = snap.data();
+                        localStorage.setItem(SLW_INQ_DOC_PREFIX + (docData.inq || k), JSON.stringify(docData));
+                        break;
+                    }
                 }
             } catch(e) {
+                pendingItinTab.close();
                 alert("Failed to fetch from Cloud: " + e.message);
                 return;
             }
         }
 
         if (!docData) {
+            pendingItinTab.close();
             alert('Quotation data for "' + inqKey + '" could not be found.');
             return;
         }
@@ -1515,15 +1584,19 @@
         let targetPkgIdx = 0;
         if (Array.isArray(docData.packages) && docData.packages.length > 0) {
             if (targetPackageId) {
-                const fIdx = docData.packages.findIndex(p => p.id === targetPackageId);
+                const fIdx = docData.packages.findIndex(p => p && p.id === targetPackageId);
                 if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
+            if (!targetPkg && activeLoadedInqKey && activeLoadedInqKey === (docData.inq || inqKey) && typeof window.activeCostingOptionIndex === 'number' && docData.packages[window.activeCostingOptionIndex]) {
+                targetPkgIdx = window.activeCostingOptionIndex;
+                targetPkg = docData.packages[targetPkgIdx];
+            }
             if (!targetPkg && activeLoadedPackageId) {
-                const fIdx = docData.packages.findIndex(p => p.id === activeLoadedPackageId);
+                const fIdx = docData.packages.findIndex(p => p && p.id === activeLoadedPackageId);
                 if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
             if (!targetPkg && docData.activePackageId) {
-                const fIdx = docData.packages.findIndex(p => p.id === docData.activePackageId);
+                const fIdx = docData.packages.findIndex(p => p && p.id === docData.activePackageId);
                 if (fIdx !== -1) { targetPkgIdx = fIdx; targetPkg = docData.packages[fIdx]; }
             }
             if (!targetPkg) {
@@ -1532,8 +1605,10 @@
             }
         }
 
-        // Set active INQ and pending itinerary and latest prices in localStorage
-        localStorage.setItem('SLW_ACTIVE_INQ', docData.inq || inqKey);
+        // Set active INQ pointers in localStorage
+        const resolvedInq = docData.inq || inqKey;
+        const resolvedDate = docData.travelMonthDate || (docData.travelMonth && docData.travelYear ? `${docData.travelMonth}-${docData.travelYear}` : (docData.date || ''));
+        localStorage.setItem('SLW_ACTIVE_INQ', resolvedInq);
         localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', docData.clientName || '');
         localStorage.setItem('SLW_ACTIVE_INQ_TITLE', (targetPkg?.title || docData.title) || '');
         localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(targetPkgIdx));
@@ -1541,9 +1616,9 @@
             localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', targetPkg.id);
         }
 
-        const allowChildExtra = Boolean(docData.includeChildExtraBed ?? (docData.costing?.includeChildExtraBed ?? (docData.rates?.childExtra3 || false)));
-        const allowChildShare = Boolean(docData.includeChildSharingBed ?? (docData.costing?.includeChildSharingBed ?? (docData.rates?.childShare3 || false)));
-        const hasChildPrices = Boolean(docData.hasChildPrices ?? (allowChildExtra || allowChildShare));
+        const allowChildExtra = Boolean(targetPkg?.includeChildExtraBed ?? docData.includeChildExtraBed ?? (docData.costing?.includeChildExtraBed ?? (docData.rates?.childExtra3 || false)));
+        const allowChildShare = Boolean(targetPkg?.includeChildSharingBed ?? docData.includeChildSharingBed ?? (docData.costing?.includeChildSharingBed ?? (docData.rates?.childShare3 || false)));
+        const hasChildPrices = Boolean(targetPkg?.hasChildPrices ?? docData.hasChildPrices ?? (allowChildExtra || allowChildShare));
 
         const buildNormalizedPkgPricingSummary = (pkg, parentDoc) => {
             const rawSum = pkg?.pricingSummary ? JSON.parse(JSON.stringify(pkg.pricingSummary)) : {};
@@ -1599,15 +1674,44 @@
             };
         };
 
-        const rawPricesToUse = targetPkg ? buildNormalizedPkgPricingSummary(targetPkg, docData) : (docData.pricingSummary ? JSON.parse(JSON.stringify(docData.pricingSummary)) : null);
+        const rawPricesToUse = targetPkg
+            ? buildNormalizedPkgPricingSummary(targetPkg, docData)
+            : buildNormalizedPkgPricingSummary(docData, docData);
         const pricesToUse = rawPricesToUse;
 
+        // Resolve or synthesize complete itinerary object (`itToUse`) for targetPkg / docData
+        let itToUse = null;
+        const storedItin = (targetPkg && targetPkg.itinerary) ? targetPkg.itinerary : docData.itinerary;
+        if (storedItin && Array.isArray(storedItin.days) && storedItin.days.length > 0) {
+            itToUse = JSON.parse(JSON.stringify(storedItin));
+        }
+        const srcCosting = (targetPkg && targetPkg.costing) || docData.costing || null;
+        if ((!itToUse || !Array.isArray(itToUse.options) || itToUse.options.length === 0) && srcCosting && typeof buildItineraryJsonPayload === 'function') {
+            itToUse = buildItineraryJsonPayload({
+                singleOptionMode: true,
+                optionIndex: targetPkgIdx,
+                optionName: targetPkg?.packageName || docData.packageName || 'Option 01 - Standard',
+                optionDescription: targetPkg?.description || '',
+                cities: srcCosting.availableCities || [],
+                tours: srcCosting.availableTours || [],
+                transfers: srcCosting.availableTransfers || [],
+                pricingSummary: pricesToUse,
+                title: targetPkg?.title || docData.title || 'Tour Itinerary',
+                pax: targetPkg?.paxText || docData.paxText || '02 Pax',
+                date: resolvedDate || 'Jan-2027',
+                clientName: docData.clientName || '',
+                inq: resolvedInq
+            });
+        }
+
         if (itToUse) {
-            if (docData.travelMonthDate) {
-                itToUse.date = docData.travelMonthDate;
-            } else if (docData.travelMonth && docData.travelYear) {
-                itToUse.date = `${docData.travelMonth}-${docData.travelYear}`;
+            if (resolvedDate) {
+                itToUse.date = resolvedDate;
             }
+            itToUse.inq = resolvedInq;
+            if (docData.clientName) itToUse.clientName = docData.clientName;
+            if (targetPkg?.title || docData.title) itToUse.title = targetPkg?.title || docData.title;
+            itToUse._autoLoadDirect = true;
             itToUse.hasChildPrices = hasChildPrices;
             itToUse.includeChildExtraBed = allowChildExtra;
             itToUse.includeChildSharingBed = allowChildShare;
@@ -1628,9 +1732,13 @@
             }
             localStorage.setItem('SLW_PENDING_COSTING_ITINERARY', JSON.stringify(itToUse));
         }
+        if (srcCosting) {
+            localStorage.setItem('SLW_PENDING_COSTING_DATA', JSON.stringify(srcCosting));
+        }
         if (pricesToUse) {
-            pricesToUse.inq = docData.inq || inqKey;
+            pricesToUse.inq = resolvedInq;
             pricesToUse.timestamp = Date.now();
+            pricesToUse.activeOptionIndex = targetPkgIdx;
             if (Array.isArray(docData.packages) && docData.packages.length > 1) {
                 pricesToUse.options = docData.packages.map((p, idx) => ({
                     optionIndex: idx,
@@ -1642,9 +1750,17 @@
             }
             localStorage.setItem('SLW_LATEST_COSTING_PRICES', JSON.stringify(pricesToUse));
         }
+        localStorage.setItem('SLW_LATEST_COSTING_DETAILS', JSON.stringify({
+            inq: resolvedInq,
+            title: (targetPkg?.title || docData.title) || '',
+            date: resolvedDate,
+            pax: (targetPkg?.paxText || docData.paxText) || '02 Pax',
+            clientName: docData.clientName || '',
+            timestamp: Date.now()
+        }));
 
-        showNotification('🚀 Opening Tour Itinerary Builder for [' + docData.inq + ']' + (targetPkg ? ` (${targetPkg.packageName})` : '') + '...', false);
-        window.open('archives/Itinerary_Builder_App New.html', '_blank');
+        showNotification('🚀 Opening Tour Itinerary Builder for [' + resolvedInq + ']' + (targetPkg ? ` (${targetPkg.packageName})` : '') + '...', false);
+        pendingItinTab.navigate();
     }
 
         async function deleteInqPackageOption(inqKey, pkgId, pkgName = '') {
@@ -2092,6 +2208,8 @@
         const inq = (document.getElementById('exportItineraryInq')?.value || '').trim() || ('INQ-' + Math.floor(10000 + Math.random() * 90000));
         const client = (document.getElementById('exportItineraryClient')?.value || '').trim() || 'Valued Client';
         const title = (document.getElementById('exportItineraryTitle')?.value || '').trim() || 'Tour Itinerary';
+        const pax = (document.getElementById('exportItineraryPax')?.value || '').trim() || '02 Pax';
+        const expDate = (document.getElementById('exportItineraryDate')?.value || '').trim();
 
         // Fill saveQuotationModal inputs
         const inqInp = document.getElementById('saveQuotationInqInput');
@@ -2100,7 +2218,19 @@
         if (clientInp) clientInp.value = client;
         const titleInp = document.getElementById('saveQuotationTitleInput');
         if (titleInp) titleInp.value = title;
+        const paxInp = document.getElementById('saveQuotationPaxInput');
+        if (paxInp) paxInp.value = pax;
+        if (expDate && typeof parseTravelMonthYear === 'function') {
+            const parsedMY = parseTravelMonthYear(expDate);
+            if (parsedMY) {
+                const mInp = document.getElementById('saveQuotationTravelMonthInput');
+                const yInp = document.getElementById('saveQuotationTravelYearInput');
+                if (mInp && parsedMY.month) mInp.value = parsedMY.month;
+                if (yInp && parsedMY.year) yInp.value = parsedMY.year;
+            }
+        }
 
+        closeModal('itineraryExportModal');
         executeSaveQuotation(true);
     }
 

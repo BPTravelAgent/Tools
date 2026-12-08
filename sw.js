@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v60';
+const CACHE_NAME = 'bp-tools-v61';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -9,10 +9,10 @@ const ASSETS_TO_CACHE = [
   './js/costing/costing_state.js?v=45',
   './js/costing/costing_master_db.js?v=46',
   './js/costing/costing_ui.js?v=47',
-  './js/costing/costing_itinerary_sync.js?v=48',
+  './js/costing/costing_itinerary_sync.js?v=49',
   './js/costing/costing_calculator.js?v=45',
   './js/costing/costing_presets.js?v=45',
-  './js/costing/costing_inq_hub.js?v=52',
+  './js/costing/costing_inq_hub.js?v=53',
   './js/costing/costing_sheets.js?v=52',
   './js/costing/costing_sheet_pull.js?v=1',
   './js/costing/costing_options.js?v=46',

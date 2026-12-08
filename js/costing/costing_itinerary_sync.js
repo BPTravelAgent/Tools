@@ -1353,7 +1353,28 @@
     }
 
     function launchInItineraryBuilder() {
-        const payload = buildItineraryJsonPayload();
+        const activeIdx = (Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 1)
+            ? (window.activeCostingOptionIndex || 0)
+            : 0;
+        const activeOpt = (Array.isArray(window.costingOptionsList) && window.costingOptionsList[activeIdx])
+            ? window.costingOptionsList[activeIdx]
+            : null;
+
+        const payload = buildItineraryJsonPayload(
+            (activeOpt && Array.isArray(window.costingOptionsList) && window.costingOptionsList.length > 1)
+                ? {
+                    singleOptionMode: true,
+                    optionIndex: activeIdx,
+                    optionName: activeOpt.name || `Option ${String(activeIdx + 1).padStart(2, '0')}`,
+                    optionDescription: activeOpt.diffSummary || activeOpt.description || '',
+                    cities: availableCities,
+                    tours: availableTours,
+                    transfers: availableTransfers,
+                    pricingSummary: buildCurrentPricingSummary()
+                }
+                : null
+        );
+        payload._autoLoadDirect = true;
         saveLatestCostingPrices(payload);
 
         const mixCard = document.getElementById('result_card_mix');
@@ -1407,8 +1428,12 @@
             localStorage.setItem('SLW_PENDING_COSTING_DATA', JSON.stringify(costingData));
             if (payload.inq) {
                 localStorage.setItem('SLW_ACTIVE_INQ', payload.inq);
-                localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', payload.clientName || '');
+                localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', (payload.clientName || '').trim());
                 localStorage.setItem('SLW_ACTIVE_INQ_TITLE', payload.title || '');
+                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_INDEX', String(activeIdx));
+                if (activeOpt && activeOpt.id) {
+                    localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', activeOpt.id);
+                }
             }
             localStorage.setItem('SLW_PENDING_COSTING_ITINERARY', JSON.stringify(payload));
         } catch(e) {
@@ -1416,9 +1441,12 @@
         }
 
         closeModal('itineraryExportModal');
-        showNotification("🚀 Launching Tour Itinerary Builder! You can load your preset and click 'Apply Costing Prices'.", false);
+        showNotification("🚀 Launching Tour Itinerary Builder...", false);
 
-        window.open('archives/Itinerary_Builder_App New.html', '_blank');
+        const opened = window.open('archives/Itinerary_Builder_App New.html', '_blank');
+        if (!opened) {
+            window.location.href = 'archives/Itinerary_Builder_App New.html';
+        }
     }
 
     function downloadItineraryBuilderJson() {
