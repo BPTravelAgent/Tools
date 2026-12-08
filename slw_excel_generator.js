@@ -2934,7 +2934,11 @@
             const roomSharingSuffix = isTplActive ? ' (Triple Sharing)' : '';
             const adultSuffixText = ` Per Person${roomSharingSuffix} (Minimum ${paxStr})`;
             const displayPrice = `LKR ${cardPriceVal.toLocaleString('en-US')}${adultSuffixText}`;
-            const isLiveFormulaAdult = Math.abs(cardPriceVal - (hCol.bufferAdult || 0)) <= 5;
+            const _cardOverrides = (payload.pricingAdj && payload.pricingAdj.customFinalPriceOverrides) || {};
+            const _overrideKey = hCol.key === 'h3' ? 'adult_3star' : (hCol.key === 'hMix' ? 'adult_mix' : 'adult_4star');
+            const hasAdultOverride = Number(_cardOverrides[_overrideKey]) > 0;
+            // Always link live formula to buffer row unless user set an explicit manual final price override
+            const isLiveFormulaAdult = !hasAdultOverride && (hCol.bufferAdult || 0) > 0;
             const safeAdultSuffix = adultSuffixText.replace(/"/g, '""');
 
             rPriceCard.getCell(3).value = isLiveFormulaAdult
@@ -2995,7 +2999,7 @@
                     ws.mergeCells(extraRowIdx, 3, extraRowIdx, 4);
                     const rExtraCard = ws.getRow(extraRowIdx);
                     const extraDisplay = `LKR ${extraPriceVal.toLocaleString('en-US')} ${childExtraLabel}`;
-                    const isLiveExtra = Math.abs(extraPriceVal - (hCol.bufferExtra || 0)) <= 5;
+                    const isLiveExtra = (hCol.bufferExtra || 0) > 0;
                     const safeExtraLbl = (` ${childExtraLabel}`).replace(/"/g, '""');
 
                     rExtraCard.getCell(3).value = isLiveExtra
@@ -3026,7 +3030,7 @@
                     ws.mergeCells(shareRowIdx, 3, shareRowIdx, 4);
                     const rShareCard = ws.getRow(shareRowIdx);
                     const shareDisplay = `LKR ${sharePriceVal.toLocaleString('en-US')} ${childShareLabel}`;
-                    const isLiveShare = Math.abs(sharePriceVal - (hCol.bufferShare || 0)) <= 5;
+                    const isLiveShare = (hCol.bufferShare || 0) > 0;
                     const safeShareLbl = (` ${childShareLabel}`).replace(/"/g, '""');
 
                     rShareCard.getCell(3).value = isLiveShare
