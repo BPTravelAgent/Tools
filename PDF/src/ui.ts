@@ -6,6 +6,7 @@ import {
   computeHighlightBorderColor,
 } from './annotationManager';
 import { TrueEditManager } from './trueEditManager';
+import { computeSmartTextMask, computeFallbackTightMask, type SmartMaskResult } from './smartMask';
 import { ExportEngine } from './exportEngine';
 import { fontManager, createSearchableFontPicker } from './fontManager';
 import { PageSizeNormalizerModal } from './pageSizeNormalizer';
@@ -2449,49 +2450,107 @@ export class PDFEditorUI {
           changes.push(ch);
         }
 
-      // 1. Render deleted patches FIRST (silent background whiteout masks at original coordinates)
+      // Helper to resolve or lazily compute a pixel-exact, border-safe mask for any TrueEdit change
+      const pageCanvas = document.getElementById(`pdfCanvas-${pageIdx}`) as HTMLCanvasElement | null;
+      const resolveMaskRect = (change: TrueEditTextChange): SmartMaskResult => {
+        if (
+          change.maskX !== undefined &&
+          change.maskY !== undefined &&
+          change.maskWidth !== undefined &&
+          change.maskHeight !== undefined
+        ) {
+          return {
+            maskX: change.maskX,
+            maskY: change.maskY,
+            maskWidth: change.maskWidth,
+            maskHeight: change.maskHeight,
+            backgroundColor: change.backgroundColor || '#ffffff',
+          };
+        }
+
+        const origX = change.origX !== undefined ? change.origX : change.x;
+        const origY = change.origY !== undefined ? change.origY : change.y;
+        const origW = change.origWidth !== undefined ? change.origWidth : change.width;
+        const origH = change.origHeight !== undefined ? change.origHeight : change.height;
+        const origFs = change.origFontSize ?? change.fontSize;
+
+        if (pageCanvas && pageCanvas.width > 0 && pageCanvas.height > 0) {
+          const cssW = parseFloat(pageCanvas.style.width) || pageCanvas.width;
+          const cssH = parseFloat(pageCanvas.style.height) || pageCanvas.height;
+          const pxPerPtX = (pageCanvas.width / cssW) * this.currentScale;
+          const pxPerPtY = (pageCanvas.height / cssH) * this.currentScale;
+          const computed = computeSmartTextMask(
+            pageCanvas,
+            {
+              x: origX,
+              y: origY,
+              width: origW,
+              height: origH,
+              fontSize: origFs,
+              baselineY: change.origBaselineY,
+              text: change.originalText,
+            },
+            pxPerPtX,
+            pxPerPtY
+          );
+          if (computed) {
+            this.trueEditManager.cacheMaskInfo(change.id, computed);
+            return computed;
+          }
+        }
+
+        const fallback = computeFallbackTightMask({
+          origX,
+          origY,
+          origWidth: origW,
+          origHeight: origH,
+          fontSize: origFs,
+          origBaselineY: change.origBaselineY,
+          originalText: change.originalText,
+        });
+        return {
+          ...fallback,
+          backgroundColor: change.backgroundColor || '#ffffff',
+        };
+      };
+
+      // 1. Render deleted patches FIRST (border-safe background masks at exact original ink bounds)
       for (const change of changes) {
         if (!change.deleted) continue;
         const mask = document.createElement('div');
         mask.className = 'trueedit-deleted-patch';
         mask.setAttribute('data-id', change.id);
-        const origX = change.origX !== undefined ? change.origX : change.x;
-        const origY = change.origY !== undefined ? change.origY : change.y;
-        const origW = change.origWidth !== undefined ? change.origWidth : change.width;
-        const origH = change.origHeight !== undefined ? change.origHeight : change.height;
+        const m = resolveMaskRect(change);
 
-        const padX = 3;
-        const padY = 2;
         mask.style.position = 'absolute';
         mask.style.display = 'block';
-        mask.style.backgroundColor = '#ffffff';
-        mask.style.left = `${(origX - padX) * this.currentScale}px`;
-        mask.style.top = `${(origY - padY) * this.currentScale}px`;
-        mask.style.width = `${(origW + padX * 2) * this.currentScale}px`;
-        mask.style.height = `${(origH + padY * 2) * this.currentScale}px`;
+        mask.style.backgroundColor = m.backgroundColor;
+        mask.style.left = `${m.maskX * this.currentScale}px`;
+        mask.style.top = `${m.maskY * this.currentScale}px`;
+        mask.style.width = `${m.maskWidth * this.currentScale}px`;
+        mask.style.height = `${m.maskHeight * this.currentScale}px`;
         mask.style.zIndex = '10';
         mask.style.pointerEvents = 'none';
         container.appendChild(mask);
       }
 
-      // 2. Render active modified text patches (cover-ups and replacement text)
+      // 2. Render active modified text patches:
+      //    PASS A: Border-safe original ink mask (z-index 10) at exact original coordinates
+      //    PASS B: Transparent replacement text overlay (z-index 40) so borders/lines are NEVER covered!
       for (const change of changes) {
         if (change.deleted) continue;
 
-        // If the patch was moved, keep an under-mask at original position so original PDF text remains covered
-        const wasMoved = change.origX !== undefined && change.origY !== undefined && (Math.abs(change.x - change.origX) > 1 || Math.abs(change.y - change.origY) > 1);
-        if (wasMoved && change.origX !== undefined && change.origY !== undefined) {
-          const origMask = document.createElement('div');
-          origMask.className = 'trueedit-orig-mask';
-          origMask.style.position = 'absolute';
-          origMask.style.display = 'block';
-          origMask.style.backgroundColor = '#ffffff';
-          origMask.style.left = `${(change.origX - 2) * this.currentScale}px`;
-          origMask.style.top = `${(change.origY - 2) * this.currentScale}px`;
-          origMask.style.width = `${((change.origWidth || change.width) + 4) * this.currentScale}px`;
-          origMask.style.height = `${((change.origHeight || change.height) + 4) * this.currentScale}px`;
-          container.appendChild(origMask);
-        }
+        const m = resolveMaskRect(change);
+        const origMask = document.createElement('div');
+        origMask.className = 'trueedit-orig-mask';
+        origMask.style.position = 'absolute';
+        origMask.style.display = 'block';
+        origMask.style.backgroundColor = m.backgroundColor;
+        origMask.style.left = `${m.maskX * this.currentScale}px`;
+        origMask.style.top = `${m.maskY * this.currentScale}px`;
+        origMask.style.width = `${m.maskWidth * this.currentScale}px`;
+        origMask.style.height = `${m.maskHeight * this.currentScale}px`;
+        container.appendChild(origMask);
 
         const patch = document.createElement('div');
         patch.className = 'trueedit-modified-patch';
@@ -2577,10 +2636,13 @@ export class PDFEditorUI {
 
         const textContentContainer = document.createElement('div');
         textContentContainer.className = 'trueedit-patch-content';
+        const tightLineH = change.fontSize * 1.05 * this.currentScale;
+        const interLineGap = change.fontSize * 0.2 * this.currentScale;
 
         if (change.spans && change.spans.length > 0) {
+          let lineIdx = 0;
           let currentLineDiv = document.createElement('div');
-          currentLineDiv.style.lineHeight = `${change.fontSize * 1.25 * this.currentScale}px`;
+          currentLineDiv.style.lineHeight = `${tightLineH}px`;
           currentLineDiv.style.whiteSpace = 'pre';
           currentLineDiv.style.textAlign = change.align || 'left';
 
@@ -2589,8 +2651,10 @@ export class PDFEditorUI {
             for (let p = 0; p < parts.length; p++) {
               if (p > 0) {
                 textContentContainer.appendChild(currentLineDiv);
+                lineIdx++;
                 currentLineDiv = document.createElement('div');
-                currentLineDiv.style.lineHeight = `${change.fontSize * 1.25 * this.currentScale}px`;
+                currentLineDiv.style.lineHeight = `${tightLineH}px`;
+                currentLineDiv.style.marginTop = `${interLineGap}px`;
                 currentLineDiv.style.whiteSpace = 'pre';
                 currentLineDiv.style.textAlign = change.align || 'left';
               }
@@ -2606,7 +2670,9 @@ export class PDFEditorUI {
               }
             }
           }
-          textContentContainer.appendChild(currentLineDiv);
+          if (lineIdx >= 0) {
+            textContentContainer.appendChild(currentLineDiv);
+          }
         } else {
           const lines = (change.newText || '').split('\n');
           for (let l = 0; l < lines.length; l++) {
@@ -2617,7 +2683,10 @@ export class PDFEditorUI {
             lineDiv.style.fontWeight = change.bold ? 'bold' : 'normal';
             lineDiv.style.fontStyle = change.italic ? 'italic' : 'normal';
             lineDiv.style.color = change.color || '#000000';
-            lineDiv.style.lineHeight = `${change.height * this.currentScale}px`;
+            lineDiv.style.lineHeight = `${tightLineH}px`;
+            if (l > 0) {
+              lineDiv.style.marginTop = `${interLineGap}px`;
+            }
             lineDiv.style.whiteSpace = 'pre';
             lineDiv.style.textAlign = change.align || 'left';
             textContentContainer.appendChild(lineDiv);
@@ -3565,6 +3634,15 @@ export class PDFEditorUI {
         isBold,
         isItalic
       );
+      const computeMaskInfo = (): SmartMaskResult | undefined => {
+        if (!pageCanvas || pageCanvas.width <= 0 || pageCanvas.height <= 0) return undefined;
+        const cssW = parseFloat(pageCanvas.style.width) || pageCanvas.width;
+        const cssH = parseFloat(pageCanvas.style.height) || pageCanvas.height;
+        const pxPerPtX = (pageCanvas.width / cssW) * this.currentScale;
+        const pxPerPtY = (pageCanvas.height / cssH) * this.currentScale;
+        return computeSmartTextMask(pageCanvas, item, pxPerPtX, pxPerPtY) || undefined;
+      };
+
       const isDeleted = plainText.trim().length === 0;
       this.trueEditManager.startOrUpdateEdit(
         item,
@@ -3576,7 +3654,8 @@ export class PDFEditorUI {
         isBold,
         spans,
         currentAlign,
-        isItalic
+        isItalic,
+        computeMaskInfo()
       );
       closePopover();
     };
@@ -3596,6 +3675,18 @@ export class PDFEditorUI {
     btnDelete.addEventListener('click', (e) => {
       e.stopPropagation();
       isCommitted = true;
+      let delMask: SmartMaskResult | undefined;
+      if (pageCanvas && pageCanvas.width > 0 && pageCanvas.height > 0) {
+        const cssW = parseFloat(pageCanvas.style.width) || pageCanvas.width;
+        const cssH = parseFloat(pageCanvas.style.height) || pageCanvas.height;
+        delMask =
+          computeSmartTextMask(
+            pageCanvas,
+            item,
+            (pageCanvas.width / cssW) * this.currentScale,
+            (pageCanvas.height / cssH) * this.currentScale
+          ) || undefined;
+      }
       this.trueEditManager.startOrUpdateEdit(
         item,
         '',
@@ -3606,7 +3697,8 @@ export class PDFEditorUI {
         false,
         [],
         'left',
-        false
+        false,
+        delMask
       );
       closePopover();
     });

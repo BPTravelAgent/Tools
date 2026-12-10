@@ -121,6 +121,7 @@ export interface ExtractedTextItem {
   bold?: boolean;
   pdfX?: number; // original PDF coordinate
   pdfBaselineY?: number; // original PDF baseline Y coordinate
+  baselineY?: number; // exact top-down viewport baseline Y (in PDF points)
 }
 
 export interface RichTextSpan {
@@ -156,8 +157,14 @@ export interface TrueEditTextChange {
   origY?: number;
   origWidth?: number;
   origHeight?: number;
+  origFontSize?: number;
+  origBaselineY?: number;
   origPdfX?: number;
   origPdfBaselineY?: number;
+  maskX?: number;
+  maskY?: number;
+  maskWidth?: number;
+  maskHeight?: number;
 }
 
 export interface PageMetadata {

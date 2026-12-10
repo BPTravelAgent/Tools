@@ -201,6 +201,7 @@ export class PDFManager {
         bold: isBold,
         pdfX: Math.round(pdfX * 10) / 10,
         pdfBaselineY: Math.round(pdfBaselineY * 10) / 10,
+        baselineY: Math.round(tx[5] * 100) / 100,
       });
     }
 

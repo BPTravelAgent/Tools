@@ -1,4 +1,5 @@
 import type { ExtractedTextItem, TrueEditTextChange, RichTextSpan } from './types';
+import type { SmartMaskResult } from './smartMask';
 
 export class TrueEditManager {
   private textChanges: Map<string, TrueEditTextChange> = new Map();
@@ -46,7 +47,8 @@ export class TrueEditManager {
     bold: boolean = item.bold ?? false,
     spans?: RichTextSpan[],
     align?: 'left' | 'center' | 'right',
-    italic: boolean = false
+    italic: boolean = false,
+    maskInfo?: SmartMaskResult
   ): TrueEditTextChange {
     let change = this.textChanges.get(item.id);
 
@@ -65,7 +67,7 @@ export class TrueEditManager {
         fontSize: fontSize,
         fontFamily: fontFamily,
         color: color,
-        backgroundColor: '#ffffff',
+        backgroundColor: maskInfo?.backgroundColor || '#ffffff',
         bold: bold,
         italic: italic,
         deleted: deleted,
@@ -75,8 +77,14 @@ export class TrueEditManager {
         origY: item.y,
         origWidth: item.width,
         origHeight: item.height,
+        origFontSize: item.fontSize,
+        origBaselineY: item.baselineY,
         origPdfX: item.pdfX,
         origPdfBaselineY: item.pdfBaselineY,
+        maskX: maskInfo?.maskX,
+        maskY: maskInfo?.maskY,
+        maskWidth: maskInfo?.maskWidth,
+        maskHeight: maskInfo?.maskHeight,
       };
     } else {
       change.newText = deleted ? '' : newText;
@@ -92,13 +100,35 @@ export class TrueEditManager {
       if (change.origY === undefined) change.origY = item.y;
       if (change.origWidth === undefined) change.origWidth = item.width;
       if (change.origHeight === undefined) change.origHeight = item.height;
+      if (change.origFontSize === undefined) change.origFontSize = item.fontSize;
+      if (change.origBaselineY === undefined) change.origBaselineY = item.baselineY;
       if (change.origPdfX === undefined) change.origPdfX = item.pdfX;
       if (change.origPdfBaselineY === undefined) change.origPdfBaselineY = item.pdfBaselineY;
+      if (maskInfo && change.maskX === undefined) {
+        change.maskX = maskInfo.maskX;
+        change.maskY = maskInfo.maskY;
+        change.maskWidth = maskInfo.maskWidth;
+        change.maskHeight = maskInfo.maskHeight;
+        change.backgroundColor = maskInfo.backgroundColor;
+      }
     }
 
     this.textChanges.set(item.id, change);
     this.notify();
     return change;
+  }
+
+  /**
+   * Lazily caches pixel-analyzed mask geometry on an existing change without re-triggering notify().
+   */
+  cacheMaskInfo(id: string, maskInfo: SmartMaskResult) {
+    const change = this.textChanges.get(id);
+    if (!change) return;
+    change.maskX = maskInfo.maskX;
+    change.maskY = maskInfo.maskY;
+    change.maskWidth = maskInfo.maskWidth;
+    change.maskHeight = maskInfo.maskHeight;
+    change.backgroundColor = maskInfo.backgroundColor;
   }
 
   updatePosition(id: string, x: number, y: number, pdfX?: number, pdfBaselineY?: number) {

@@ -20,6 +20,11 @@ import {
   computeEffectiveHighlightColor,
   computeHighlightBorderColor,
 } from './annotationManager';
+import {
+  computeSmartTextMask,
+  computeFallbackPdfDescenderAscender,
+  computeFallbackTightMask,
+} from './smartMask';
 import type { PDFManager } from './pdfManager';
 import type { AnnotationManager } from './annotationManager';
 import type { TrueEditManager } from './trueEditManager';
@@ -502,36 +507,98 @@ export class ExportEngine {
       // 1. Apply TrueEdit changes for this page (Pro Mode)
       const trueEditChanges = trueEditManager.getChangesForPage(meta.pageIndex);
 
-      // PASS 1: Draw whiteout masks to cleanly erase original text in PDF
+      // PASS 1: Draw border-safe background masks to cleanly erase original text in PDF
+      const livePageCanvas =
+        typeof document !== 'undefined'
+          ? (document.getElementById(`pdfCanvas-${meta.pageIndex}`) as HTMLCanvasElement | null)
+          : null;
+      const effPageSize = pdfManager.getEffectivePageSize(meta.pageIndex);
+
       for (const change of trueEditChanges) {
+        const origFs = change.origFontSize ?? change.fontSize;
+        const origTopX = change.origX ?? change.x;
+        const origTopY = change.origY ?? change.y;
+        const origWidth = change.origWidth ?? change.width;
+        const origHeight = change.origHeight ?? change.height;
+        const origBaseTopDown = change.origBaselineY ?? origTopY + origFs * 0.88;
+
         const origBaseY = change.origPdfBaselineY !== undefined
           ? change.origPdfBaselineY
           : (change.pdfBaselineY !== undefined
               ? change.pdfBaselineY
-              : pageHeight - (change.origY ?? change.y) - change.fontSize * 0.85);
-        const origX = change.origPdfX !== undefined
+              : pageHeight - origBaseTopDown);
+        const origPdfX = change.origPdfX !== undefined
           ? change.origPdfX
-          : (change.pdfX !== undefined ? change.pdfX : (change.origX ?? change.x));
-        const origWidth = change.origWidth ?? change.width;
+          : (change.pdfX !== undefined ? change.pdfX : origTopX);
 
-        const wasMoved = change.origX !== undefined && change.origY !== undefined && (Math.abs(change.x - change.origX) > 1 || Math.abs(change.y - change.origY) > 1);
+        let resolvedMaskX = change.maskX;
+        let resolvedMaskY = change.maskY;
+        let resolvedMaskW = change.maskWidth;
+        let resolvedMaskH = change.maskHeight;
+        let resolvedBgHex = change.backgroundColor || '#ffffff';
 
-        // Precise typographic metrics:
-        // Descenders ('g', 'j', 'p', 'q', 'y', commas, serifs, underlines) can reach 0.28-0.35 * fontSize below baseline.
-        // We set descender to Math.max(3.2, change.fontSize * 0.36) so 100% of the old text bottom is erased cleanly without leaving any faint line or remnant!
-        // Ascenders ('b', 'd', 'h', 'k', 'l', capitals) reach 0.72-0.78 * fontSize above baseline.
-        // Setting ascender to Math.max(5.5, change.fontSize * 0.80) ensures maskTop = origBaseY + ascender stays safely below the gray table header!
-        const descender = Math.max(3.2, change.fontSize * 0.36);
-        const ascender = Math.max(5.5, change.fontSize * 0.80);
-        const maskHeight = ascender + descender;
-        const maskY = origBaseY - descender;
-        const padX = 2.0;
-        const maskX = Math.max(0, origX - padX);
-        const maskWidth = Math.max(10, origWidth + padX * 2);
+        // If mask was not cached yet, compute border-safe mask from live rendered canvas if available
+        if (
+          resolvedMaskX === undefined &&
+          livePageCanvas &&
+          livePageCanvas.width > 4 &&
+          livePageCanvas.height > 4 &&
+          effPageSize.width > 0 &&
+          effPageSize.height > 0
+        ) {
+          const smart = computeSmartTextMask(
+            livePageCanvas,
+            {
+              x: origTopX,
+              y: origTopY,
+              width: origWidth,
+              height: origHeight,
+              fontSize: origFs,
+              baselineY: change.origBaselineY,
+              text: change.originalText,
+            },
+            livePageCanvas.width / effPageSize.width,
+            livePageCanvas.height / effPageSize.height
+          );
+          if (smart) {
+            resolvedMaskX = smart.maskX;
+            resolvedMaskY = smart.maskY;
+            resolvedMaskW = smart.maskWidth;
+            resolvedMaskH = smart.maskHeight;
+            resolvedBgHex = smart.backgroundColor;
+          }
+        }
 
-        const bgColor = hexToRgb(change.backgroundColor || '#ffffff');
+        let maskX: number;
+        let maskY: number;
+        let maskWidth: number;
+        let maskHeight: number;
 
-        // Erase original text at its original position
+        if (
+          resolvedMaskX !== undefined &&
+          resolvedMaskY !== undefined &&
+          resolvedMaskW !== undefined &&
+          resolvedMaskH !== undefined
+        ) {
+          // Map top-down viewport smart mask cleanly into PDF bottom-up user space via baseline & X deltas
+          const belowBase = resolvedMaskY + resolvedMaskH - origBaseTopDown;
+          maskX = Math.max(0, origPdfX + (resolvedMaskX - origTopX));
+          maskY = origBaseY - belowBase;
+          maskWidth = Math.max(2, resolvedMaskW);
+          maskHeight = Math.max(2, resolvedMaskH);
+        } else {
+          // Tight character-aware fallback (never over-extends into table borders)
+          const { ascender, descender } = computeFallbackPdfDescenderAscender(origFs, change.originalText);
+          const padX = 0.8;
+          maskX = Math.max(0, origPdfX - padX);
+          maskY = origBaseY - descender;
+          maskWidth = Math.max(6, origWidth + padX * 2);
+          maskHeight = ascender + descender;
+        }
+
+        const bgColor = hexToRgb(resolvedBgHex);
+
+        // Erase ONLY the original text at its exact border-safe position (replacement text is transparent)
         newPage.drawRectangle({
           x: maskX,
           y: maskY,
@@ -539,42 +606,6 @@ export class ExportEngine {
           height: maskHeight,
           color: rgb(bgColor.r, bgColor.g, bgColor.b),
         });
-
-        // If not moved and has new multiline text, also mask the expanded area under it
-        if (!wasMoved && !change.deleted && change.newText.trim().length > 0) {
-          const rawLines = (change.newText || '').split('\n');
-          const numLines = Math.max(1, rawLines.length);
-          if (numLines > 1) {
-            const lineHeight = change.fontSize * 1.25;
-            const fullMaskHeight = maskHeight + (numLines - 1) * lineHeight;
-            const fullMaskY = origBaseY - descender - (numLines - 1) * lineHeight;
-            newPage.drawRectangle({
-              x: maskX,
-              y: fullMaskY,
-              width: maskWidth,
-              height: fullMaskHeight,
-              color: rgb(bgColor.r, bgColor.g, bgColor.b),
-            });
-          }
-        }
-
-        // If moved, also mask the area at the new target position so it sits cleanly
-        if (wasMoved && !change.deleted && change.newText.trim().length > 0) {
-          const targetBaselineY = change.pdfBaselineY !== undefined
-            ? change.pdfBaselineY
-            : pageHeight - change.y - change.fontSize * 0.85;
-          const targetX = change.pdfX !== undefined ? change.pdfX : change.x;
-          const newMaskX = Math.max(0, targetX - padX);
-          const newMaskY = targetBaselineY - descender;
-          const newMaskWidth = Math.max(10, (change.width || origWidth) + padX * 2);
-          newPage.drawRectangle({
-            x: newMaskX,
-            y: newMaskY,
-            width: newMaskWidth,
-            height: maskHeight,
-            color: rgb(bgColor.r, bgColor.g, bgColor.b),
-          });
-        }
       }
 
       // PASS 2: Draw replacement text for active (non-deleted) TrueEdit changes
@@ -1324,43 +1355,77 @@ export class ExportEngine {
       // 1. Draw TrueEdit text changes (whiteout backgrounds and replacement text)
       const trueEditChanges = trueEditManager.getChangesForPage(pageIndex);
 
-      // Pass 1: Whiteout masks over original positions (with full ascender/descender coverage)
-      for (const change of trueEditChanges) {
+      // Pass 1: Border-safe background masks over original text positions
+      // Compute any missing masks BEFORE painting onto the canvas so every mask inspects original PDF pixels
+      const computedMasks = trueEditChanges.map((change) => {
+        if (
+          change.maskX !== undefined &&
+          change.maskY !== undefined &&
+          change.maskWidth !== undefined &&
+          change.maskHeight !== undefined
+        ) {
+          return {
+            maskX: change.maskX,
+            maskY: change.maskY,
+            maskWidth: change.maskWidth,
+            maskHeight: change.maskHeight,
+            backgroundColor: change.backgroundColor || '#ffffff',
+          };
+        }
         const origX = change.origX ?? change.x;
         const origY = change.origY ?? change.y;
         const origW = change.origWidth ?? change.width;
         const origH = change.origHeight ?? change.height;
-        const padX = 2.5;
-        const padY = Math.max(2, change.fontSize * 0.18);
+        const origFs = change.origFontSize ?? change.fontSize;
 
-        ctx.fillStyle = change.backgroundColor || '#ffffff';
-        ctx.fillRect(
-          Math.max(0, origX - padX) * drawScale,
-          Math.max(0, origY - padY) * drawScale,
-          (origW + padX * 2) * drawScale,
-          (origH + padY * 2) * drawScale
+        const smart = computeSmartTextMask(
+          canvas,
+          {
+            x: origX,
+            y: origY,
+            width: origW,
+            height: origH,
+            fontSize: origFs,
+            baselineY: change.origBaselineY,
+            text: change.originalText,
+          },
+          drawScale,
+          drawScale
         );
+        if (smart) return smart;
 
-        const wasMoved =
-          change.origX !== undefined &&
-          change.origY !== undefined &&
-          (Math.abs(change.x - change.origX) > 1 || Math.abs(change.y - change.origY) > 1);
-        if (wasMoved && !change.deleted && change.newText.trim().length > 0) {
-          ctx.fillRect(
-            Math.max(0, change.x - padX) * drawScale,
-            Math.max(0, change.y - padY) * drawScale,
-            ((change.width || origW) + padX * 2) * drawScale,
-            (origH + padY * 2) * drawScale
-          );
-        }
+        const fb = computeFallbackTightMask({
+          origX,
+          origY,
+          origWidth: origW,
+          origHeight: origH,
+          fontSize: origFs,
+          origBaselineY: change.origBaselineY,
+          originalText: change.originalText,
+        });
+        return { ...fb, backgroundColor: change.backgroundColor || '#ffffff' };
+      });
+
+      for (const m of computedMasks) {
+        ctx.fillStyle = m.backgroundColor;
+        ctx.fillRect(
+          m.maskX * drawScale,
+          m.maskY * drawScale,
+          m.maskWidth * drawScale,
+          m.maskHeight * drawScale
+        );
       }
 
-      // Pass 2: Replacement text
+      // Pass 2: Replacement text (baseline-aligned to original PDF baseline)
       for (const change of trueEditChanges) {
         if (change.deleted || !change.newText || change.newText.trim().length === 0) continue;
 
-        ctx.textBaseline = 'top';
+        ctx.textBaseline = 'alphabetic';
         const lineHeight = change.fontSize * 1.25;
+        const firstBaselineY =
+          change.origBaselineY !== undefined && change.origY !== undefined
+            ? change.origBaselineY + (change.y - change.origY)
+            : change.y + change.fontSize * 0.88;
 
         if (change.spans && change.spans.length > 0) {
           // Group spans into lines split by newline
@@ -1387,12 +1452,12 @@ export class ExportEngine {
             if (change.align === 'center') curX += Math.max(0, (boxW - lineW) / 2);
             else if (change.align === 'right') curX += Math.max(0, boxW - lineW);
 
-            const lineY = (change.y + lIdx * lineHeight) * drawScale;
+            const lineBaseY = (firstBaselineY + lIdx * lineHeight) * drawScale;
             for (const sp of lSpans) {
               const spSize = (sp.fontSize || change.fontSize || 12) * drawScale;
               ctx.font = `${sp.bold ? 'bold ' : ''}${sp.italic ? 'italic ' : ''}${spSize}px "${sp.fontFamily || change.fontFamily || 'DM Sans'}", sans-serif`;
               ctx.fillStyle = sp.color || change.color || '#000000';
-              ctx.fillText(sp.text, curX, lineY);
+              ctx.fillText(sp.text, curX, lineBaseY);
               curX += ctx.measureText(sp.text).width;
             }
           });
@@ -1406,7 +1471,7 @@ export class ExportEngine {
             let curX = change.x * drawScale;
             if (change.align === 'center') curX += Math.max(0, (boxW - lineW) / 2);
             else if (change.align === 'right') curX += Math.max(0, boxW - lineW);
-            ctx.fillText(rl, curX, (change.y + lIdx * lineHeight) * drawScale);
+            ctx.fillText(rl, curX, (firstBaselineY + lIdx * lineHeight) * drawScale);
           });
         }
       }

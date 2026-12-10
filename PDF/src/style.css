@@ -1156,7 +1156,7 @@ input[type="range"] {
 
 .trueedit-modified-patch {
   position: absolute;
-  background-color: #ffffff;
+  background-color: transparent;
   color: #000000;
   border: none;
   outline: none;
@@ -1231,7 +1231,6 @@ input[type="range"] {
 
 .trueedit-orig-mask {
   position: absolute;
-  background-color: #ffffff !important;
   pointer-events: none !important;
   border: none !important;
   outline: none !important;
