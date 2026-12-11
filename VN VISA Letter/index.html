@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Vietnam VISA Form (NA1) — BP Travel Tools</title>
+  <link rel="icon" type="image/png" href="../Dp/Image.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Exact Metric-Identical Serif Fonts (Tinos = 1:1 Times New Roman metrics + Full Vietnamese Unicode) -->
+  <style>
+    @font-face {
+      font-family: 'NA1Serif';
+      src: url('./fonts/Tinos-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'NA1Serif';
+      src: url('./fonts/Tinos-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'NA1Serif';
+      src: url('./fonts/Tinos-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+      font-display: block;
+    }
+
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-header: #0f291e;
+      --border: #e2e8f0;
+      --border-focus: #1e7829;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --brand-green: #1e7829;
+      --brand-green-light: #e8f7eb;
+      --brand-gold: #f59e0b;
+      --vn-red: #b91c1c;
+      --vn-red-soft: #fef2f2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-page: 0 12px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ═══════════ TOP HEADER ═══════════ */
+    .top-header {
+      background: linear-gradient(135deg, #0b2217 0%, #164e27 60%, #1e7829 100%);
+      color: #ffffff;
+      height: 58px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-portal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .back-portal-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .vn-flag-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #da251d;
+      color: #ffff00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .title-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .title-text span {
+      font-size: 11.5px;
+      color: #bbf7d0;
+      display: block;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .hdr-btn.btn-scan {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+    }
+    .hdr-btn.btn-scan:hover {
+      background: rgba(251, 191, 36, 0.3);
+    }
+    .hdr-btn.btn-pdf {
+      background: #ffb800;
+      border-color: #ffb800;
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 3px 12px rgba(255, 184, 0, 0.32);
+    }
+    .hdr-btn.btn-pdf:hover {
+      background: #ffc933;
+      transform: translateY(-1px);
+    }
+    .hdr-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* ═══════════ BATCH PASSENGER QUEUE BAR ═══════════ */
+    .batch-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .batch-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex: 1;
+      padding-bottom: 2px;
+    }
+
+    .batch-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .pax-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .pax-pill:hover {
+      border-color: var(--brand-green);
+      color: var(--brand-green);
+    }
+    .pax-pill.active {
+      background: var(--brand-green-light);
+      border-color: var(--brand-green);
+      color: var(--brand-green);
+      font-weight: 700;
+    }
+    .pax-pill .del-pax {
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 1px 3px;
+      border-radius: 50%;
+    }
+    .pax-pill .del-pax:hover {
+      color: #dc2626;
+      background: rgba(220, 38, 38, 0.12);
+    }
+
+    .batch-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .mini-btn:hover {
+      border-color: var(--brand-green);
+      color: var(--brand-green);
+      background: #f8fafc;
+    }
+    .mini-btn.green {
+      background: var(--brand-green);
+      border-color: var(--brand-green);
+      color: #ffffff;
+    }
+    .mini-btn.green:hover {
+      background: #166020;
+      color: #ffffff;
+    }
+
+    /* ═══════════ SPLIT WORKSPACE ═══════════ */
+    .workspace {
+      display: grid;
+      grid-template-columns: 490px 1fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ═══════════ LEFT FORM EDITOR ═══════════ */
+    .form-panel {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .form-quick-bar {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sec-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .sec-header {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sec-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-num {
+      background: var(--brand-green);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .sec-toggle-icon {
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+    .sec-card.collapsed .sec-body {
+      display: none;
+    }
+    .sec-card.collapsed .sec-header {
+      border-bottom: none;
+    }
+    .sec-card.collapsed .sec-toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .sec-body {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field-row.cols-3 {
+      grid-template-columns: 1fr 1fr 1.3fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .field label .vi-hint {
+      font-weight: 400;
+      color: #94a3b8;
+      font-size: 10.5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(30, 120, 41, 0.12);
+    }
+    .field input::placeholder,
+    .field textarea::placeholder {
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 54px;
+      line-height: 1.4;
+    }
+    .uppercase-input {
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Interactive Black & White Tick Checkbox Cards */
+    .tick-box-group {
+      display: flex;
+      gap: 8px;
+    }
+    .tick-option {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ffffff;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .tick-option:hover {
+      border-color: #64748b;
+    }
+    .tick-option.checked {
+      border-color: #0f172a;
+      background: #f8fafc;
+      box-shadow: inset 0 0 0 1px #0f172a;
+    }
+    .tick-square {
+      width: 18px;
+      height: 18px;
+      border: 1.8px solid #000000;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #000000;
+      flex-shrink: 0;
+    }
+    .tick-option span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    /* Quick chips */
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      background: var(--brand-green-light);
+      color: var(--brand-green);
+      border-color: rgba(30, 120, 41, 0.3);
+    }
+
+    /* Date input with hidden native date picker helper */
+    .date-combo {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .date-combo input[type="text"] {
+      padding-right: 32px;
+    }
+    .date-picker-trigger {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+    .date-picker-trigger:hover {
+      color: var(--brand-green);
+      background: #f1f5f9;
+    }
+    .hidden-date-picker {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Dynamic sub-rows (Family members / Children) */
+    .dyn-row-card {
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 9px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .dyn-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .btn-remove-row {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* ═══════════ RIGHT LIVE A4 PREVIEW ═══════════ */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      background: #cbd5e1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .preview-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bw-badge {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #64748b;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .zoom-btn:hover, .zoom-btn.active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .a4-page-wrapper {
+      background: #ffffff;
+      box-shadow: var(--shadow-page);
+      position: relative;
+      flex-shrink: 0;
+      transition: width 0.15s ease, height 0.15s ease;
+    }
+
+    .page-tag {
+      position: absolute;
+      top: 8px;
+      right: -68px;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .a4-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+    }
+    .a4-svg .svg-cb-hit {
+      cursor: pointer;
+    }
+    .a4-svg .svg-cb-hit:hover rect.cb-box {
+      stroke-width: 1.3;
+    }
+
+    /* ═══════════ PASSPORT SCAN / MRZ MODAL ═══════════ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 90vh;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .modal-tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .modal-tab-btn.active {
+      background: var(--brand-green);
+      color: #ffffff;
+      border-color: var(--brand-green);
+    }
+    .scanner-iframe-wrap {
+      width: 100%;
+      height: 68vh;
+      min-height: 460px;
+      background: #f8fafc;
+    }
+    .scanner-iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Item 12 Visual Placement Cards */
+    .placement-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .placement-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .placement-card:hover {
+      border-color: #64748b;
+    }
+    .placement-card.active {
+      border-color: var(--brand-green);
+      background: #f0fdf4;
+      box-shadow: inset 0 0 0 1px var(--brand-green);
+    }
+    .placement-card .pc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .placement-card .pc-code {
+      font-family: 'NA1Serif', 'Times New Roman', serif;
+      font-size: 11.5px;
+      color: #334155;
+      background: rgba(255,255,255,0.85);
+      border: 1px dashed #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 6px;
+      line-height: 1.3;
+    }
+    .validity-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .validity-pill.ok {
+      display: flex;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .validity-pill.warn {
+      display: flex;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      background: #0f291e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .scan-dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 22px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scan-dropzone:hover, .scan-dropzone.dragover {
+      border-color: var(--brand-green);
+      background: var(--brand-green-light);
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      z-index: 500;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .form-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .form-scroll {
+        max-height: none;
+      }
+      .preview-scroll {
+        min-height: 700px;
+      }
+      .top-header {
+        height: auto;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+      .header-actions {
+        flex-wrap: wrap;
+      }
+      .page-tag {
+        display: none;
+      }
+    }
+
+    /* ═══════════ EXACT A4 DIRECT PRINT MODE ═══════════ */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .top-header,
+      .batch-bar,
+      .form-panel,
+      .preview-toolbar,
+      .page-tag,
+      .modal-backdrop,
+      .toast-msg {
+        display: none !important;
+      }
+      .workspace,
+      .preview-panel,
+      .preview-scroll {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .a4-page-wrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-page-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════ TOP HEADER ═══════════ -->
+  <header class="top-header">
+    <div class="brand-left">
+      <a href="../index.html" class="back-portal-btn" title="Back to BP Travel Tools">
+        <i class="fas fa-arrow-left"></i> BP Tools
+      </a>
+      <div class="title-group">
+        <div class="vn-flag-badge"><i class="fas fa-star"></i></div>
+        <div class="title-text">
+          <h1>Vietnam VISA Form — Mẫu NA1</h1>
+          <span>Official Black &amp; White Bold Filler • Exact A4 Vector PDF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="hdr-btn btn-scan" onclick="openPassportModal()" title="Auto-fill from Passport Image, PDF, or MRZ Text">
+        <i class="fas fa-passport"></i> Scan / Paste Passport
+      </button>
+      <button type="button" class="hdr-btn" onclick="loadSampleData()" title="Load NA1-Sample customer details">
+        <i class="fas fa-flask"></i> Load Sample
+      </button>
+      <button type="button" class="hdr-btn" onclick="newPaxKeepTour()" title="Clear personal fields but keep common tour, hotel &amp; sponsor details">
+        <i class="fas fa-user-plus"></i> Next Pax (Keep Tour)
+      </button>
+      <button type="button" class="hdr-btn" onclick="resetAllBlank()" title="Clear entire form to blank NA1">
+        <i class="fas fa-eraser"></i> Clear All
+      </button>
+      <button type="button" class="hdr-btn" onclick="window.print()" title="Print A4 Form directly">
+        <i class="fas fa-print"></i> Print
+      </button>
+      <button type="button" class="hdr-btn btn-pdf" id="btn-download-pdf" onclick="downloadCurrentPDF()">
+        <i class="fas fa-file-pdf"></i> Download PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════ MULTI-PASSENGER BATCH BAR ═══════════ -->
+  <div class="batch-bar">
+    <div class="batch-left" id="batch-pills-container">
+      <span class="batch-label"><i class="fas fa-users"></i> Group Queue (<span id="batch-count">0</span>):</span>
+      <span style="font-size:12px; color:#94a3b8;">Save passengers here to export a whole family/group at once.</span>
+    </div>
+    <div class="batch-actions">
+      <button type="button" class="mini-btn green" onclick="saveCurrentToBatch()" title="Save current passenger to group queue">
+        <i class="fas fa-plus-circle"></i> Save Pax to Queue
+      </button>
+      <button type="button" class="mini-btn" id="btn-batch-pdf" onclick="downloadBatchMergedPDF()" style="display:none;" title="Download all queued passengers in one combined PDF">
+        <i class="fas fa-layer-group"></i> Download All Queue PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN WORKSPACE ═══════════ -->
+  <div class="workspace">
+
+    <!-- LEFT: FILLING FORM -->
+    <aside class="form-panel">
+      <div class="form-quick-bar">
+        <div style="font-size:12px; font-weight:700; color:#1e293b;">
+          <i class="fas fa-pen-nib" style="color:var(--brand-green);"></i> Fill Customer Details
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="mini-btn" onclick="applySriLankanDefaults()" title="Pre-fill Sri Lankan nationality, Sri Lanka authority, Travel Purpose &amp; Single Visa">
+            <i class="fas fa-magic" style="color:var(--brand-green);"></i> Sri Lankan Tour Defaults
+          </button>
+        </div>
+      </div>
+
+      <div class="form-scroll">
+
+        <!-- SECTION 1: PERSONAL DETAILS (1 - 10) -->
+        <div class="sec-card" id="sec-personal">
+          <div class="sec-header" onclick="toggleSection('sec-personal')">
+            <h2><span class="sec-num">1–10</span> Applicant Personal Details</h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div class="field">
+              <label>
+                <span>1. Full Name (in CAPITAL LETTERS)</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="chip" onclick="swapNameOrder()" title="Flip Surname ↔ Given Names order">⇄ Swap Surname/Given</span>
+                  <span class="vi-hint">Họ tên (chữ in hoa)</span>
+                </span>
+              </label>
+              <textarea id="f-fullName" class="uppercase-input" rows="2" placeholder="e.g. SITTA BRAHMANA HERATH MUDIYANSELAGE WALAWWE BUDDIKA..."></textarea>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>2. Sex (Tick ✓)</span><span class="vi-hint">Giới tính</span></label>
+                <div class="tick-box-group">
+                  <div class="tick-option" id="cb-sex-M" onclick="toggleSex('M')">
+                    <div class="tick-square" id="sq-sex-M"></div>
+                    <span>Nam (Male)</span>
+                  </div>
+                  <div class="tick-option" id="cb-sex-F" onclick="toggleSex('F')">
+                    <div class="tick-square" id="sq-sex-F"></div>
+                    <span>Nữ (Female)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>
+                  <span>3. Date of Birth (D / M / Y)</span>
+                  <input type="date" id="picker-dob" style="border:none;background:transparent;font-size:11px;color:#1e7829;cursor:pointer;width:22px;padding:0;" title="Pick from calendar" onchange="applyDobPicker(this.value)">
+                </label>
+                <div class="field-row cols-3" style="gap:5px;">
+                  <input type="text" id="f-dobDay" maxlength="2" placeholder="DD" style="text-align:center;">
+                  <input type="text" id="f-dobMonth" maxlength="2" placeholder="MM" style="text-align:center;">
+                  <input type="text" id="f-dobYear" maxlength="4" placeholder="YYYY" style="text-align:center;">
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>4. Place of Birth</span><span class="vi-hint">Nơi sinh</span></label>
+              <input type="text" id="f-placeOfBirth" placeholder="e.g. Colombo / Kurunegala / Kandy">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>5. Nationality at Birth</span><span class="vi-hint">Quốc tịch gốc</span></label>
+                <input type="text" id="f-nationalityAtBirth" placeholder="e.g. Sri Lankan">
+              </div>
+              <div class="field">
+                <label>
+                  <span>6. Current Nationality</span>
+                  <span class="chip" onclick="copyField('f-nationalityAtBirth','f-currentNationality')" title="Copy from 5">Same as 5</span>
+                </label>
+                <input type="text" id="f-currentNationality" placeholder="e.g. Sri Lankan">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>7. Religion</span><span class="vi-hint">Tôn giáo</span></label>
+                <input type="text" id="f-religion" placeholder="e.g. Buddhism">
+                <div class="chip-bar">
+                  <span class="chip" onclick="setFieldVal('f-religion','Buddhism')">Buddhism</span>
+                  <span class="chip" onclick="setFieldVal('f-religion','Hinduism')">Hinduism</span>
+                  <span class="chip" onclick="setFieldVal('f-religion','Islam')">Islam</span>
+                  <span class="chip" onclick="setFieldVal('f-religion','Christianity')">Christianity</span>
+                  <span class="chip" onclick="setFieldVal('f-religion','None')">None</span>
+                </div>
+              </div>
+              <div class="field">
+                <label><span>8. Occupation</span><span class="vi-hint">Nghề nghiệp</span></label>
+                <input type="text" id="f-occupation" placeholder="e.g. Director / Businessman">
+                <div class="chip-bar">
+                  <span class="chip" onclick="setFieldVal('f-occupation','Director')">Director</span>
+                  <span class="chip" onclick="setFieldVal('f-occupation','Businessman')">Businessman</span>
+                  <span class="chip" onclick="setFieldVal('f-occupation','Housewife')">Housewife</span>
+                  <span class="chip" onclick="setFieldVal('f-occupation','Student')">Student</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>9. Employer &amp; Business Address</span><span class="vi-hint">Nơi làm việc</span></label>
+              <input type="text" id="f-employerAddress" placeholder="e.g. Auto Harbour (pvt) ltd- 187, Puttalam Road, Kurunegala.">
+            </div>
+
+            <div class="field">
+              <label><span>10. Permanent Residential Address (Line 1)</span><span class="vi-hint">Địa chỉ thường trú</span></label>
+              <input type="text" id="f-permanentAddress1" placeholder="e.g. No 05, Lake Round, Bamunugedara Road,">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>10b. City / Address Line 2</span></label>
+                <input type="text" id="f-permanentAddress2" placeholder="e.g. Kurunegala.">
+              </div>
+              <div class="field">
+                <label><span>Telephone / Email</span><span class="vi-hint">Số ĐT/Email</span></label>
+                <input type="text" id="f-phoneEmail" placeholder="e.g. +94 718322290">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: FAMILY MEMBERS TABLE (11 - OPTIONAL) -->
+        <div class="sec-card collapsed" id="sec-family">
+          <div class="sec-header" onclick="toggleSection('sec-family')">
+            <h2><span class="sec-num">11</span> Family Members Table <span style="font-size:11px;font-weight:500;color:#64748b;">(Optional • Max 7)</span></h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div id="family-rows-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <button type="button" class="mini-btn" onclick="addFamilyMemberRow()">
+              <i class="fas fa-plus"></i> Add Family Member Row
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 3: PASSPORT DETAILS (12 - 13) -->
+        <div class="sec-card" id="sec-passport">
+          <div class="sec-header" onclick="toggleSection('sec-passport')">
+            <h2><span class="sec-num">12–13</span> Passport &amp; Previous Entry</h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div class="field-row">
+              <div class="field">
+                <label><span>12. Passport Number</span><span class="vi-hint">Hộ chiếu số</span></label>
+                <input type="text" id="f-passportNo" class="uppercase-input" placeholder="e.g. P1295555">
+              </div>
+              <div class="field">
+                <label><span>Passport Type (4)</span><span class="vi-hint">Loại (4)</span></label>
+                <input type="text" id="f-passportType" placeholder="e.g. Ordinary (or leave blank)">
+                <div class="chip-bar">
+                  <span class="chip" onclick="setFieldVal('f-passportType','Ordinary')">Ordinary</span>
+                  <span class="chip" onclick="setFieldVal('f-passportType','Official')">Official</span>
+                  <span class="chip" onclick="setFieldVal('f-passportType','')">Blank (Dots)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                <span>Item 12 Format Mode (Official vs NA1-Sample)</span>
+                <span class="vi-hint">Click to switch live</span>
+              </label>
+              <input type="hidden" id="f-passportPlacement" value="official">
+              <div class="placement-cards">
+                <div class="placement-card active" id="pcard-official" onclick="setPassportPlacement('official')">
+                  <div class="pc-title">
+                    <span><i class="fas fa-check-circle" style="color:var(--brand-green);"></i> Official NA1</span>
+                    <span style="font-size:9.5px;background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;">Recommended</span>
+                  </div>
+                  <div class="pc-code">số: <b id="pc-off-no">P1295555</b> loại<br>(4): <b id="pc-off-ty">Ordinary</b></div>
+                </div>
+                <div class="placement-card" id="pcard-sample" onclick="setPassportPlacement('sample')">
+                  <div class="pc-title">
+                    <span><i class="fas fa-file-pdf" style="color:#b91c1c;"></i> NA1-Sample Style</span>
+                    <span style="font-size:9.5px;background:#f1f5f9;color:#475569;padding:1px 5px;border-radius:4px;">Sample PDF</span>
+                  </div>
+                  <div class="pc-code">số: ………….. loại<br>(4): <b id="pc-smp-no">P1295555</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>Issuing Authority</span><span class="vi-hint">Cơ quan cấp</span></label>
+                <input type="text" id="f-issuingAuthority" placeholder="e.g. Sri Lanka">
+              </div>
+              <div class="field">
+                <label><span>Expiry Date (DD/MM/YYYY)</span><span class="vi-hint">Có giá trị đến</span></label>
+                <div class="date-combo">
+                  <input type="text" id="f-expiryDate" placeholder="DD/MM/YYYY" maxlength="10">
+                  <span class="date-picker-trigger"><i class="far fa-calendar-alt"></i></span>
+                  <input type="date" class="hidden-date-picker" onchange="applyFormattedDate('f-expiryDate', this.value)">
+                </div>
+              </div>
+            </div>
+            <div class="validity-pill" id="passport-validity-pill"></div>
+
+            <div class="field">
+              <label><span>13. Previous Entry into Viet Nam (if any)</span><span class="vi-hint">Optional</span></label>
+              <input type="text" id="f-previousEntry" placeholder="Leave empty to keep dotted line">
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: VIETNAM TRIP, HOTEL & SPONSOR (14 - 17) -->
+        <div class="sec-card" id="sec-trip">
+          <div class="sec-header" onclick="toggleSection('sec-trip')">
+            <h2><span class="sec-num">14–17</span> Vietnam Entry, Hotel &amp; Sponsor</h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div class="field-row">
+              <div class="field">
+                <label><span>14. Intended Entry Date</span><span class="vi-hint">DD/MM/YYYY</span></label>
+                <div class="date-combo">
+                  <input type="text" id="f-intendedEntryDate" placeholder="e.g. 02/11/2026" maxlength="10">
+                  <span class="date-picker-trigger"><i class="far fa-calendar-alt"></i></span>
+                  <input type="date" class="hidden-date-picker" onchange="applyFormattedDate('f-intendedEntryDate', this.value)">
+                </div>
+              </div>
+              <div class="field">
+                <label>
+                  <span>Length of Stay (Days)</span>
+                  <span class="chip" onclick="syncVisaDatesFromTrip()" title="Copy Entry + Stay Days to Item 19 Visa Validity">Sync → 19</span>
+                </label>
+                <input type="text" id="f-intendedStayDays" placeholder="e.g. 12">
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>15. Purpose of Entry</span><span class="vi-hint">Mục đích nhập cảnh</span></label>
+              <input type="text" id="f-purposeOfEntry" placeholder="e.g. Travel Purpose">
+              <div class="chip-bar">
+                <span class="chip" onclick="setFieldVal('f-purposeOfEntry','Travel Purpose')">Travel Purpose</span>
+                <span class="chip" onclick="setFieldVal('f-purposeOfEntry','Tourism')">Tourism</span>
+                <span class="chip" onclick="setFieldVal('f-purposeOfEntry','Business')">Business</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>16. Temporary Residential Address in Viet Nam (Hotel)</span></label>
+              <textarea id="f-vnTempAddress" rows="2" placeholder="e.g. Super Candle Hotel - 301 Đội Cấn, Ngọc Hà, Hà Nội, Vietnam"></textarea>
+            </div>
+
+            <div class="field" style="border-top:1px dashed #e2e8f0; padding-top:9px;">
+              <label>
+                <span>17. Hosting Organisation in Viet Nam (DMC Preset)</span>
+                <span class="chip" onclick="saveCurrentDmcPreset()">+ Save Preset</span>
+              </label>
+              <select id="dmc-preset-select" onchange="applyDmcPreset(this.value)" style="font-size:12px;">
+                <option value="">-- Choose Saved Vietnam Sponsor / DMC --</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label><span>Name of Hosting Organisation</span><span class="vi-hint">Cơ quan, tổ chức</span></label>
+              <input type="text" id="f-hostingOrgName" placeholder="e.g. Silk Vietnam Travel">
+            </div>
+
+            <div class="field">
+              <label><span>Hosting Organisation Address</span><span class="vi-hint">Địa chỉ</span></label>
+              <textarea id="f-hostingOrgAddress" rows="2" placeholder="e.g. Adjacent 14-28, Tu Hiep Resettlement Area, Thanh Tri, Hanoi."></textarea>
+            </div>
+
+            <details style="font-size:12px; color:#475569;">
+              <summary style="cursor:pointer; font-weight:600; padding:3px 0;">Optional: Hosting Individual (Cá nhân mời, bảo lãnh)</summary>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div class="field">
+                  <label><span>Hosting Individual Full Name</span></label>
+                  <input type="text" id="f-hostingIndName" placeholder="Leave blank if hosted by company">
+                </div>
+                <div class="field">
+                  <label><span>Hosting Individual Address</span></label>
+                  <input type="text" id="f-hostingIndAddress" placeholder="Leave blank if hosted by company">
+                </div>
+                <div class="field">
+                  <label><span>Relationship to Applicant</span></label>
+                  <input type="text" id="f-hostingIndRelation" placeholder="Leave blank if hosted by company">
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- SECTION 5: ACCOMPANYING CHILDREN UNDER 14 (18 - OPTIONAL) -->
+        <div class="sec-card collapsed" id="sec-children">
+          <div class="sec-header" onclick="toggleSection('sec-children')">
+            <h2><span class="sec-num">18</span> Children Under 14 in Same Passport <span style="font-size:11px;font-weight:500;color:#64748b;">(Optional)</span></h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div id="children-rows-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <button type="button" class="mini-btn" onclick="addChildRow()">
+              <i class="fas fa-plus"></i> Add Child Row (Max 2)
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 6: VISA REQUEST & DECLARATION (19 - 20) -->
+        <div class="sec-card" id="sec-visa">
+          <div class="sec-header" onclick="toggleSection('sec-visa')">
+            <h2><span class="sec-num">19–20</span> Visa Request, Checkboxes &amp; Options</h2>
+            <i class="fas fa-chevron-down sec-toggle-icon"></i>
+          </div>
+          <div class="sec-body">
+            <div class="field">
+              <label><span>19. Applying for a Visa (Tick ✓)</span><span class="vi-hint">Đề nghị cấp thị thực</span></label>
+              <div class="tick-box-group">
+                <div class="tick-option" id="cb-visa-single" onclick="toggleVisaEntries('single')">
+                  <div class="tick-square" id="sq-visa-single"></div>
+                  <span>một lần (Single)</span>
+                </div>
+                <div class="tick-option" id="cb-visa-multiple" onclick="toggleVisaEntries('multiple')">
+                  <div class="tick-square" id="sq-visa-multiple"></div>
+                  <span>nhiều lần (Multiple)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>Valid From (DD/MM/YYYY)</span><span class="vi-hint">Từ ngày</span></label>
+                <div class="date-combo">
+                  <input type="text" id="f-visaValidFrom" placeholder="e.g. 01/11/2026" maxlength="10">
+                  <span class="date-picker-trigger"><i class="far fa-calendar-alt"></i></span>
+                  <input type="date" class="hidden-date-picker" onchange="applyFormattedDate('f-visaValidFrom', this.value)">
+                </div>
+              </div>
+              <div class="field">
+                <label><span>Valid To (DD/MM/YYYY)</span><span class="vi-hint">Đến ngày</span></label>
+                <div class="date-combo">
+                  <input type="text" id="f-visaValidTo" placeholder="e.g. 14/11/2026" maxlength="10">
+                  <span class="date-picker-trigger"><i class="far fa-calendar-alt"></i></span>
+                  <input type="date" class="hidden-date-picker" onchange="applyFormattedDate('f-visaValidTo', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>20. Other Requests (if any)</span><span class="vi-hint">Optional</span></label>
+              <input type="text" id="f-otherRequests" placeholder="Leave empty to keep dotted lines">
+            </div>
+
+            <details style="font-size:12px; color:#475569; border-top:1px dashed #e2e8f0; padding-top:8px;">
+              <summary style="cursor:pointer; font-weight:600;">Declaration Place/Date &amp; Output Settings</summary>
+              <div style="display:flex;flex-direction:column;gap:9px;margin-top:9px;">
+                <div class="field-row">
+                  <div class="field">
+                    <label><span>Done at (Place)</span><span class="vi-hint">Làm tại</span></label>
+                    <input type="text" id="f-doneAtPlace" placeholder="Leave blank for dots">
+                  </div>
+                  <div class="field">
+                    <label><span>Done Date (D / M / Y)</span></label>
+                    <div class="field-row cols-3" style="gap:4px;">
+                      <input type="text" id="f-doneDateDay" maxlength="2" placeholder="DD" style="text-align:center;">
+                      <input type="text" id="f-doneDateMonth" maxlength="2" placeholder="MM" style="text-align:center;">
+                      <input type="text" id="f-doneDateYear" maxlength="4" placeholder="YYYY" style="text-align:center;">
+                    </div>
+                  </div>
+                </div>
+
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#1e293b;">
+                  <input type="checkbox" id="f-printApplicantNameBelowSig" style="width:15px;height:15px;">
+                  Print bold full name under signature space
+                </label>
+
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#1e293b;">
+                  <input type="checkbox" id="f-showTopPageNumbers" checked style="width:15px;height:15px;">
+                  Show top page numbers (6 &amp; 7) as in original NA1
+                </label>
+
+                <div class="field">
+                  <label><span>Checkbox Mark Style</span></label>
+                  <select id="f-tickStyle" style="font-size:12px;">
+                    <option value="check">Tick Mark ✓ (Recommended)</option>
+                    <option value="solid">Solid Black Square ■ (Word Wingdings)</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT: LIVE 2-PAGE A4 PREVIEW -->
+    <main class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="preview-info">
+          <span class="bw-badge">100% B&amp;W • BOLD FILL</span>
+          <span>Click any checkbox on page to tick ✓</span>
+          <button type="button" class="zoom-btn" id="toolbar-placement-btn" onclick="togglePassportPlacementQuick()" title="Switch Item 12 Passport No position between Official (số:) and NA1-Sample ((4):)">
+            Item 12: Official (số:)
+          </button>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" onclick="setZoom(0.85)">85%</button>
+          <button type="button" class="zoom-btn active" id="zoom-default-btn" onclick="setZoom(1.05)">105%</button>
+          <button type="button" class="zoom-btn" onclick="setZoom(1.25)">125%</button>
+          <button type="button" class="zoom-btn" onclick="setZoom(1.45)">145%</button>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="a4-page-wrapper" id="page-wrap-0">
+          <span class="page-tag">PAGE 1 / 2</span>
+          <svg class="a4-svg" id="a4-svg-0" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="a4-page-wrapper" id="page-wrap-1">
+          <span class="page-tag">PAGE 2 / 2</span>
+          <svg class="a4-svg" id="a4-svg-1" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ═══════════ PASSPORT SCANNER STUDIO & MRZ AUTO-FILL MODAL ═══════════ -->
+  <div class="modal-backdrop" id="passport-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3><i class="fas fa-passport"></i> Smart Passport Auto-Fill Studio (Single &amp; Group Batch Scan)</h3>
+        <button type="button" class="modal-close" onclick="closePassportModal()">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <div class="tab-btn-group">
+          <button type="button" class="modal-tab-btn active" id="tab-btn-scanner" onclick="switchPassportModalTab('scanner')">
+            <i class="fas fa-camera-retro"></i> BP Passport Scanner (Camera / Multi-Image / PDF)
+          </button>
+          <button type="button" class="modal-tab-btn" id="tab-btn-mrz" onclick="switchPassportModalTab('mrz')">
+            <i class="fas fa-keyboard"></i> Quick Paste MRZ / Image Drop
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; font-size:12px;">
+          <label for="scan-name-order" style="font-weight:700; color:#334155;">Name Order:</label>
+          <select id="scan-name-order" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; font-weight:600;">
+            <option value="given_first">Given Names + Surname (Sri Lankan NA1 Style)</option>
+            <option value="surname_first">Surname + Given Names</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 1: FULL EMBEDDED BP PASSPORT SCANNER -->
+      <div id="tab-pane-scanner" class="scanner-iframe-wrap">
+        <iframe id="bp-passport-scanner-iframe" src="about:blank" title="BP Passport Scanner"></iframe>
+      </div>
+
+      <!-- TAB 2: QUICK PASTE MRZ / DIRECT IMAGE OCR -->
+      <div id="tab-pane-mrz" class="modal-body" style="display:none;">
+        <div class="scan-dropzone" id="scan-dropzone" onclick="document.getElementById('passport-file-input').click()">
+          <i class="fas fa-cloud-upload-alt" style="font-size:28px; color:var(--brand-green); margin-bottom:6px;"></i>
+          <div style="font-size:13.5px; font-weight:700; color:#0f172a;">Drop Passport Image / PDF here, click to browse, or press Ctrl+V</div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:3px;">Automatically reads MRZ lines (Name, Sex ✓, DOB, Nationality, Passport No &amp; Expiry)</div>
+          <input type="file" id="passport-file-input" accept="image/*,application/pdf" hidden onchange="handlePassportFile(this.files[0])">
+        </div>
+
+        <div id="ocr-progress-box" style="display:none; padding:10px 12px; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:12.5px; font-weight:600; color:#065f46;">
+          <i class="fas fa-spinner fa-spin"></i> <span id="ocr-progress-text">Scanning passport MRZ...</span>
+        </div>
+
+        <div class="field">
+          <label><span>Or Paste MRZ Lines / Copied Text from BP Passport Scanner:</span></label>
+          <textarea id="mrz-paste-area" rows="4" style="font-family:monospace; font-size:12px;" placeholder="Paste 2-line passport MRZ (e.g. P<LKAELLEPOLA<<SITTA<BRAHMANA...) OR copied output from BP Passport Scanner..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="mini-btn" onclick="closePassportModal()">Cancel</button>
+          <button type="button" class="mini-btn green" style="padding:8px 16px; font-size:12.5px;" onclick="parseAndApplyPastedPassport()">
+            <i class="fas fa-bolt"></i> Extract &amp; Fill Form
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toast-msg"></div>
+
+  <!-- Vector PDF Dependencies (100% Local Client-Side) -->
+  <script src="./lib/pdf-lib.min.js"></script>
+  <script src="./lib/fontkit.umd.min.js"></script>
+  <script src="./na1_engine.js"></script>
+
+  <script>
+    'use strict';
+
+    // ═══════════ STATE & PERSISTENCE ═══════════
+    const STORAGE_DRAFT_KEY = 'bp_vn_visa_na1_draft_v1';
+    const STORAGE_BATCH_KEY = 'bp_vn_visa_na1_batch_v1';
+    const STORAGE_DMC_KEY   = 'bp_vn_visa_na1_dmcs_v1';
+
+    const DEFAULT_DMCS = [
+      {
+        name: 'Silk Vietnam Travel',
+        address: 'Adjacent 14-28, Tu Hiep Resettlement Area, Thanh Tri, Hanoi.'
+      }
+    ];
+
+    let formState = NA1Engine.createEmptyFormData();
+    let batchQueue = [];
+    let activeBatchIndex = -1;
+    let dmcPresets = [];
+    let currentZoom = 1.05;
+    let cachedFontBuffers = null;
+
+    // Offscreen canvas for exact NA1Serif text width measurement matching Tinos TTF
+    const measureCanvas = document.createElement('canvas');
+    const measureCtx = measureCanvas.getContext('2d');
+
+    function measureTextWidthPt(text, style, sizePt) {
+      let fontSpec = '';
+      if (style === 'boldItalic') fontSpec = `italic 700 ${sizePt}px "NA1Serif", "Times New Roman", serif`;
+      else if (style === 'bold') fontSpec = `normal 700 ${sizePt}px "NA1Serif", "Times New Roman", serif`;
+      else if (style === 'italic') fontSpec = `italic 400 ${sizePt}px "NA1Serif", "Times New Roman", serif`;
+      else fontSpec = `normal 400 ${sizePt}px "NA1Serif", "Times New Roman", serif`;
+      measureCtx.font = fontSpec;
+      return measureCtx.measureText(String(text || '')).width;
+    }
+
+    // ═══════════ TOAST HELPER ═══════════
+    let toastTimer = null;
+    function showToast(msg, icon = 'fa-check-circle') {
+      const el = document.getElementById('toast-msg');
+      el.innerHTML = `<i class="fas ${icon}" style="color:#4ade80;"></i> <span>${msg}</span>`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // ═══════════ SECTION ACCORDIONS ═══════════
+    function toggleSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('collapsed');
+    }
+
+    // ═══════════ FORM BINDING ═══════════
+    const TEXT_FIELDS = [
+      'fullName', 'dobDay', 'dobMonth', 'dobYear', 'placeOfBirth',
+      'nationalityAtBirth', 'currentNationality', 'religion', 'occupation',
+      'employerAddress', 'permanentAddress1', 'permanentAddress2', 'phoneEmail',
+      'passportNo', 'passportType', 'passportPlacement', 'issuingAuthority',
+      'expiryDate', 'previousEntry', 'intendedEntryDate', 'intendedStayDays',
+      'purposeOfEntry', 'vnTempAddress', 'hostingOrgName', 'hostingOrgAddress',
+      'hostingIndName', 'hostingIndAddress', 'hostingIndRelation',
+      'visaValidFrom', 'visaValidTo', 'otherRequests',
+      'doneAtPlace', 'doneDateDay', 'doneDateMonth', 'doneDateYear', 'tickStyle'
+    ];
+
+    function syncInputsFromState() {
+      TEXT_FIELDS.forEach((key) => {
+        const el = document.getElementById('f-' + key);
+        if (el) el.value = formState[key] ?? '';
+      });
+      document.getElementById('f-printApplicantNameBelowSig').checked = !!formState.printApplicantNameBelowSig;
+      document.getElementById('f-showTopPageNumbers').checked = formState.showTopPageNumbers !== false;
+
+      updateCheckboxUI();
+      updateItem12PlacementUI();
+      updatePassportValidityCheck();
+      renderFamilyInputs();
+      renderChildrenInputs();
+    }
+
+    let lastNameComponents = null; // { given, surname, order }
+
+    function swapNameOrder() {
+      const curr = String(formState.fullName || '').trim();
+      if (!curr) return;
+      if (lastNameComponents && lastNameComponents.given && lastNameComponents.surname) {
+        lastNameComponents.order = lastNameComponents.order === 'given_first' ? 'surname_first' : 'given_first';
+        formState.fullName = (lastNameComponents.order === 'given_first'
+          ? `${lastNameComponents.given} ${lastNameComponents.surname}`
+          : `${lastNameComponents.surname} ${lastNameComponents.given}`).toUpperCase().trim();
+      } else {
+        const parts = curr.split(/\s+/);
+        if (parts.length < 2) return;
+        // Move last word (surname) to front, or if first word was surname move to end
+        const last = parts.pop();
+        parts.unshift(last);
+        formState.fullName = parts.join(' ').toUpperCase();
+      }
+      syncInputsFromState();
+      onStateChanged();
+      showToast('Swapped Surname / Given Names order');
+    }
+
+    function setPassportPlacement(mode) {
+      formState.passportPlacement = (mode === 'sample') ? 'sample' : 'official';
+      const hiddenEl = document.getElementById('f-passportPlacement');
+      if (hiddenEl) hiddenEl.value = formState.passportPlacement;
+      if (formState.passportPlacement === 'official' && !formState.passportType && formState.passportNo) {
+        formState.passportType = 'Ordinary';
+        const ptEl = document.getElementById('f-passportType');
+        if (ptEl) ptEl.value = 'Ordinary';
+      }
+      updateItem12PlacementUI();
+      onStateChanged();
+    }
+
+    function togglePassportPlacementQuick() {
+      const next = formState.passportPlacement === 'sample' ? 'official' : 'sample';
+      setPassportPlacement(next);
+      showToast(next === 'official'
+        ? 'Item 12: Official Position (số: Passport No)'
+        : 'Item 12: NA1-Sample Position ((4): Passport No)');
+    }
+
+    function updateItem12PlacementUI() {
+      const isSample = formState.passportPlacement === 'sample';
+      const cOff = document.getElementById('pcard-official');
+      const cSmp = document.getElementById('pcard-sample');
+      if (cOff) cOff.classList.toggle('active', !isSample);
+      if (cSmp) cSmp.classList.toggle('active', isSample);
+
+      const pNo = (formState.passportNo || 'P1295555').trim() || 'P1295555';
+      const pTy = (formState.passportType || 'Ordinary').trim() || '…………';
+      const offNoEl = document.getElementById('pc-off-no');
+      const offTyEl = document.getElementById('pc-off-ty');
+      const smpNoEl = document.getElementById('pc-smp-no');
+      if (offNoEl) offNoEl.textContent = pNo;
+      if (offTyEl) offTyEl.textContent = pTy;
+      if (smpNoEl) smpNoEl.textContent = pNo;
+
+      const tbBtn = document.getElementById('toolbar-placement-btn');
+      if (tbBtn) {
+        tbBtn.textContent = isSample ? 'Item 12: Sample ((4):)' : 'Item 12: Official (số:)';
+      }
+    }
+
+    function updatePassportValidityCheck() {
+      const pill = document.getElementById('passport-validity-pill');
+      if (!pill) return;
+      const expDt = parseDMY(formState.expiryDate);
+      if (!expDt) {
+        pill.className = 'validity-pill';
+        pill.innerHTML = '';
+        return;
+      }
+      const refDt = parseDMY(formState.intendedEntryDate) || new Date();
+      const refLabel = parseDMY(formState.intendedEntryDate) ? 'Vietnam entry date' : 'today';
+      const diffMs = expDt.getTime() - refDt.getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const sixMonthsDt = new Date(refDt);
+      sixMonthsDt.setMonth(sixMonthsDt.getMonth() + 6);
+
+      if (diffDays <= 0) {
+        pill.className = 'validity-pill warn';
+        pill.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <span>EXPIRED Passport on ${refLabel}! Check Expiry Date.</span>`;
+      } else if (expDt < sixMonthsDt) {
+        pill.className = 'validity-pill warn';
+        pill.innerHTML = `<i class="fas fa-exclamation-circle"></i> <span>Warning: Only ${diffDays} days validity from ${refLabel} (Vietnam requires 6+ months!).</span>`;
+      } else {
+        const yrs = Math.floor(diffDays / 365);
+        const mos = Math.floor((diffDays % 365) / 30);
+        pill.className = 'validity-pill ok';
+        pill.innerHTML = `<i class="fas fa-shield-alt"></i> <span>6-Month Rule OK (${yrs > 0 ? yrs + 'y ' : ''}${mos}m validity from ${refLabel})</span>`;
+      }
+    }
+
+    function updateCheckboxUI() {
+      const mark = formState.tickStyle === 'solid' ? '■' : '✓';
+      const mChecked = formState.sex === 'M';
+      const fChecked = formState.sex === 'F';
+      document.getElementById('cb-sex-M').classList.toggle('checked', mChecked);
+      document.getElementById('sq-sex-M').textContent = mChecked ? mark : '';
+      document.getElementById('cb-sex-F').classList.toggle('checked', fChecked);
+      document.getElementById('sq-sex-F').textContent = fChecked ? mark : '';
+
+      const sChecked = formState.visaEntries === 'single';
+      const muChecked = formState.visaEntries === 'multiple';
+      document.getElementById('cb-visa-single').classList.toggle('checked', sChecked);
+      document.getElementById('sq-visa-single').textContent = sChecked ? mark : '';
+      document.getElementById('cb-visa-multiple').classList.toggle('checked', muChecked);
+      document.getElementById('sq-visa-multiple').textContent = muChecked ? mark : '';
+    }
+
+    function toggleSex(val) {
+      formState.sex = (formState.sex === val) ? '' : val;
+      updateCheckboxUI();
+      onStateChanged();
+    }
+
+    function toggleVisaEntries(val) {
+      formState.visaEntries = (formState.visaEntries === val) ? '' : val;
+      updateCheckboxUI();
+      onStateChanged();
+    }
+
+    function setFieldVal(inputId, val) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = val;
+      const key = inputId.replace(/^f-/, '');
+      formState[key] = val;
+      onStateChanged();
+    }
+
+    function copyField(srcId, destId) {
+      const src = document.getElementById(srcId);
+      if (src) setFieldVal(destId, src.value);
+    }
+
+    // Smart auto-slash formatter for DD/MM/YYYY inputs when typing digits
+    function attachDateAutoSlash(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        if (e.inputType && e.inputType.startsWith('delete')) return;
+        let digits = el.value.replace(/[^\d/]/g, '');
+        if (/^\d{2}$/.test(digits)) digits += '/';
+        else if (/^\d{2}\/\d{2}$/.test(digits)) digits += '/';
+        else if (/^\d{8}$/.test(digits)) {
+          digits = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+        }
+        el.value = digits;
+        const key = id.replace(/^f-/, '');
+        formState[key] = el.value;
+        onStateChanged();
+      });
+    }
+
+    function applyFormattedDate(targetInputId, isoDate) {
+      if (!isoDate) return;
+      const parts = isoDate.split('-');
+      if (parts.length === 3) {
+        setFieldVal(targetInputId, `${parts[2]}/${parts[1]}/${parts[0]}`);
+      }
+    }
+
+    function applyDobPicker(isoDate) {
+      if (!isoDate) return;
+      const [y, m, d] = isoDate.split('-');
+      formState.dobDay = d;
+      formState.dobMonth = m;
+      formState.dobYear = y;
+      syncInputsFromState();
+      onStateChanged();
+    }
+
+    function parseDMY(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (!m) return null;
+      return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    }
+
+    function formatDMY(dt) {
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const yy = dt.getFullYear();
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    function syncVisaDatesFromTrip() {
+      const entryDt = parseDMY(formState.intendedEntryDate);
+      if (!entryDt) {
+        showToast('Enter Intended Entry Date (DD/MM/YYYY) first', 'fa-info-circle');
+        return;
+      }
+      const days = Math.max(1, parseInt(formState.intendedStayDays, 10) || 14);
+      const endDt = new Date(entryDt);
+      endDt.setDate(endDt.getDate() + days);
+      formState.visaValidFrom = formatDMY(entryDt);
+      formState.visaValidTo = formatDMY(endDt);
+      if (!formState.visaEntries) formState.visaEntries = 'single';
+      syncInputsFromState();
+      onStateChanged();
+      showToast('Synced Item 19 Visa Valid From / To dates!');
+    }
+
+    // ═══════════ FAMILY MEMBERS (ITEM 11) & CHILDREN (ITEM 18) ═══════════
+    function renderFamilyInputs() {
+      const box = document.getElementById('family-rows-container');
+      box.innerHTML = '';
+      if (!Array.isArray(formState.familyMembers)) formState.familyMembers = [];
+      formState.familyMembers.forEach((row, idx) => {
+        const div = document.createElement('div');
+        div.className = 'dyn-row-card';
+        div.innerHTML = `
+          <div class="dyn-row-head">
+            <span>Family Member #${idx + 1}</span>
+            <button type="button" class="btn-remove-row" onclick="removeFamilyRow(${idx})"><i class="fas fa-trash"></i> Remove</button>
+          </div>
+          <div class="field-row">
+            <div class="field"><input type="text" placeholder="Relationship (e.g. Wife)" value="${escapeAttr(row.relationship)}" oninput="updateFamilyCell(${idx},'relationship',this.value)"></div>
+            <div class="field"><input type="text" class="uppercase-input" placeholder="FULL NAME" value="${escapeAttr(row.fullName)}" oninput="updateFamilyCell(${idx},'fullName',this.value.toUpperCase())"></div>
+          </div>
+          <div class="field-row cols-3">
+            <div class="field"><input type="text" placeholder="Sex (M/F)" value="${escapeAttr(row.sex)}" oninput="updateFamilyCell(${idx},'sex',this.value)"></div>
+            <div class="field"><input type="text" placeholder="DOB DD/MM/YYYY" value="${escapeAttr(row.dob)}" oninput="updateFamilyCell(${idx},'dob',this.value)"></div>
+            <div class="field"><input type="text" placeholder="Nationality" value="${escapeAttr(row.nationality)}" oninput="updateFamilyCell(${idx},'nationality',this.value)"></div>
+          </div>
+          <div class="field"><input type="text" placeholder="Permanent Address" value="${escapeAttr(row.address)}" oninput="updateFamilyCell(${idx},'address',this.value)"></div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function addFamilyMemberRow() {
+      if (!Array.isArray(formState.familyMembers)) formState.familyMembers = [];
+      if (formState.familyMembers.length >= 7) {
+        showToast('Form NA1 Table 11 supports up to 7 rows', 'fa-exclamation-circle');
+        return;
+      }
+      formState.familyMembers.push({ relationship: '', fullName: '', sex: '', dob: '', nationality: formState.currentNationality || '', address: '' });
+      document.getElementById('sec-family').classList.remove('collapsed');
+      renderFamilyInputs();
+      onStateChanged();
+    }
+
+    function removeFamilyRow(idx) {
+      formState.familyMembers.splice(idx, 1);
+      renderFamilyInputs();
+      onStateChanged();
+    }
+
+    function updateFamilyCell(idx, field, val) {
+      if (formState.familyMembers[idx]) {
+        formState.familyMembers[idx][field] = val;
+        onStateChanged();
+      }
+    }
+
+    function renderChildrenInputs() {
+      const box = document.getElementById('children-rows-container');
+      box.innerHTML = '';
+      if (!Array.isArray(formState.childrenUnder14)) formState.childrenUnder14 = [];
+      formState.childrenUnder14.forEach((row, idx) => {
+        const div = document.createElement('div');
+        div.className = 'dyn-row-card';
+        div.innerHTML = `
+          <div class="dyn-row-head">
+            <span>Child #${idx + 1} (Under 14 in same passport)</span>
+            <button type="button" class="btn-remove-row" onclick="removeChildRow(${idx})"><i class="fas fa-trash"></i> Remove</button>
+          </div>
+          <div class="field"><input type="text" class="uppercase-input" placeholder="CHILD FULL NAME (CAPS)" value="${escapeAttr(row.fullName)}" oninput="updateChildCell(${idx},'fullName',this.value.toUpperCase())"></div>
+          <div class="field-row">
+            <div class="field"><input type="text" placeholder="Sex (Male / Female)" value="${escapeAttr(row.sex)}" oninput="updateChildCell(${idx},'sex',this.value)"></div>
+            <div class="field"><input type="text" placeholder="DOB (DD/MM/YYYY)" value="${escapeAttr(row.dob)}" oninput="updateChildCell(${idx},'dob',this.value)"></div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function addChildRow() {
+      if (!Array.isArray(formState.childrenUnder14)) formState.childrenUnder14 = [];
+      if (formState.childrenUnder14.length >= 2) {
+        showToast('Form NA1 Item 18 table has 2 rows', 'fa-exclamation-circle');
+        return;
+      }
+      formState.childrenUnder14.push({ no: String(formState.childrenUnder14.length + 1), fullName: '', sex: '', dob: '' });
+      document.getElementById('sec-children').classList.remove('collapsed');
+      renderChildrenInputs();
+      onStateChanged();
+    }
+
+    function removeChildRow(idx) {
+      formState.childrenUnder14.splice(idx, 1);
+      renderChildrenInputs();
+      onStateChanged();
+    }
+
+    function updateChildCell(idx, field, val) {
+      if (formState.childrenUnder14[idx]) {
+        formState.childrenUnder14[idx][field] = val;
+        onStateChanged();
+      }
+    }
+
+    function escapeAttr(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function escapeXML(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ═══════════ DMC PRESETS ═══════════
+    function loadDmcPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DMC_KEY);
+        dmcPresets = raw ? JSON.parse(raw) : DEFAULT_DMCS.slice();
+        if (!Array.isArray(dmcPresets) || dmcPresets.length === 0) dmcPresets = DEFAULT_DMCS.slice();
+      } catch (e) {
+        dmcPresets = DEFAULT_DMCS.slice();
+      }
+      renderDmcDropdown();
+    }
+
+    function renderDmcDropdown() {
+      const sel = document.getElementById('dmc-preset-select');
+      sel.innerHTML = `<option value="">-- Choose Saved Vietnam Sponsor / DMC (${dmcPresets.length}) --</option>`;
+      dmcPresets.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${p.name} — ${p.address.slice(0, 42)}${p.address.length > 42 ? '...' : ''}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function applyDmcPreset(idxStr) {
+      if (idxStr === '') return;
+      const p = dmcPresets[Number(idxStr)];
+      if (!p) return;
+      formState.hostingOrgName = p.name;
+      formState.hostingOrgAddress = p.address;
+      syncInputsFromState();
+      onStateChanged();
+      showToast(`Applied sponsor: ${p.name}`);
+    }
+
+    function saveCurrentDmcPreset() {
+      const name = (formState.hostingOrgName || '').trim();
+      const address = (formState.hostingOrgAddress || '').trim();
+      if (!name) {
+        showToast('Enter Hosting Organisation Name first', 'fa-exclamation-circle');
+        return;
+      }
+      const existingIdx = dmcPresets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) dmcPresets[existingIdx] = { name, address };
+      else dmcPresets.push({ name, address });
+      localStorage.setItem(STORAGE_DMC_KEY, JSON.stringify(dmcPresets));
+      renderDmcDropdown();
+      showToast(`Saved "${name}" to DMC presets!`);
+    }
+
+    // ═══════════ QUICK ACTIONS (DEFAULTS / SAMPLE / NEXT PAX / RESET) ═══════════
+    function applySriLankanDefaults() {
+      if (!formState.nationalityAtBirth) formState.nationalityAtBirth = 'Sri Lankan';
+      if (!formState.currentNationality) formState.currentNationality = 'Sri Lankan';
+      if (!formState.issuingAuthority) formState.issuingAuthority = 'Sri Lanka';
+      if (!formState.passportType && formState.passportPlacement === 'official') formState.passportType = 'Ordinary';
+      if (!formState.purposeOfEntry) formState.purposeOfEntry = 'Travel Purpose';
+      if (!formState.visaEntries) formState.visaEntries = 'single';
+      if (!formState.hostingOrgName && dmcPresets[0]) {
+        formState.hostingOrgName = dmcPresets[0].name;
+        formState.hostingOrgAddress = dmcPresets[0].address;
+      }
+      syncInputsFromState();
+      onStateChanged();
+      showToast('Applied Sri Lankan Tour & Visa defaults!');
+    }
+
+    function loadSampleData() {
+      activeBatchIndex = -1;
+      formState = NA1Engine.createSampleFormData();
+      syncInputsFromState();
+      renderBatchBar();
+      onStateChanged();
+      showToast('Loaded NA1-Sample customer details!');
+    }
+
+    function newPaxKeepTour() {
+      activeBatchIndex = -1;
+      const keep = {
+        nationalityAtBirth: formState.nationalityAtBirth || 'Sri Lankan',
+        currentNationality: formState.currentNationality || 'Sri Lankan',
+        religion: formState.religion,
+        passportType: formState.passportType,
+        passportPlacement: formState.passportPlacement,
+        issuingAuthority: formState.issuingAuthority || 'Sri Lanka',
+        intendedEntryDate: formState.intendedEntryDate,
+        intendedStayDays: formState.intendedStayDays,
+        purposeOfEntry: formState.purposeOfEntry || 'Travel Purpose',
+        vnTempAddress: formState.vnTempAddress,
+        hostingOrgName: formState.hostingOrgName,
+        hostingOrgAddress: formState.hostingOrgAddress,
+        hostingIndName: formState.hostingIndName,
+        hostingIndAddress: formState.hostingIndAddress,
+        hostingIndRelation: formState.hostingIndRelation,
+        visaEntries: formState.visaEntries || 'single',
+        visaValidFrom: formState.visaValidFrom,
+        visaValidTo: formState.visaValidTo,
+        otherRequests: formState.otherRequests,
+        doneAtPlace: formState.doneAtPlace,
+        doneDateDay: formState.doneDateDay,
+        doneDateMonth: formState.doneDateMonth,
+        doneDateYear: formState.doneDateYear,
+        showTopPageNumbers: formState.showTopPageNumbers,
+        tickStyle: formState.tickStyle
+      };
+      formState = Object.assign(NA1Engine.createEmptyFormData(), keep);
+      syncInputsFromState();
+      renderBatchBar();
+      onStateChanged();
+      document.getElementById('f-fullName').focus();
+      showToast('Ready for next passenger (Tour & Sponsor kept!)');
+    }
+
+    function resetAllBlank() {
+      if (!confirm('Clear all fields back to blank Form NA1?')) return;
+      activeBatchIndex = -1;
+      formState = NA1Engine.createEmptyFormData();
+      syncInputsFromState();
+      renderBatchBar();
+      onStateChanged();
+      showToast('Reset to blank Form NA1');
+    }
+
+    // ═══════════ BATCH PASSENGER QUEUE ═══════════
+    function loadBatchQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_BATCH_KEY);
+        batchQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(batchQueue)) batchQueue = [];
+      } catch (e) {
+        batchQueue = [];
+      }
+      renderBatchBar();
+    }
+
+    function persistBatchQueue() {
+      localStorage.setItem(STORAGE_BATCH_KEY, JSON.stringify(batchQueue));
+      renderBatchBar();
+    }
+
+    function saveCurrentToBatch() {
+      const name = (formState.fullName || '').trim();
+      if (!name) {
+        showToast('Enter Passenger Full Name (Item 1) before saving to queue', 'fa-exclamation-circle');
+        document.getElementById('f-fullName').focus();
+        return;
+      }
+      const copy = JSON.parse(JSON.stringify(formState));
+      if (activeBatchIndex >= 0 && activeBatchIndex < batchQueue.length) {
+        batchQueue[activeBatchIndex] = copy;
+        showToast(`Updated Pax #${activeBatchIndex + 1} in queue`);
+      } else {
+        batchQueue.push(copy);
+        activeBatchIndex = batchQueue.length - 1;
+        showToast(`Added Pax #${batchQueue.length} to group queue!`);
+      }
+      persistBatchQueue();
+    }
+
+    function selectBatchPax(idx) {
+      if (!batchQueue[idx]) return;
+      activeBatchIndex = idx;
+      formState = JSON.parse(JSON.stringify(batchQueue[idx]));
+      syncInputsFromState();
+      renderBatchBar();
+      renderLivePreview();
+    }
+
+    function deleteBatchPax(ev, idx) {
+      ev.stopPropagation();
+      batchQueue.splice(idx, 1);
+      if (activeBatchIndex === idx) activeBatchIndex = -1;
+      else if (activeBatchIndex > idx) activeBatchIndex--;
+      persistBatchQueue();
+    }
+
+    function renderBatchBar() {
+      const container = document.getElementById('batch-pills-container');
+      const btnAll = document.getElementById('btn-batch-pdf');
+      let html = `<span class="batch-label"><i class="fas fa-users"></i> Group Queue (<span id="batch-count">${batchQueue.length}</span>):</span>`;
+      if (batchQueue.length === 0) {
+        html += `<span style="font-size:12px; color:#94a3b8;">Save passengers here to export a whole family/group at once.</span>`;
+        btnAll.style.display = 'none';
+      } else {
+        batchQueue.forEach((pax, idx) => {
+          const words = String(pax.fullName || 'PAX').trim().split(/\s+/);
+          const shortName = words.slice(-2).join(' ');
+          const pp = pax.passportNo ? ` (${pax.passportNo})` : '';
+          html += `
+            <div class="pax-pill ${idx === activeBatchIndex ? 'active' : ''}" onclick="selectBatchPax(${idx})" title="${escapeAttr(pax.fullName)}">
+              <span>#${idx + 1} ${escapeXML(shortName)}${escapeXML(pp)}</span>
+              <span class="del-pax" onclick="deleteBatchPax(event, ${idx})" title="Remove">&times;</span>
+            </div>
+          `;
+        });
+        btnAll.style.display = 'inline-flex';
+      }
+      container.innerHTML = html;
+    }
+
+    // ═══════════ LIVE SVG 2-PAGE A4 RENDERER ═══════════
+    function setZoom(z) {
+      currentZoom = z;
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === Math.round(z * 100) + '%');
+      });
+      applyZoomDimensions();
+    }
+
+    function applyZoomDimensions() {
+      const wPx = Math.round(NA1Engine.PAGE_W * currentZoom * 1.25);
+      const hPx = Math.round(NA1Engine.PAGE_H * currentZoom * 1.25);
+      for (let i = 0; i < 2; i++) {
+        const wrap = document.getElementById('page-wrap-' + i);
+        if (wrap) {
+          wrap.style.width = wPx + 'px';
+          wrap.style.height = hPx + 'px';
+        }
+      }
+    }
+
+    function handlePreviewCheckboxClick(cbId) {
+      if (cbId === 'sex_M') toggleSex('M');
+      else if (cbId === 'sex_F') toggleSex('F');
+      else if (cbId === 'visa_single') toggleVisaEntries('single');
+      else if (cbId === 'visa_multiple') toggleVisaEntries('multiple');
+    }
+
+    function renderLivePreview() {
+      const pages = NA1Engine.computeNA1Layout(formState, measureTextWidthPt);
+
+      pages.forEach((lp, pIdx) => {
+        const svg = document.getElementById('a4-svg-' + pIdx);
+        if (!svg) return;
+        const H = lp.height;
+        const parts = [];
+
+        // Pure white paper background
+        parts.push(`<rect x="0" y="0" width="${lp.width}" height="${lp.height}" fill="#ffffff"/>`);
+
+        // Vector borders & tables (pure black #000000)
+        for (const r of lp.rects) {
+          if (r.h <= 0.05) {
+            const sy = (H - r.y).toFixed(2);
+            parts.push(`<line x1="${r.x.toFixed(2)}" y1="${sy}" x2="${(r.x + r.w).toFixed(2)}" y2="${sy}" stroke="#000000" stroke-width="${r.lineWidth}"/>`);
+          } else if (r.w <= 0.05) {
+            const sx = r.x.toFixed(2);
+            parts.push(`<line x1="${sx}" y1="${(H - r.y - r.h).toFixed(2)}" x2="${sx}" y2="${(H - r.y).toFixed(2)}" stroke="#000000" stroke-width="${r.lineWidth}"/>`);
+          } else {
+            const sy = (H - r.y - r.h).toFixed(2);
+            parts.push(`<rect x="${r.x.toFixed(2)}" y="${sy}" width="${r.w.toFixed(2)}" height="${r.h.toFixed(2)}" fill="none" stroke="#000000" stroke-width="${r.lineWidth}"/>`);
+          }
+        }
+
+        // Interactive vector checkboxes with crisp black tick mark (✓)
+        for (const cb of lp.checkboxes) {
+          const sy = H - cb.y - cb.size;
+          parts.push(`<g class="svg-cb-hit" onclick="handlePreviewCheckboxClick('${cb.id}')">`);
+          parts.push(`<title>Click to toggle tick mark ✓</title>`);
+          // Slightly larger transparent hit target for effortless clicking
+          parts.push(`<rect x="${(cb.x - 4).toFixed(2)}" y="${(sy - 4).toFixed(2)}" width="${(cb.size + 8).toFixed(2)}" height="${(cb.size + 8).toFixed(2)}" fill="transparent"/>`);
+          parts.push(`<rect class="cb-box" x="${cb.x.toFixed(2)}" y="${sy.toFixed(2)}" width="${cb.size.toFixed(2)}" height="${cb.size.toFixed(2)}" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>`);
+          if (cb.checked) {
+            if (cb.tickStyle === 'solid') {
+              parts.push(`<rect x="${(cb.x + 1.4).toFixed(2)}" y="${(sy + 1.4).toFixed(2)}" width="${(cb.size - 2.8).toFixed(2)}" height="${(cb.size - 2.8).toFixed(2)}" fill="#000000"/>`);
+            } else {
+              const x1 = (cb.x + cb.size * 0.17).toFixed(2);
+              const y1 = (H - (cb.y + cb.size * 0.48)).toFixed(2);
+              const x2 = (cb.x + cb.size * 0.41).toFixed(2);
+              const y2 = (H - (cb.y + cb.size * 0.20)).toFixed(2);
+              const x3 = (cb.x + cb.size * 0.86).toFixed(2);
+              const y3 = (H - (cb.y + cb.size * 0.84)).toFixed(2);
+              parts.push(`<polyline points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+            }
+          }
+          parts.push(`</g>`);
+        }
+
+        // Vector text (100% pure black #000000, bold on filled values)
+        for (const t of lp.texts) {
+          const sy = (H - t.y).toFixed(2);
+          const fw = (t.style === 'bold' || t.style === 'boldItalic') ? '700' : '400';
+          const fs = (t.style === 'italic' || t.style === 'boldItalic') ? 'italic' : 'normal';
+          parts.push(
+            `<text x="${t.x.toFixed(2)}" y="${sy}" fill="#000000" font-family="NA1Serif, 'Times New Roman', Times, serif" font-size="${t.size}" font-weight="${fw}" font-style="${fs}" xml:space="preserve">${escapeXML(t.text)}</text>`
+          );
+        }
+
+        svg.innerHTML = parts.join('');
+      });
+    }
+
+    function onStateChanged() {
+      updateItem12PlacementUI();
+      updatePassportValidityCheck();
+      try {
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(formState));
+        if (activeBatchIndex >= 0 && batchQueue[activeBatchIndex]) {
+          batchQueue[activeBatchIndex] = JSON.parse(JSON.stringify(formState));
+          localStorage.setItem(STORAGE_BATCH_KEY, JSON.stringify(batchQueue));
+          renderBatchBar();
+        }
+      } catch (e) {}
+      renderLivePreview();
+    }
+
+    // ═══════════ VECTOR PDF DOWNLOAD (PDF-LIB + FONTKIT + TINOS TTF) ═══════════
+    async function ensureFontBuffersLoaded() {
+      if (cachedFontBuffers) return cachedFontBuffers;
+      const [regRes, boldRes, italRes] = await Promise.all([
+        fetch('./fonts/Tinos-Regular.ttf'),
+        fetch('./fonts/Tinos-Bold.ttf'),
+        fetch('./fonts/Tinos-Italic.ttf')
+      ]);
+      if (!regRes.ok || !boldRes.ok || !italRes.ok) {
+        throw new Error('Failed to load embedded NA1 serif fonts');
+      }
+      cachedFontBuffers = {
+        regular: new Uint8Array(await regRes.arrayBuffer()),
+        bold: new Uint8Array(await boldRes.arrayBuffer()),
+        italic: new Uint8Array(await italRes.arrayBuffer())
+      };
+      return cachedFontBuffers;
+    }
+
+    function triggerBlobDownload(bytes, filename) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    function buildSafeFileName(data) {
+      const rawName = String(data.fullName || '').trim();
+      const rawPass = String(data.passportNo || '').trim();
+      if (!rawName && !rawPass) return 'Vietnam_VISA_Form_NA1.pdf';
+      const cleanName = rawName.replace(/[^A-Z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 42);
+      const cleanPass = rawPass.replace(/[^A-Z0-9]+/gi, '');
+      return `NA1_VN_VISA_${cleanName || 'PAX'}${cleanPass ? '_' + cleanPass : ''}.pdf`;
+    }
+
+    async function downloadCurrentPDF() {
+      const btn = document.getElementById('btn-download-pdf');
+      const origHTML = btn.innerHTML;
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+        const fonts = await ensureFontBuffersLoaded();
+        const pdfBytes = await NA1Engine.generateVectorPDFBytes(window.PDFLib, window.fontkit, fonts, [formState]);
+        const fname = buildSafeFileName(formState);
+        triggerBlobDownload(pdfBytes, fname);
+        showToast(`Downloaded ${fname}`);
+      } catch (err) {
+        console.error(err);
+        alert('PDF generation error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    async function downloadBatchMergedPDF() {
+      if (batchQueue.length === 0) return;
+      const btn = document.getElementById('btn-batch-pdf');
+      const origHTML = btn.innerHTML;
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Merging...';
+        const fonts = await ensureFontBuffersLoaded();
+        const pdfBytes = await NA1Engine.generateVectorPDFBytes(window.PDFLib, window.fontkit, fonts, batchQueue);
+        const fname = `NA1_VN_VISA_Group_${batchQueue.length}_Pax.pdf`;
+        triggerBlobDownload(pdfBytes, fname);
+        showToast(`Downloaded combined ${batchQueue.length}-passenger PDF!`);
+      } catch (err) {
+        console.error(err);
+        alert('Batch PDF error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    // ═══════════ SMART PASSPORT MRZ / OCR / BP SCANNER STUDIO ═══════════
+    const COUNTRY_MAP = {
+      LKA: { nat: 'Sri Lankan', auth: 'Sri Lanka' },
+      SLK: { nat: 'Sri Lankan', auth: 'Sri Lanka' },
+      IND: { nat: 'Indian', auth: 'India' },
+      MDV: { nat: 'Maldivian', auth: 'Maldives' },
+      GBR: { nat: 'British', auth: 'United Kingdom' },
+      USA: { nat: 'American', auth: 'United States' },
+      AUS: { nat: 'Australian', auth: 'Australia' },
+      CAN: { nat: 'Canadian', auth: 'Canada' },
+      SGP: { nat: 'Singaporean', auth: 'Singapore' },
+      MYS: { nat: 'Malaysian', auth: 'Malaysia' },
+      THA: { nat: 'Thai', auth: 'Thailand' },
+      VNM: { nat: 'Vietnamese', auth: 'Viet Nam' }
+    };
+
+    let scannerIframeLoaded = false;
+
+    function openPassportModal(defaultTab) {
+      document.getElementById('passport-modal').classList.add('show');
+      if (defaultTab) switchPassportModalTab(defaultTab);
+      ensureScannerIframeLoaded();
+    }
+
+    function ensureScannerIframeLoaded() {
+      const iframe = document.getElementById('bp-passport-scanner-iframe');
+      if (!iframe) return;
+      if (!scannerIframeLoaded) {
+        scannerIframeLoaded = true;
+        iframe.src = '../passport-scanner/index.html?mode=visa-check&v=16';
+        iframe.addEventListener('load', () => {
+          try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const doneBtn = doc && doc.getElementById('btn-visa-done');
+            if (doneBtn) {
+              doneBtn.innerHTML = '<span class="material-icons" style="font-size:18px;vertical-align:text-bottom;">check_circle</span> Apply to Vietnam VISA Form';
+            }
+          } catch (e) {}
+        });
+      }
+    }
+
+    function switchPassportModalTab(tab) {
+      const isScanner = tab === 'scanner';
+      document.getElementById('tab-btn-scanner').classList.toggle('active', isScanner);
+      document.getElementById('tab-btn-mrz').classList.toggle('active', !isScanner);
+      document.getElementById('tab-pane-scanner').style.display = isScanner ? 'block' : 'none';
+      document.getElementById('tab-pane-mrz').style.display = isScanner ? 'none' : 'flex';
+      if (isScanner) ensureScannerIframeLoaded();
+    }
+
+    function closePassportModal() {
+      document.getElementById('passport-modal').classList.remove('show');
+      document.getElementById('ocr-progress-box').style.display = 'none';
+    }
+
+    function resolveNationalityAndAuth(rawNat) {
+      const code = String(rawNat || '').trim().toUpperCase();
+      if (!code) return { nat: '', auth: '' };
+      if (COUNTRY_MAP[code]) return COUNTRY_MAP[code];
+      if (code.includes('SRI LANKA')) return COUNTRY_MAP.LKA;
+      return { nat: rawNat.trim(), auth: '' };
+    }
+
+    function buildPaxDataFromScannerRecord(rec, templateState) {
+      const next = JSON.parse(JSON.stringify(templateState));
+      // Clear previous pax personal fields while preserving common tour/hotel/sponsor/visa settings
+      next.placeOfBirth = '';
+      next.occupation = '';
+      next.employerAddress = '';
+      next.permanentAddress1 = '';
+      next.permanentAddress2 = '';
+      next.phoneEmail = '';
+      next.familyMembers = [];
+      next.childrenUnder14 = [];
+
+      const order = (document.getElementById('scan-name-order')?.value) || 'given_first';
+      const given = String(rec.names || '').toUpperCase().trim();
+      const surname = String(rec.surname || '').toUpperCase().trim();
+      if (given || surname) {
+        next.fullName = (order === 'surname_first'
+          ? [surname, given]
+          : [given, surname]).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      }
+
+      const sx = String(rec.sex || '').toUpperCase().trim();
+      if (sx.startsWith('M')) next.sex = 'M';
+      else if (sx.startsWith('F')) next.sex = 'F';
+
+      const dobMatch = String(rec.dateOfBirth || '').trim().match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+      if (dobMatch) {
+        next.dobDay = dobMatch[1].padStart(2, '0');
+        next.dobMonth = dobMatch[2].padStart(2, '0');
+        next.dobYear = dobMatch[3];
+      }
+
+      const expMatch = String(rec.dateOfExpiry || '').trim().match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+      if (expMatch) {
+        next.expiryDate = `${expMatch[1].padStart(2, '0')}/${expMatch[2].padStart(2, '0')}/${expMatch[3]}`;
+      }
+
+      if (rec.passportNumber) {
+        next.passportNo = String(rec.passportNumber).toUpperCase().trim();
+      }
+
+      const { nat, auth } = resolveNationalityAndAuth(rec.nationality);
+      if (nat) {
+        next.nationalityAtBirth = nat;
+        next.currentNationality = nat;
+      }
+      if (auth) {
+        next.issuingAuthority = auth;
+      }
+      if (next.passportPlacement === 'official' && !next.passportType) {
+        next.passportType = 'Ordinary';
+      }
+      if (!next.purposeOfEntry) next.purposeOfEntry = 'Travel Purpose';
+      if (!next.visaEntries) next.visaEntries = 'single';
+      if (!next.hostingOrgName && dmcPresets[0]) {
+        next.hostingOrgName = dmcPresets[0].name;
+        next.hostingOrgAddress = dmcPresets[0].address;
+      }
+      return next;
+    }
+
+    // Receive scanned passport(s) directly from embedded BP Passport Scanner
+    window.addEventListener('message', (event) => {
+      if (!event.data || event.data.type !== 'PASSPORT_SCANNED') return;
+      const list = Array.isArray(event.data.data)
+        ? event.data.data.filter(p => p && (p.passportNumber || p.names || p.surname))
+        : [];
+      if (list.length === 0) {
+        showToast('No scanned passport data found yet', 'fa-exclamation-circle');
+        return;
+      }
+
+      const order = (document.getElementById('scan-name-order')?.value) || 'given_first';
+      if (list.length === 1) {
+        const rec = list[0];
+        lastNameComponents = {
+          given: String(rec.names || '').toUpperCase().trim(),
+          surname: String(rec.surname || '').toUpperCase().trim(),
+          order
+        };
+        const merged = buildPaxDataFromScannerRecord(rec, formState);
+        // Preserve already-typed personal address/phone if active passenger was being edited
+        merged.placeOfBirth = formState.placeOfBirth;
+        merged.occupation = formState.occupation;
+        merged.employerAddress = formState.employerAddress;
+        merged.permanentAddress1 = formState.permanentAddress1;
+        merged.permanentAddress2 = formState.permanentAddress2;
+        merged.phoneEmail = formState.phoneEmail;
+        formState = merged;
+        syncInputsFromState();
+        onStateChanged();
+        closePassportModal();
+        showToast(`Filled passport: ${formState.passportNo || formState.fullName}`);
+      } else {
+        // Multi-passport batch scan! Build NA1 record for every scanned passport & add to Group Queue
+        const baseTemplate = JSON.parse(JSON.stringify(formState));
+        const firstIdx = batchQueue.length;
+        list.forEach((rec) => {
+          const paxForm = buildPaxDataFromScannerRecord(rec, baseTemplate);
+          batchQueue.push(paxForm);
+        });
+        activeBatchIndex = firstIdx;
+        lastNameComponents = {
+          given: String(list[0].names || '').toUpperCase().trim(),
+          surname: String(list[0].surname || '').toUpperCase().trim(),
+          order
+        };
+        formState = JSON.parse(JSON.stringify(batchQueue[firstIdx]));
+        persistBatchQueue();
+        syncInputsFromState();
+        onStateChanged();
+        closePassportModal();
+        showToast(`Imported ${list.length} scanned passports into Group Queue!`);
+      }
+    });
+
+    function expandTwoDigitYear(yyStr, isExpiry) {
+      const yy = parseInt(yyStr, 10);
+      if (isNaN(yy)) return '';
+      const nowYear = new Date().getFullYear();
+      const pivot = (nowYear % 100);
+      if (isExpiry) {
+        return String(2000 + yy);
+      }
+      return String(yy > pivot ? 1900 + yy : 2000 + yy);
+    }
+
+    function parseMRZOrStructuredText(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      const result = {};
+
+      // 1. Check for ICAO 9303 TD3 2-line Passport MRZ
+      const compactLines = text
+        .split(/\r?\n/)
+        .map(l => l.replace(/\s+/g, '').toUpperCase())
+        .filter(l => l.length >= 30);
+
+      let line1 = null;
+      let line2 = null;
+      for (let i = 0; i < compactLines.length; i++) {
+        if (/^P[<A-Z0-9][A-Z]{3}/.test(compactLines[i]) && compactLines[i].includes('<<')) {
+          line1 = compactLines[i].padEnd(44, '<').slice(0, 44);
+          if (compactLines[i + 1] && compactLines[i + 1].length >= 34) {
+            line2 = compactLines[i + 1].padEnd(44, '<').slice(0, 44);
+            break;
+          }
+        }
+      }
+
+      if (line1) {
+        const issuingCode = line1.slice(2, 5).replace(/</g, '');
+        const namesRaw = line1.slice(5);
+        const [surnamePart, givenPart = ''] = namesRaw.split('<<');
+        const surname = surnamePart.replace(/<+/g, ' ').trim();
+        const given = givenPart.replace(/<+/g, ' ').trim();
+        const order = (document.getElementById('scan-name-order')?.value) || 'given_first';
+        lastNameComponents = { given, surname, order };
+        result.fullName = (order === 'surname_first'
+          ? [surname, given]
+          : [given, surname]).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        if (COUNTRY_MAP[issuingCode]) {
+          result.issuingAuthority = COUNTRY_MAP[issuingCode].auth;
+          result.nationality = COUNTRY_MAP[issuingCode].nat;
+        }
+      }
+
+      if (line2) {
+        let ppNo = line2.slice(0, 9).replace(/</g, '');
+        if (ppNo.length > 1) {
+          ppNo = ppNo.charAt(0) + ppNo.slice(1).replace(/O/g, '0');
+        }
+        result.passportNo = ppNo;
+        const natCode = line2.slice(10, 13).replace(/</g, '');
+        if (COUNTRY_MAP[natCode]) {
+          result.nationality = COUNTRY_MAP[natCode].nat;
+          if (!result.issuingAuthority) result.issuingAuthority = COUNTRY_MAP[natCode].auth;
+        } else if (natCode) {
+          result.nationality = natCode;
+        }
+        const dobRaw = line2.slice(13, 19);
+        if (/^\d{6}$/.test(dobRaw)) {
+          result.dobYear = expandTwoDigitYear(dobRaw.slice(0, 2), false);
+          result.dobMonth = dobRaw.slice(2, 4);
+          result.dobDay = dobRaw.slice(4, 6);
+        }
+        const sexChar = line2.slice(20, 21);
+        if (sexChar === 'M' || sexChar === 'F') result.sex = sexChar;
+
+        const expRaw = line2.slice(21, 27);
+        if (/^\d{6}$/.test(expRaw)) {
+          const ey = expandTwoDigitYear(expRaw.slice(0, 2), true);
+          const em = expRaw.slice(2, 4);
+          const ed = expRaw.slice(4, 6);
+          result.expiryDate = `${ed}/${em}/${ey}`;
+        }
+      }
+
+      // 2. Also parse key:value text output (e.g. copied from BP Tools Passport Scanner)
+      const kvMap = {};
+      text.split(/\r?\n/).forEach(line => {
+        const m = line.match(/^([A-Za-z ]+?)\s*[:\t]\s*(.+)$/);
+        if (m) kvMap[m[1].trim().toLowerCase()] = m[2].trim();
+      });
+
+      if (!result.fullName && (kvMap['first name'] || kvMap['last name'] || kvMap['full name'])) {
+        result.fullName = (kvMap['full name'] || `${kvMap['first name'] || ''} ${kvMap['last name'] || ''}`).toUpperCase().trim();
+      }
+      if (!result.passportNo && (kvMap['passport no'] || kvMap['passport number'])) {
+        result.passportNo = (kvMap['passport no'] || kvMap['passport number']).toUpperCase().trim();
+      }
+      if (!result.sex && kvMap['sex']) {
+        const s = kvMap['sex'].toUpperCase();
+        if (s.startsWith('M')) result.sex = 'M';
+        else if (s.startsWith('F')) result.sex = 'F';
+      }
+      if (!result.nationality && kvMap['nationality']) {
+        const n = kvMap['nationality'].toUpperCase();
+        result.nationality = (n === 'LKA' || n.includes('SRI LANKA')) ? 'Sri Lankan' : kvMap['nationality'];
+      }
+      if (!result.dobDay && kvMap['date of birth']) {
+        const dm = kvMap['date of birth'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+        if (dm) {
+          result.dobDay = dm[1].padStart(2, '0');
+          result.dobMonth = dm[2].padStart(2, '0');
+          result.dobYear = dm[3];
+        }
+      }
+      if (!result.expiryDate && kvMap['date of expiry']) {
+        const em = kvMap['date of expiry'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+        if (em) result.expiryDate = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+      }
+
+      if (Object.keys(result).length === 0) return null;
+      return result;
+    }
+
+    function applyExtractedPassport(res) {
+      if (res.fullName) formState.fullName = res.fullName.toUpperCase();
+      if (res.sex) formState.sex = res.sex;
+      if (res.dobDay) formState.dobDay = res.dobDay;
+      if (res.dobMonth) formState.dobMonth = res.dobMonth;
+      if (res.dobYear) formState.dobYear = res.dobYear;
+      if (res.nationality) {
+        formState.nationalityAtBirth = res.nationality;
+        formState.currentNationality = res.nationality;
+      }
+      if (res.issuingAuthority) formState.issuingAuthority = res.issuingAuthority;
+      if (res.passportNo) formState.passportNo = res.passportNo.toUpperCase();
+      if (res.expiryDate) formState.expiryDate = res.expiryDate;
+      if (!formState.passportType && formState.passportPlacement === 'official') {
+        formState.passportType = 'Ordinary';
+      }
+      syncInputsFromState();
+      onStateChanged();
+    }
+
+    function parseAndApplyPastedPassport() {
+      const raw = document.getElementById('mrz-paste-area').value;
+      const parsed = parseMRZOrStructuredText(raw);
+      if (!parsed) {
+        alert('Could not detect MRZ lines or Passport Scanner fields. Please check the pasted text.');
+        return;
+      }
+      applyExtractedPassport(parsed);
+      closePassportModal();
+      showToast('Passport details extracted & filled in BOLD!');
+    }
+
+    async function loadScriptOnce(src) {
+      if (document.querySelector(`script[src="${src}"]`)) return;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function handlePassportFile(file) {
+      if (!file) return;
+      const progBox = document.getElementById('ocr-progress-box');
+      const progTxt = document.getElementById('ocr-progress-text');
+      progBox.style.display = 'block';
+      progTxt.textContent = 'Preparing passport image for OCR...';
+
+      try {
+        let imageSource = file;
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          progTxt.textContent = 'Rendering PDF page...';
+          await loadScriptOnce('../TH VISA name Check/pdf.min.js');
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../TH VISA name Check/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const page = await pdf.getPage(1);
+          const vp = page.getViewport({ scale: 2.2 });
+          const cnv = document.createElement('canvas');
+          cnv.width = vp.width;
+          cnv.height = vp.height;
+          await page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise;
+          imageSource = cnv.toDataURL('image/png');
+        }
+
+        progTxt.textContent = 'Loading OCR engine & reading passport MRZ...';
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+        const { data } = await window.Tesseract.recognize(imageSource, 'eng');
+        document.getElementById('mrz-paste-area').value = data.text || '';
+        const parsed = parseMRZOrStructuredText(data.text || '');
+        if (parsed && (parsed.passportNo || parsed.fullName)) {
+          applyExtractedPassport(parsed);
+          closePassportModal();
+          showToast('Scanned passport & auto-filled NA1 form!');
+        } else {
+          progTxt.textContent = 'OCR text captured below — review/edit MRZ lines and click Extract & Fill.';
+        }
+      } catch (err) {
+        console.error(err);
+        progTxt.textContent = 'OCR error: ' + err.message;
+      }
+    }
+
+    // ═══════════ INITIALIZATION ═══════════
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadDmcPresets();
+      loadBatchQueue();
+
+      // Restore draft if available
+      try {
+        const saved = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (saved) {
+          formState = Object.assign(NA1Engine.createEmptyFormData(), JSON.parse(saved));
+        }
+      } catch (e) {}
+
+      // Bind standard inputs
+      TEXT_FIELDS.forEach((key) => {
+        const el = document.getElementById('f-' + key);
+        if (!el) return;
+        const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evtName, () => {
+          let val = el.value;
+          if (el.classList.contains('uppercase-input')) val = val.toUpperCase();
+          formState[key] = val;
+          if (key === 'tickStyle') updateCheckboxUI();
+          onStateChanged();
+        });
+      });
+
+      ['f-expiryDate', 'f-intendedEntryDate', 'f-visaValidFrom', 'f-visaValidTo'].forEach(attachDateAutoSlash);
+
+      document.getElementById('f-printApplicantNameBelowSig').addEventListener('change', (e) => {
+        formState.printApplicantNameBelowSig = e.target.checked;
+        onStateChanged();
+      });
+      document.getElementById('f-showTopPageNumbers').addEventListener('change', (e) => {
+        formState.showTopPageNumbers = e.target.checked;
+        onStateChanged();
+      });
+
+      // Drag & drop + Ctrl+V paste on Passport Modal
+      const dz = document.getElementById('scan-dropzone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+      dz.addEventListener('drop', e => {
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handlePassportFile(f);
+      });
+      window.addEventListener('paste', e => {
+        const modal = document.getElementById('passport-modal');
+        if (!modal.classList.contains('show')) return;
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.type.startsWith('image/')) {
+            handlePassportFile(it.getAsFile());
+            e.preventDefault();
+            break;
+          }
+        }
+      });
+
+      syncInputsFromState();
+      applyZoomDimensions();
+
+      // Wait for NA1Serif (@font-face Tinos) to load so SVG text measurements match PDF 1:1
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await Promise.all([
+            document.fonts.load('400 12px "NA1Serif"'),
+            document.fonts.load('700 12px "NA1Serif"'),
+            document.fonts.load('italic 400 12px "NA1Serif"')
+          ]);
+        } catch (e) {}
+      }
+      renderLivePreview();
+    });
+  </script>
+</body>
+</html>
