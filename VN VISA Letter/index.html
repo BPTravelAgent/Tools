@@ -75,12 +75,14 @@
     .top-header {
       background: linear-gradient(135deg, #0b2217 0%, #164e27 60%, #1e7829 100%);
       color: #ffffff;
-      height: 58px;
-      padding: 0 18px;
+      min-height: 56px;
+      height: auto;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
       z-index: 50;
       flex-shrink: 0;
@@ -152,8 +154,8 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .hdr-btn {
@@ -203,11 +205,12 @@
     .batch-bar {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 7px 18px;
+      padding: 7px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
       flex-shrink: 0;
       z-index: 30;
     }
@@ -309,10 +312,16 @@
     /* ═══════════ SPLIT WORKSPACE ═══════════ */
     .workspace {
       display: grid;
-      grid-template-columns: 490px 1fr;
+      grid-template-columns: 480px 1fr;
       flex: 1;
       min-height: 0;
       overflow: hidden;
+    }
+    .workspace.mode-paper-only {
+      grid-template-columns: 1fr;
+    }
+    .workspace.mode-paper-only .form-panel {
+      display: none;
     }
 
     /* ═══════════ LEFT FORM EDITOR ═══════════ */
@@ -322,6 +331,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
+      height: 100%;
       overflow: hidden;
     }
 
@@ -334,15 +344,17 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
+    /* IMPORTANT: display: block guarantees cards NEVER flex-shrink or clip vertically! */
     .form-scroll {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 14px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      overflow-x: hidden;
+      padding: 14px 16px 64px;
+      display: block;
     }
 
     .sec-card {
@@ -350,18 +362,24 @@
       border-radius: var(--radius-md);
       background: #ffffff;
       box-shadow: var(--shadow-sm);
-      overflow: hidden;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+      overflow: visible;
     }
 
     .sec-header {
       padding: 10px 14px;
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
       user-select: none;
+    }
+    .sec-card.collapsed .sec-header {
+      border-radius: var(--radius-md);
     }
     .sec-header h2 {
       font-family: 'Outfit', sans-serif;
@@ -614,11 +632,12 @@
     .preview-toolbar {
       background: #1e293b;
       color: #f8fafc;
-      padding: 8px 16px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
       font-size: 12px;
       flex-shrink: 0;
     }
@@ -626,7 +645,118 @@
     .preview-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tool-mode-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .tool-mode-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .tool-mode-btn.active {
+      background: #22c55e;
+      color: #052e16;
+      border-color: #22c55e;
+    }
+    .tool-mode-btn.mode-add-active {
+      background: #ffb800;
+      color: #0f172a;
+      border-color: #ffb800;
+    }
+
+    /* Interactive Hotspots & Direct Inline Editor on A4 Paper */
+    .a4-svg .svg-field-hit {
+      cursor: text;
+    }
+    .a4-svg .svg-field-hit rect {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 0.7;
+      stroke-dasharray: 2.5, 2;
+      rx: 2;
+      transition: fill 0.12s, stroke 0.12s;
+    }
+    .a4-svg .svg-field-hit:hover rect {
+      fill: rgba(30, 120, 41, 0.07);
+      stroke: #1e7829;
+    }
+    .a4-page-wrapper.placing-text .a4-svg {
+      cursor: crosshair;
+    }
+    .a4-page-wrapper.placing-tick .a4-svg {
+      cursor: copy;
+    }
+    .a4-svg .svg-custom-item {
+      cursor: move;
+    }
+    .a4-svg .svg-custom-item:hover .custom-hover-box {
+      stroke: #1e7829;
+      fill: rgba(30, 120, 41, 0.06);
+    }
+
+    /* Floating On-Paper Inline Input Box */
+    .inline-paper-editor {
+      position: absolute;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      pointer-events: auto;
+    }
+    .inline-paper-editor.show {
+      display: flex;
+    }
+    .inline-paper-badge {
+      position: absolute;
+      top: -22px;
+      left: 0;
+      background: #0f291e;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px 5px 5px 0;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .inline-paper-badge button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+    .inline-paper-input {
+      width: 100%;
+      min-width: 90px;
+      border: 1.8px solid #1e7829;
+      border-radius: 3px;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'NA1Serif', 'Times New Roman', Times, serif;
+      font-weight: 700;
+      padding: 1px 4px;
+      outline: none;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+      line-height: 1.2;
     }
     .bw-badge {
       background: #000000;
@@ -957,6 +1087,8 @@
       .form-panel,
       .preview-toolbar,
       .page-tag,
+      .inline-paper-editor,
+      .svg-screen-only,
       .modal-backdrop,
       .toast-msg {
         display: none !important;
@@ -1041,7 +1173,7 @@
   </div>
 
   <!-- ═══════════ MAIN WORKSPACE ═══════════ -->
-  <div class="workspace">
+  <div class="workspace" id="main-workspace">
 
     <!-- LEFT: FILLING FORM -->
     <aside class="form-panel">
@@ -1049,9 +1181,12 @@
         <div style="font-size:12px; font-weight:700; color:#1e293b;">
           <i class="fas fa-pen-nib" style="color:var(--brand-green);"></i> Fill Customer Details
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="expandAllSections()" title="Expand all sections 1 to 20">
+            <i class="fas fa-angles-down"></i> Expand All
+          </button>
           <button type="button" class="mini-btn" onclick="applySriLankanDefaults()" title="Pre-fill Sri Lankan nationality, Sri Lanka authority, Travel Purpose &amp; Single Visa">
-            <i class="fas fa-magic" style="color:var(--brand-green);"></i> Sri Lankan Tour Defaults
+            <i class="fas fa-magic" style="color:var(--brand-green);"></i> Sri Lankan Defaults
           </button>
         </div>
       </div>
@@ -1440,8 +1575,21 @@
     <main class="preview-panel">
       <div class="preview-toolbar">
         <div class="preview-info">
-          <span class="bw-badge">100% B&amp;W • BOLD FILL</span>
-          <span>Click any checkbox on page to tick ✓</span>
+          <button type="button" class="tool-mode-btn" id="btn-toggle-sidebar" onclick="togglePaperOnlyView()" title="Expand Form Paper full screen for direct manual filling">
+            <i class="fas fa-columns"></i> <span>Hide Left Form</span>
+          </button>
+          <button type="button" class="tool-mode-btn active" id="btn-mode-edit" onclick="setPaperToolMode('edit')" title="Click any dotted line, table cell, or checkbox directly on the form to fill/edit">
+            <i class="fas fa-i-cursor"></i> Click Form to Type
+          </button>
+          <button type="button" class="tool-mode-btn" id="btn-mode-text" onclick="setPaperToolMode('add_text')" title="Click anywhere on Page 1 or Page 2 to place custom Bold Black Text">
+            <i class="fas fa-font"></i> + Manual Text
+          </button>
+          <button type="button" class="tool-mode-btn" id="btn-mode-tick" onclick="setPaperToolMode('add_tick')" title="Click anywhere on Page 1 or Page 2 to place a custom Tick ✓">
+            <i class="fas fa-check"></i> + Manual Tick ✓
+          </button>
+          <button type="button" class="zoom-btn" id="btn-clear-manual" onclick="clearAllCustomAnnotations()" style="display:none; color:#fca5a5; border-color:rgba(248,113,113,0.35);" title="Remove custom free-placed manual texts &amp; ticks">
+            <i class="fas fa-trash-alt"></i> Clear Manual (<span id="manual-count">0</span>)
+          </button>
           <button type="button" class="zoom-btn" id="toolbar-placement-btn" onclick="togglePassportPlacementQuick()" title="Switch Item 12 Passport No position between Official (số:) and NA1-Sample ((4):)">
             Item 12: Official (số:)
           </button>
@@ -1458,10 +1606,12 @@
         <div class="a4-page-wrapper" id="page-wrap-0">
           <span class="page-tag">PAGE 1 / 2</span>
           <svg class="a4-svg" id="a4-svg-0" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="inline-paper-editor" id="inline-editor-0"></div>
         </div>
         <div class="a4-page-wrapper" id="page-wrap-1">
           <span class="page-tag">PAGE 2 / 2</span>
           <svg class="a4-svg" id="a4-svg-1" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="inline-paper-editor" id="inline-editor-1"></div>
         </div>
       </div>
     </main>
@@ -1585,6 +1735,22 @@
     function toggleSection(id) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('collapsed');
+    }
+
+    function expandAllSections() {
+      const cards = document.querySelectorAll('.sec-card');
+      const anyCollapsed = Array.from(cards).some(c => c.classList.contains('collapsed'));
+      cards.forEach(c => {
+        if (anyCollapsed) c.classList.remove('collapsed');
+        else if (c.id === 'sec-family' || c.id === 'sec-children') c.classList.add('collapsed');
+      });
+      // Open details panels too when expanding all
+      if (anyCollapsed) {
+        document.querySelectorAll('.sec-card details').forEach(d => { d.open = true; });
+        showToast('Expanded all sections (1 to 20)');
+      } else {
+        showToast('Collapsed optional tables (11 & 18)');
+      }
     }
 
     // ═══════════ FORM BINDING ═══════════
@@ -2132,10 +2298,385 @@
       container.innerHTML = html;
     }
 
+    // ═══════════ DIRECT ON-PAPER INLINE EDITING & FREE MANUAL TEXT / TICK ENGINE ═══════════
+    let paperToolMode = 'edit'; // 'edit' | 'add_text' | 'add_tick'
+    let latestLayoutPages = [];
+    let activeInlineEdit = null; // { pageIdx, hotspotIdx, customId }
+    let dragCustomState = null;  // { kind: 'text'|'tick', id, pageIdx, startClientX, startClientY, origX, origY, moved }
+
+    function togglePaperOnlyView() {
+      const ws = document.getElementById('main-workspace');
+      const btn = document.getElementById('btn-toggle-sidebar');
+      const isPaperOnly = ws.classList.toggle('mode-paper-only');
+      if (btn) {
+        btn.innerHTML = isPaperOnly
+          ? '<i class="fas fa-columns"></i> <span>Show Left Form</span>'
+          : '<i class="fas fa-columns"></i> <span>Hide Left Form</span>';
+        btn.classList.toggle('mode-add-active', isPaperOnly);
+      }
+    }
+
+    function setPaperToolMode(mode) {
+      paperToolMode = mode;
+      closeInlineEditor();
+      document.getElementById('btn-mode-edit')?.classList.toggle('active', mode === 'edit');
+      document.getElementById('btn-mode-text')?.classList.toggle('mode-add-active', mode === 'add_text');
+      document.getElementById('btn-mode-tick')?.classList.toggle('mode-add-active', mode === 'add_tick');
+      for (let i = 0; i < 2; i++) {
+        const w = document.getElementById('page-wrap-' + i);
+        if (w) {
+          w.classList.toggle('placing-text', mode === 'add_text');
+          w.classList.toggle('placing-tick', mode === 'add_tick');
+        }
+      }
+      if (mode === 'add_text') showToast('Click anywhere on Page 1 or Page 2 to type custom Bold Text', 'fa-font');
+      else if (mode === 'add_tick') showToast('Click anywhere on Page 1 or Page 2 to place a Tick ✓', 'fa-check');
+    }
+
+    function getFieldValByHotspotKey(key) {
+      if (key === 'passportNo_switchOfficial') return formState.passportNo || '';
+      if (key.startsWith('family.')) {
+        const [, rStr, prop] = key.split('.');
+        const r = Number(rStr);
+        return (formState.familyMembers && formState.familyMembers[r] && formState.familyMembers[r][prop]) || '';
+      }
+      if (key.startsWith('child.')) {
+        const [, rStr, prop] = key.split('.');
+        const r = Number(rStr);
+        return (formState.childrenUnder14 && formState.childrenUnder14[r] && formState.childrenUnder14[r][prop]) || '';
+      }
+      return formState[key] || '';
+    }
+
+    function setFieldValByHotspotKey(key, rawVal, uppercase) {
+      const val = uppercase ? String(rawVal || '').toUpperCase() : String(rawVal || '');
+      if (key === 'passportNo_switchOfficial') {
+        formState.passportPlacement = 'official';
+        formState.passportNo = val.toUpperCase();
+        syncInputsFromState();
+        onStateChanged();
+        return;
+      }
+      if (key.startsWith('family.')) {
+        const [, rStr, prop] = key.split('.');
+        const r = Number(rStr);
+        if (!Array.isArray(formState.familyMembers)) formState.familyMembers = [];
+        while (formState.familyMembers.length <= r) {
+          formState.familyMembers.push({ relationship: '', fullName: '', sex: '', dob: '', nationality: '', address: '' });
+        }
+        formState.familyMembers[r][prop] = val;
+        renderFamilyInputs();
+        onStateChanged();
+        return;
+      }
+      if (key.startsWith('child.')) {
+        const [, rStr, prop] = key.split('.');
+        const r = Number(rStr);
+        if (!Array.isArray(formState.childrenUnder14)) formState.childrenUnder14 = [];
+        while (formState.childrenUnder14.length <= r) {
+          formState.childrenUnder14.push({ no: String(formState.childrenUnder14.length + 1), fullName: '', sex: '', dob: '' });
+        }
+        formState.childrenUnder14[r][prop] = val;
+        renderChildrenInputs();
+        onStateChanged();
+        return;
+      }
+      formState[key] = val;
+      const leftInput = document.getElementById('f-' + key);
+      if (leftInput) leftInput.value = val;
+      onStateChanged();
+    }
+
+    function closeInlineEditor() {
+      activeInlineEdit = null;
+      for (let i = 0; i < 2; i++) {
+        const ed = document.getElementById('inline-editor-' + i);
+        if (ed) {
+          ed.classList.remove('show');
+          ed.innerHTML = '';
+        }
+      }
+    }
+
+    function getAllOrderedHotspots() {
+      const all = [];
+      latestLayoutPages.forEach((lp, pIdx) => {
+        (lp.hotspots || []).forEach((hs, hIdx) => {
+          all.push({ pageIdx: pIdx, hotspotIdx: hIdx, hs });
+        });
+      });
+      return all;
+    }
+
+    function openHotspotEditor(pageIdx, hotspotIdx) {
+      if (paperToolMode !== 'edit') return;
+      const lp = latestLayoutPages[pageIdx];
+      if (!lp || !lp.hotspots || !lp.hotspots[hotspotIdx]) return;
+      const hs = lp.hotspots[hotspotIdx];
+
+      closeInlineEditor();
+      activeInlineEdit = { pageIdx, hotspotIdx };
+
+      const wrap = document.getElementById('page-wrap-' + pageIdx);
+      const ed = document.getElementById('inline-editor-' + pageIdx);
+      if (!wrap || !ed) return;
+
+      const scaleX = wrap.clientWidth / lp.width;
+      const scaleY = wrap.clientHeight / lp.height;
+      const topPdfY = lp.height - hs.y - hs.h;
+      const leftPx = Math.max(4, hs.x * scaleX - 2);
+      const topPx = Math.max(4, topPdfY * scaleY - 1);
+      const widthPx = Math.min(wrap.clientWidth - leftPx - 6, Math.max(85, (hs.w + 6) * scaleX));
+      const fontPx = Math.max(12, Math.round((hs.fontSize || 12) * scaleY));
+
+      ed.style.left = leftPx + 'px';
+      ed.style.top = topPx + 'px';
+      ed.style.width = widthPx + 'px';
+
+      const curVal = getFieldValByHotspotKey(hs.key);
+      ed.innerHTML = `
+        <div class="inline-paper-badge">
+          <span>${escapeXML(hs.label)}</span>
+          <span style="opacity:0.75;font-weight:500;">Tab ⇥ Next • Esc ✕</span>
+        </div>
+        <input type="text" class="inline-paper-input" id="active-paper-input"
+               style="font-size:${fontPx}px; ${hs.uppercase ? 'text-transform:uppercase;' : ''}"
+               value="${escapeAttr(curVal)}" placeholder="Type here..." autocomplete="off">
+      `;
+      ed.classList.add('show');
+
+      const inp = document.getElementById('active-paper-input');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+
+        const isAutoSlashDate = ['expiryDate', 'intendedEntryDate', 'visaValidFrom', 'visaValidTo'].includes(hs.key);
+
+        inp.addEventListener('input', (ev) => {
+          let v = inp.value;
+          if (isAutoSlashDate && !(ev.inputType && ev.inputType.startsWith('delete'))) {
+            let digits = v.replace(/[^\d/]/g, '');
+            if (/^\d{2}$/.test(digits)) digits += '/';
+            else if (/^\d{2}\/\d{2}$/.test(digits)) digits += '/';
+            else if (/^\d{8}$/.test(digits)) digits = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+            v = digits;
+            inp.value = v;
+          }
+          setFieldValByHotspotKey(hs.key, v, hs.uppercase);
+        });
+
+        inp.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closeInlineEditor();
+          } else if (ev.key === 'Enter' || ev.key === 'Tab') {
+            ev.preventDefault();
+            const list = getAllOrderedHotspots();
+            const curFlatIdx = list.findIndex(item => item.pageIdx === pageIdx && item.hotspotIdx === hotspotIdx);
+            const delta = (ev.key === 'Tab' && ev.shiftKey) ? -1 : 1;
+            const nextItem = list[curFlatIdx + delta];
+            if (nextItem) {
+              openHotspotEditor(nextItem.pageIdx, nextItem.hotspotIdx);
+            } else {
+              closeInlineEditor();
+            }
+          }
+        });
+      }
+    }
+
+    function openCustomTextEditor(pageIdx, customId) {
+      if (!Array.isArray(formState.customTexts)) formState.customTexts = [];
+      const item = formState.customTexts.find(c => c.id === customId);
+      if (!item) return;
+
+      closeInlineEditor();
+      activeInlineEdit = { pageIdx, customId };
+
+      const lp = latestLayoutPages[pageIdx] || { width: NA1Engine.PAGE_W, height: NA1Engine.PAGE_H };
+      const wrap = document.getElementById('page-wrap-' + pageIdx);
+      const ed = document.getElementById('inline-editor-' + pageIdx);
+      if (!wrap || !ed) return;
+
+      const scaleX = wrap.clientWidth / lp.width;
+      const scaleY = wrap.clientHeight / lp.height;
+      const topPdfY = lp.height - item.y - (item.size || 12);
+      const leftPx = Math.max(4, item.x * scaleX - 2);
+      const topPx = Math.max(24, topPdfY * scaleY - 2);
+      const fontPx = Math.max(12, Math.round((item.size || 12) * scaleY));
+
+      ed.style.left = leftPx + 'px';
+      ed.style.top = topPx + 'px';
+      ed.style.width = Math.min(320, wrap.clientWidth - leftPx - 8) + 'px';
+
+      ed.innerHTML = `
+        <div class="inline-paper-badge">
+          <span>Manual Bold Text (${item.size || 12}pt)</span>
+          <button type="button" style="color:#fde047;" onclick="resizeCustomText('${customId}', -1)" title="Smaller">A-</button>
+          <button type="button" style="color:#fde047;" onclick="resizeCustomText('${customId}', 1)" title="Larger">A+</button>
+          <button type="button" onclick="deleteCustomText('${customId}')" title="Delete">🗑 Delete</button>
+        </div>
+        <input type="text" class="inline-paper-input" id="active-custom-input"
+               style="font-size:${fontPx}px;" value="${escapeAttr(item.text)}" placeholder="Type bold text..." autocomplete="off">
+      `;
+      ed.classList.add('show');
+
+      const inp = document.getElementById('active-custom-input');
+      if (inp) {
+        inp.focus();
+        inp.select();
+        inp.addEventListener('input', () => {
+          item.text = inp.value;
+          onStateChanged();
+        });
+        inp.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === 'Escape') {
+            ev.preventDefault();
+            if (!String(item.text || '').trim()) {
+              formState.customTexts = formState.customTexts.filter(c => c.id !== customId);
+              onStateChanged();
+            }
+            closeInlineEditor();
+          }
+        });
+      }
+    }
+
+    function resizeCustomText(customId, delta) {
+      const item = (formState.customTexts || []).find(c => c.id === customId);
+      if (!item) return;
+      item.size = Math.max(8, Math.min(20, (item.size || 12) + delta));
+      onStateChanged();
+      openCustomTextEditor(item.page || 0, customId);
+    }
+
+    function deleteCustomText(customId) {
+      formState.customTexts = (formState.customTexts || []).filter(c => c.id !== customId);
+      closeInlineEditor();
+      onStateChanged();
+      updateManualBadgeCount();
+    }
+
+    function deleteCustomTick(ev, tickId) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      formState.customTicks = (formState.customTicks || []).filter(c => c.id !== tickId);
+      onStateChanged();
+      updateManualBadgeCount();
+      showToast('Removed manual tick ✓');
+    }
+
+    function clearAllCustomAnnotations() {
+      const count = ((formState.customTexts || []).length + (formState.customTicks || []).length);
+      if (count === 0) return;
+      if (!confirm(`Remove all ${count} manual free-placed texts/ticks from this form?`)) return;
+      formState.customTexts = [];
+      formState.customTicks = [];
+      closeInlineEditor();
+      onStateChanged();
+      updateManualBadgeCount();
+    }
+
+    function updateManualBadgeCount() {
+      const cnt = ((formState.customTexts || []).filter(t => String(t.text || '').trim()).length) + ((formState.customTicks || []).length);
+      const btn = document.getElementById('btn-clear-manual');
+      const sp = document.getElementById('manual-count');
+      if (sp) sp.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    }
+
+    function clientPointToPdfCoords(pageIdx, clientX, clientY) {
+      const svg = document.getElementById('a4-svg-' + pageIdx);
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((clientX - rect.left) / rect.width) * NA1Engine.PAGE_W;
+      const svgY = ((clientY - rect.top) / rect.height) * NA1Engine.PAGE_H;
+      const pdfY = NA1Engine.PAGE_H - svgY;
+      return { x: Math.max(10, Math.min(NA1Engine.PAGE_W - 20, svgX)), y: Math.max(12, Math.min(NA1Engine.PAGE_H - 16, pdfY)) };
+    }
+
+    function handleSvgBackgroundClick(ev, pageIdx) {
+      if (paperToolMode === 'add_text') {
+        ev.stopPropagation();
+        const pt = clientPointToPdfCoords(pageIdx, ev.clientX, ev.clientY);
+        if (!Array.isArray(formState.customTexts)) formState.customTexts = [];
+        const id = 'ct_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        formState.customTexts.push({ id, page: pageIdx, x: +pt.x.toFixed(1), y: +(pt.y - 4).toFixed(1), text: 'TEXT', size: 12 });
+        setPaperToolMode('edit');
+        onStateChanged();
+        updateManualBadgeCount();
+        openCustomTextEditor(pageIdx, id);
+      } else if (paperToolMode === 'add_tick') {
+        ev.stopPropagation();
+        const pt = clientPointToPdfCoords(pageIdx, ev.clientX, ev.clientY);
+        if (!Array.isArray(formState.customTicks)) formState.customTicks = [];
+        const id = 'ck_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        formState.customTicks.push({ id, page: pageIdx, x: +(pt.x - 4.5).toFixed(1), y: +(pt.y - 4.5).toFixed(1), size: 9.5 });
+        onStateChanged();
+        updateManualBadgeCount();
+        showToast('Placed Tick ✓ (Drag to move, Right-click/Click × to delete)');
+      } else {
+        // Clicking empty paper closes any open floating input
+        if (activeInlineEdit && !ev.target.closest('.svg-field-hit') && !ev.target.closest('.svg-custom-item')) {
+          closeInlineEditor();
+        }
+      }
+    }
+
+    function startDragCustomItem(ev, kind, id, pageIdx) {
+      if (ev.button !== 0) return;
+      ev.stopPropagation();
+      const arr = kind === 'text' ? (formState.customTexts || []) : (formState.customTicks || []);
+      const item = arr.find(c => c.id === id);
+      if (!item) return;
+      dragCustomState = {
+        kind,
+        id,
+        pageIdx,
+        startClientX: ev.clientX,
+        startClientY: ev.clientY,
+        origX: item.x,
+        origY: item.y,
+        moved: false
+      };
+    }
+
+    window.addEventListener('mousemove', (ev) => {
+      if (!dragCustomState) return;
+      const dxPx = ev.clientX - dragCustomState.startClientX;
+      const dyPx = ev.clientY - dragCustomState.startClientY;
+      if (Math.hypot(dxPx, dyPx) > 3) dragCustomState.moved = true;
+      if (!dragCustomState.moved) return;
+
+      const svg = document.getElementById('a4-svg-' + dragCustomState.pageIdx);
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const dxPt = (dxPx / rect.width) * NA1Engine.PAGE_W;
+      const dyPt = -(dyPx / rect.height) * NA1Engine.PAGE_H;
+
+      const arr = dragCustomState.kind === 'text' ? (formState.customTexts || []) : (formState.customTicks || []);
+      const item = arr.find(c => c.id === dragCustomState.id);
+      if (item) {
+        item.x = +Math.max(6, Math.min(NA1Engine.PAGE_W - 18, dragCustomState.origX + dxPt)).toFixed(1);
+        item.y = +Math.max(8, Math.min(NA1Engine.PAGE_H - 14, dragCustomState.origY + dyPt)).toFixed(1);
+        renderLivePreview();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragCustomState) return;
+      const st = dragCustomState;
+      dragCustomState = null;
+      if (st.moved) {
+        onStateChanged();
+      } else if (st.kind === 'text') {
+        openCustomTextEditor(st.pageIdx, st.id);
+      }
+    });
+
     // ═══════════ LIVE SVG 2-PAGE A4 RENDERER ═══════════
     function setZoom(z) {
       currentZoom = z;
-      document.querySelectorAll('.zoom-btn').forEach(btn => {
+      closeInlineEditor();
+      document.querySelectorAll('.zoom-controls .zoom-btn').forEach(btn => {
         btn.classList.toggle('active', btn.textContent === Math.round(z * 100) + '%');
       });
       applyZoomDimensions();
@@ -2162,6 +2703,8 @@
 
     function renderLivePreview() {
       const pages = NA1Engine.computeNA1Layout(formState, measureTextWidthPt);
+      latestLayoutPages = pages;
+      updateManualBadgeCount();
 
       pages.forEach((lp, pIdx) => {
         const svg = document.getElementById('a4-svg-' + pIdx);
@@ -2170,7 +2713,7 @@
         const parts = [];
 
         // Pure white paper background
-        parts.push(`<rect x="0" y="0" width="${lp.width}" height="${lp.height}" fill="#ffffff"/>`);
+        parts.push(`<rect x="0" y="0" width="${lp.width}" height="${lp.height}" fill="#ffffff" onclick="handleSvgBackgroundClick(event, ${pIdx})"/>`);
 
         // Vector borders & tables (pure black #000000)
         for (const r of lp.rects) {
@@ -2186,12 +2729,34 @@
           }
         }
 
+        // Vector text (100% pure black #000000, bold on filled values)
+        for (const t of lp.texts) {
+          const sy = (H - t.y).toFixed(2);
+          const fw = (t.style === 'bold' || t.style === 'boldItalic') ? '700' : '400';
+          const fs = (t.style === 'italic' || t.style === 'boldItalic') ? 'italic' : 'normal';
+          parts.push(
+            `<text x="${t.x.toFixed(2)}" y="${sy}" fill="#000000" font-family="NA1Serif, 'Times New Roman', Times, serif" font-size="${t.size}" font-weight="${fw}" font-style="${fs}" xml:space="preserve" pointer-events="none">${escapeXML(t.text)}</text>`
+          );
+        }
+
+        // Screen-only interactive field hotspots (click any field/line/table cell directly on paper to edit!)
+        if (paperToolMode === 'edit' && Array.isArray(lp.hotspots)) {
+          lp.hotspots.forEach((hs, hIdx) => {
+            const sy = (H - hs.y - hs.h).toFixed(2);
+            parts.push(
+              `<g class="svg-field-hit svg-screen-only" onclick="event.stopPropagation(); openHotspotEditor(${pIdx}, ${hIdx})">` +
+              `<title>Click to edit: ${escapeXML(hs.label)}</title>` +
+              `<rect x="${hs.x.toFixed(2)}" y="${sy}" width="${hs.w.toFixed(2)}" height="${hs.h.toFixed(2)}"/>` +
+              `</g>`
+            );
+          });
+        }
+
         // Interactive vector checkboxes with crisp black tick mark (✓)
         for (const cb of lp.checkboxes) {
           const sy = H - cb.y - cb.size;
-          parts.push(`<g class="svg-cb-hit" onclick="handlePreviewCheckboxClick('${cb.id}')">`);
+          parts.push(`<g class="svg-cb-hit" onclick="event.stopPropagation(); handlePreviewCheckboxClick('${cb.id}')">`);
           parts.push(`<title>Click to toggle tick mark ✓</title>`);
-          // Slightly larger transparent hit target for effortless clicking
           parts.push(`<rect x="${(cb.x - 4).toFixed(2)}" y="${(sy - 4).toFixed(2)}" width="${(cb.size + 8).toFixed(2)}" height="${(cb.size + 8).toFixed(2)}" fill="transparent"/>`);
           parts.push(`<rect class="cb-box" x="${cb.x.toFixed(2)}" y="${sy.toFixed(2)}" width="${cb.size.toFixed(2)}" height="${cb.size.toFixed(2)}" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>`);
           if (cb.checked) {
@@ -2210,14 +2775,33 @@
           parts.push(`</g>`);
         }
 
-        // Vector text (100% pure black #000000, bold on filled values)
-        for (const t of lp.texts) {
-          const sy = (H - t.y).toFixed(2);
-          const fw = (t.style === 'bold' || t.style === 'boldItalic') ? '700' : '400';
-          const fs = (t.style === 'italic' || t.style === 'boldItalic') ? 'italic' : 'normal';
-          parts.push(
-            `<text x="${t.x.toFixed(2)}" y="${sy}" fill="#000000" font-family="NA1Serif, 'Times New Roman', Times, serif" font-size="${t.size}" font-weight="${fw}" font-style="${fs}" xml:space="preserve">${escapeXML(t.text)}</text>`
-          );
+        // Custom Manual Free-Placed Bold Texts (draggable + clickable to edit, 100% pure black in PDF/Print)
+        for (const ct of (lp.customTexts || [])) {
+          const sy = (H - ct.y).toFixed(2);
+          const tw = Math.max(24, measureTextWidthPt(ct.text, 'bold', ct.size || 12));
+          const th = (ct.size || 12) + 3;
+          parts.push(`<g class="svg-custom-item" onmousedown="startDragCustomItem(event, 'text', '${ct.id}', ${pIdx})">`);
+          parts.push(`<title>Manual Text — Click to edit, Drag to move</title>`);
+          parts.push(`<rect class="custom-hover-box svg-screen-only" x="${(ct.x - 2).toFixed(2)}" y="${(H - ct.y - ct.size).toFixed(2)}" width="${(tw + 4).toFixed(2)}" height="${th.toFixed(2)}" fill="transparent" stroke="transparent" stroke-dasharray="2,2" rx="2"/>`);
+          parts.push(`<text x="${ct.x.toFixed(2)}" y="${sy}" fill="#000000" font-family="NA1Serif, 'Times New Roman', Times, serif" font-size="${ct.size || 12}" font-weight="700" xml:space="preserve">${escapeXML(ct.text)}</text>`);
+          parts.push(`</g>`);
+        }
+
+        // Custom Manual Free-Placed Ticks ✓ (draggable, right-click or double-click to remove)
+        for (const ck of (lp.customTicks || [])) {
+          const s = ck.size || 9.5;
+          const x1 = (ck.x + s * 0.12).toFixed(2);
+          const y1 = (H - (ck.y + s * 0.48)).toFixed(2);
+          const x2 = (ck.x + s * 0.40).toFixed(2);
+          const y2 = (H - (ck.y + s * 0.16)).toFixed(2);
+          const x3 = (ck.x + s * 0.90).toFixed(2);
+          const y3 = (H - (ck.y + s * 0.88)).toFixed(2);
+          const boxTop = (H - ck.y - s - 2).toFixed(2);
+          parts.push(`<g class="svg-custom-item" onmousedown="startDragCustomItem(event, 'tick', '${ck.id}', ${pIdx})" oncontextmenu="deleteCustomTick(event, '${ck.id}')" ondblclick="deleteCustomTick(event, '${ck.id}')">`);
+          parts.push(`<title>Manual Tick ✓ — Drag to move, Double-click or Right-click to delete</title>`);
+          parts.push(`<rect class="custom-hover-box svg-screen-only" x="${(ck.x - 2).toFixed(2)}" y="${boxTop}" width="${(s + 4).toFixed(2)}" height="${(s + 4).toFixed(2)}" fill="transparent" stroke="transparent" stroke-dasharray="2,2" rx="2"/>`);
+          parts.push(`<polyline points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="none" stroke="#000000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+          parts.push(`</g>`);
         }
 
         svg.innerHTML = parts.join('');
