@@ -520,7 +520,8 @@
     const t11TotalW = 503.40;
     const t11HeaderH = 41.90;
     const t11RowH = 14.30;
-    const t11Rows = 7;
+    const fam = Array.isArray(d.familyMembers) ? d.familyMembers : [];
+    const t11Rows = Math.max(7, fam.length);
     const t11Top = curY - 3.50;
     const t11Bottom = t11Top - t11HeaderH - t11Rows * t11RowH;
 
@@ -564,8 +565,7 @@
     addCenteredText(curPage, t11Cols[5].x + t11Cols[5].w / 2, h2Y, 'Permanent', 'italic', 12);
     addCenteredText(curPage, t11Cols[5].x + t11Cols[5].w / 2, h3Y, 'residential address', 'italic', 12);
 
-    // Table 11 Data Rows + Interactive Cell Hotspots (all 7x6 cells clickable directly on form!)
-    const fam = Array.isArray(d.familyMembers) ? d.familyMembers : [];
+    // Table 11 Data Rows + Interactive Cell Hotspots (all rows clickable directly on form!)
     const t11FieldKeys = ['relationship', 'fullName', 'sex', 'dob', 'nationality', 'address'];
     const t11FieldLabels = ['Relationship', 'Full Name (CAPS)', 'Sex', 'DOB', 'Nationality', 'Address'];
     for (let r = 0; r < t11Rows; r++) {
@@ -877,7 +877,8 @@
     const t18Top = cBoxBottom - 14.30;
     const t18HeaderH = 28.10;
     const t18RowH = 14.30;
-    const t18Rows = 2;
+    const kids = Array.isArray(d.childrenUnder14) ? d.childrenUnder14 : [];
+    const t18Rows = Math.max(2, kids.length);
     const t18Cols = [
       { x: 84.78,  w: 63.10 },
       { x: 147.88, w: 162.12 },
@@ -890,7 +891,9 @@
 
     addRect(curPage, t18Left, t18Bottom, t18TotalW, t18HeaderH + t18Rows * t18RowH, 0.5);
     addRect(curPage, t18Left, t18Top - t18HeaderH, t18TotalW, 0.01, 0.5);
-    addRect(curPage, t18Left, t18Top - t18HeaderH - t18RowH, t18TotalW, 0.01, 0.5);
+    for (let r = 1; r < t18Rows; r++) {
+      addRect(curPage, t18Left, t18Top - t18HeaderH - r * t18RowH, t18TotalW, 0.01, 0.5);
+    }
     for (let c = 1; c < t18Cols.length; c++) {
       addRect(curPage, t18Cols[c].x, t18Bottom, 0.01, t18HeaderH + t18Rows * t18RowH, 0.5);
     }
@@ -909,7 +912,6 @@
     addCenteredText(curPage, t18Cols[3].x + t18Cols[3].w / 2, c18H1, 'Ngày tháng năm sinh', 'regular', 12);
     addCenteredText(curPage, t18Cols[3].x + t18Cols[3].w / 2, c18H2, 'Date of birth', 'italic', 12);
 
-    const kids = Array.isArray(d.childrenUnder14) ? d.childrenUnder14 : [];
     const t18Keys = ['no', 'fullName', 'sex', 'dob'];
     const t18Labels = ['No', 'Child Full Name (CAPS)', 'Sex', 'Date of Birth'];
     for (let r = 0; r < t18Rows; r++) {

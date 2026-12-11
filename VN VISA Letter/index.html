@@ -1308,7 +1308,7 @@
         <!-- SECTION 2: FAMILY MEMBERS TABLE (11 - OPTIONAL) -->
         <div class="sec-card collapsed" id="sec-family">
           <div class="sec-header" onclick="toggleSection('sec-family')">
-            <h2><span class="sec-num">11</span> Family Members Table <span style="font-size:11px;font-weight:500;color:#64748b;">(Optional • Max 7)</span></h2>
+            <h2><span class="sec-num">11</span> Family Members Table <span style="font-size:11px;font-weight:500;color:#64748b;">(Optional)</span></h2>
             <i class="fas fa-chevron-down sec-toggle-icon"></i>
           </div>
           <div class="sec-body">
@@ -1478,7 +1478,7 @@
           <div class="sec-body">
             <div id="children-rows-container" style="display:flex;flex-direction:column;gap:8px;"></div>
             <button type="button" class="mini-btn" onclick="addChildRow()">
-              <i class="fas fa-plus"></i> Add Child Row (Max 2)
+              <i class="fas fa-plus"></i> Add Child Row
             </button>
           </div>
         </div>
@@ -2017,10 +2017,6 @@
 
     function addFamilyMemberRow() {
       if (!Array.isArray(formState.familyMembers)) formState.familyMembers = [];
-      if (formState.familyMembers.length >= 7) {
-        showToast('Form NA1 Table 11 supports up to 7 rows', 'fa-exclamation-circle');
-        return;
-      }
       formState.familyMembers.push({ relationship: '', fullName: '', sex: '', dob: '', nationality: formState.currentNationality || '', address: '' });
       document.getElementById('sec-family').classList.remove('collapsed');
       renderFamilyInputs();
@@ -2064,10 +2060,6 @@
 
     function addChildRow() {
       if (!Array.isArray(formState.childrenUnder14)) formState.childrenUnder14 = [];
-      if (formState.childrenUnder14.length >= 2) {
-        showToast('Form NA1 Item 18 table has 2 rows', 'fa-exclamation-circle');
-        return;
-      }
       formState.childrenUnder14.push({ no: String(formState.childrenUnder14.length + 1), fullName: '', sex: '', dob: '' });
       document.getElementById('sec-children').classList.remove('collapsed');
       renderChildrenInputs();
