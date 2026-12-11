@@ -2677,13 +2677,10 @@
     function applyZoomDimensions() {
       const wPx = Math.round(NA1Engine.PAGE_W * currentZoom * 1.25);
       const hPx = Math.round(NA1Engine.PAGE_H * currentZoom * 1.25);
-      for (let i = 0; i < 2; i++) {
-        const wrap = document.getElementById('page-wrap-' + i);
-        if (wrap) {
-          wrap.style.width = wPx + 'px';
-          wrap.style.height = hPx + 'px';
-        }
-      }
+      document.querySelectorAll('.a4-page-wrapper').forEach(wrap => {
+        wrap.style.width = wPx + 'px';
+        wrap.style.height = hPx + 'px';
+      });
     }
 
     function handlePreviewCheckboxClick(cbId) {
@@ -2693,9 +2690,30 @@
       else if (cbId === 'visa_multiple') toggleVisaEntries('multiple');
     }
 
+    function ensurePreviewPageWrappers(count) {
+      const scroll = document.getElementById('preview-scroll');
+      if (!scroll) return;
+      const existing = scroll.querySelectorAll('.a4-page-wrapper').length;
+      if (existing !== count) {
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          html += `
+            <div class="a4-page-wrapper" id="page-wrap-${i}">
+              <span class="page-tag">PAGE ${i + 1} / ${count}</span>
+              <svg class="a4-svg" id="a4-svg-${i}" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="inline-paper-editor" id="inline-editor-${i}"></div>
+            </div>
+          `;
+        }
+        scroll.innerHTML = html;
+        applyZoomDimensions();
+      }
+    }
+
     function renderLivePreview() {
       const pages = NA1Engine.computeNA1Layout(formState, measureTextWidthPt);
       latestLayoutPages = pages;
+      ensurePreviewPageWrappers(pages.length);
       updateManualBadgeCount();
 
       pages.forEach((lp, pIdx) => {

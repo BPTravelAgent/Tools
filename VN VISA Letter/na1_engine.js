@@ -1104,16 +1104,28 @@
     }
 
     // ══════════════════════════════════════════════════════════════════
-    // PAGE 2 BOTTOM NOTES (Ghi chú/Notes 1–4, 9pt, fixed at y=193.33)
+    // PAGE 2 BOTTOM NOTES (Ghi chú/Notes 1–4, 9pt, auto-shifts or overflows to Page 3 if many rows)
     // ══════════════════════════════════════════════════════════════════
-    const notesStart = 193.33;
     const nStep = 10.35;
+    const notesBlockHeight = 12 * nStep;
+    let notesPage = 1;
+    let notesStart = 193.33;
+    const minSpaceBelowSig = 38.0;
+    if (curY - minSpaceBelowSig < notesStart) {
+      notesStart = curY - minSpaceBelowSig;
+    }
+    if (notesStart - notesBlockHeight < 42.0) {
+      // Not enough room on Page 2 — cleanly overflow Notes onto Page 3
+      pages.push({ width: PAGE_W, height: PAGE_H, texts: [], rects: [], checkboxes: [], hotspots: [], customTicks: [], customTexts: [] });
+      notesPage = 2;
+      notesStart = 765.40;
+    }
     let ny = notesStart;
     const g1 = 'Ghi chú';
-    addText(1, LEFT_X, ny, g1, 'bold', 9);
+    addText(notesPage, LEFT_X, ny, g1, 'bold', 9);
     const g1W = measureWidth(g1, 'bold', 9);
-    addText(1, LEFT_X + g1W, ny, '/', 'regular', 9);
-    addText(1, LEFT_X + g1W + measureWidth('/', 'regular', 9), ny, 'Notes:', 'italic', 9);
+    addText(notesPage, LEFT_X + g1W, ny, '/', 'regular', 9);
+    addText(notesPage, LEFT_X + g1W + measureWidth('/', 'regular', 9), ny, 'Notes:', 'italic', 9);
 
     const noteLines = [
       { t: '(1) Mỗi người khai 01 bản kèm hộ chiếu hoặc giấy tờ có giá trị đi lại quốc tế, nộp trực tiếp tại cơ quan đại diện Việt Nam ở', s: 'regular' },
@@ -1132,7 +1144,7 @@
 
     for (const nl of noteLines) {
       ny -= nStep;
-      addText(1, LEFT_X, ny, nl.t, nl.s, 9);
+      addText(notesPage, LEFT_X, ny, nl.t, nl.s, 9);
     }
 
     // ── Custom Manual Free-Placed Bold Texts & Ticks (Page 1 & Page 2) ──
