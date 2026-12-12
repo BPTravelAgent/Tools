@@ -550,7 +550,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Process selected pages
                 for (const pageNum of Array.from(selectedPages).sort((a,b)=>a-b)) {
                     const page = await pdf.getPage(pageNum);
-                    const hrViewport = page.getViewport({ scale: 2.0 });
+                    let pdfTextLayer = '';
+                    try {
+                        const tc = await page.getTextContent();
+                        pdfTextLayer = tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('').trim();
+                    } catch (e) {}
+
+                    const hrViewport = page.getViewport({ scale: 2.2 });
                     const hrCanvas = document.createElement('canvas');
                     const hrCtx = hrCanvas.getContext('2d');
                     hrCanvas.width = hrViewport.width;
@@ -560,6 +566,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                     const blob = await new Promise(resolve => hrCanvas.toBlob(resolve, 'image/jpeg', 0.95));
                     const imgFile = new File([blob], `passport_page_${pageNum}.jpg`, { type: 'image/jpeg' });
+                    imgFile._pdfTextLayer = pdfTextLayer;
                     
                     uploadSection.classList.add('hidden');
                     globalActions.classList.remove('hidden');
@@ -722,6 +729,27 @@ document.addEventListener('DOMContentLoaded', () => {
             rescanCard(card);
         });
 
+        // Save PNG for Windows Photos Text Scanner
+        const btnSavePng = cardElement.querySelector('.btn-save-card-png');
+        if (btnSavePng) {
+            btnSavePng.addEventListener('click', () => {
+                if (!card.originalImageSrc) return;
+                const a = document.createElement('a');
+                a.href = card.originalImageSrc;
+                const pp = (card.ui.inputs.passportNo && card.ui.inputs.passportNo.value.trim()) || 'passport';
+                a.download = `${pp}_scan.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+
+        // Paste Windows Photos Text / MRZ into this card
+        const btnPasteCard = cardElement.querySelector('.btn-paste-to-card');
+        if (btnPasteCard) {
+            btnPasteCard.addEventListener('click', () => openSmartPasteModal(card));
+        }
+
         // Remove card logic
         cardElement.querySelector('.btn-remove-card').addEventListener('click', () => {
             if (isProcessing && card.status === 'scanning') {
@@ -740,7 +768,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Load Image
+        // Load Image (or apply digital PDF text layer if available)
+        if (!file) {
+            card.originalImageSrc = '';
+            card.ui.imagePreview.style.display = 'none';
+            cardsData.push(card);
+            cardsContainer.appendChild(cardElement);
+            return card;
+        }
         const reader = new FileReader();
         reader.onload = (e) => {
             card.originalImageSrc = e.target.result;
@@ -748,11 +783,21 @@ document.addEventListener('DOMContentLoaded', () => {
             
             cardsData.push(card);
             cardsContainer.appendChild(cardElement);
+
+            if (file._pdfTextLayer && file._pdfTextLayer.length > 40) {
+                const pdfParsed = parseSmartPassportText(file._pdfTextLayer);
+                if (pdfParsed && (pdfParsed.passportNo || pdfParsed.firstName || pdfParsed.lastName)) {
+                    applyParsedToCard(pdfParsed, card);
+                    return;
+                }
+            }
+
             scanQueue.push(card);
             
             // Check if queue needs to start
             processQueue();
         };
+        return card;
         reader.readAsDataURL(file);
     }
 
@@ -1046,6 +1091,190 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error("Parsing error:", err);
             showError(card, "Failed to parse passport details. The image might be blurry.");
         }
+    }
+
+    // ═══════════ SMART PASTE (WINDOWS PHOTOS TEXT SCANNER / PDF TEXT / MRZ) ═══════════
+    function parseVisualZoneLinesScanner(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const out = {};
+        const isLabelLine = (l) => /surname|other names|given names|date of birth|date of issue|date of expiry|place of birth|profession|national status|nationality|passport no|type\b|country code|holder.?s sign|authority|id no/i.test(l);
+        const isMrzLine = (l) => /^[A-Z0-9<]{25,}$/.test(l.replace(/\s+/g, '')) && l.includes('<');
+
+        function nextValueAfter(idx) {
+            for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
+                const cand = lines[j].trim();
+                if (!cand || isLabelLine(cand) || isMrzLine(cand)) continue;
+                return cand;
+            }
+            return '';
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const l = lines[i];
+            if (/\bsurname\b/i.test(l)) {
+                const inline = l.replace(/.*surname[^:\/]*[:\/]?\s*/i, '').trim();
+                const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+                if (val) out.lastName = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+            }
+            if (/\b(other names|given names|forename)\b/i.test(l)) {
+                const inline = l.replace(/.*(other names|given names|forename)[^:\/]*[:\/]?\s*/i, '').trim();
+                const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+                if (val) out.firstName = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+            }
+            if (/date of birth/i.test(l)) {
+                const dm = (l + ' ' + (lines[i + 1] || '')).match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+                if (dm) out.dob = `${dm[1].padStart(2, '0')}/${dm[2].padStart(2, '0')}/${dm[3]}`;
+            }
+            if (/date of expiry|expiry date/i.test(l)) {
+                const em = (l + ' ' + (lines[i + 1] || '')).match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+                if (em) out.expiry = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+            }
+            if (/national status|nationality/i.test(l)) {
+                const seg = l + ' ' + (lines[i + 1] || '');
+                if (/sri\s*lankan|lka/i.test(seg)) out.nationality = 'LKA';
+            }
+            if (/^(sex|gender)\b/i.test(l)) {
+                const seg = (l + ' ' + (lines[i + 1] || '')).toUpperCase();
+                if (/\bFEMALE\b|\bF\b/.test(seg)) out.sex = 'Female';
+                else if (/\bMALE\b|\bM\b/.test(seg)) out.sex = 'Male';
+            }
+        }
+        if (!out.passportNo) {
+            for (const l of lines) {
+                if (isMrzLine(l)) continue;
+                const pm = l.match(/\b([A-Z]{1,2}\d{6,8})\b/);
+                if (pm && !/^19\d{6}|20\d{6}$/.test(pm[1])) {
+                    out.passportNo = pm[1].toUpperCase();
+                    break;
+                }
+            }
+        }
+        if (!out.sex) {
+            for (const l of lines) {
+                if (l === 'M') { out.sex = 'Male'; break; }
+                if (l === 'F') { out.sex = 'Female'; break; }
+            }
+        }
+        return out;
+    }
+
+    function parseSmartPassportText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        const result = {};
+
+        const cleanedLines = text
+            .replace(/[\(\[\{\©\«]/g, '<')
+            .toUpperCase()
+            .split(/\r?\n/)
+            .map(l => l.trim().replace(/\s+/g, ''))
+            .filter(l => l.length >= 28);
+
+        let l1 = null, l2 = null;
+        for (let i = 0; i < cleanedLines.length - 1; i++) {
+            const a = cleanString(cleanedLines[i]);
+            const b = cleanString(cleanedLines[i + 1]);
+            if (a.startsWith('P') && a.length >= 38 && b.length >= 38 && a.includes('<') && b.includes('<')) {
+                l1 = a.padEnd(44, '<').substring(0, 44);
+                l2 = b.padEnd(44, '<').substring(0, 44);
+                break;
+            }
+        }
+
+        if (l1 && l2) {
+            const nameParts = l1.substring(5).split('<<');
+            result.lastName = nameParts[0].replace(/</g, ' ').trim();
+            result.firstName = (nameParts[1] || '').replace(/</g, ' ').trim();
+            let pp = l2.substring(0, 9).replace(/</g, '');
+            if (pp.length > 1) pp = pp.charAt(0) + pp.slice(1).replace(/O/g, '0');
+            result.passportNo = pp;
+            result.nationality = l2.substring(10, 13).replace(/</g, '') || l1.substring(2, 5).replace(/</g, '');
+            const dobRaw = l2.substring(13, 19);
+            if (/^\d{6}$/.test(dobRaw)) {
+                let y = parseInt(dobRaw.substring(0, 2), 10);
+                y = y > new Date().getFullYear() % 100 ? 1900 + y : 2000 + y;
+                result.dob = `${dobRaw.substring(4, 6)}/${dobRaw.substring(2, 4)}/${y}`;
+            }
+            const sx = l2.substring(20, 21);
+            if (sx === 'M') result.sex = 'Male';
+            else if (sx === 'F') result.sex = 'Female';
+            const expRaw = l2.substring(21, 27);
+            if (/^\d{6}$/.test(expRaw)) {
+                const ey = 2000 + parseInt(expRaw.substring(0, 2), 10);
+                result.expiry = `${expRaw.substring(4, 6)}/${expRaw.substring(2, 4)}/${ey}`;
+            }
+        }
+
+        const vz = parseVisualZoneLinesScanner(text);
+        if (vz.firstName) result.firstName = vz.firstName;
+        if (vz.lastName) result.lastName = vz.lastName;
+        if (!result.passportNo && vz.passportNo) result.passportNo = vz.passportNo;
+        if (!result.sex && vz.sex) result.sex = vz.sex;
+        if (!result.nationality && vz.nationality) result.nationality = vz.nationality;
+        if (!result.dob && vz.dob) result.dob = vz.dob;
+        if (!result.expiry && vz.expiry) result.expiry = vz.expiry;
+
+        return Object.keys(result).length ? result : null;
+    }
+
+    function applyParsedToCard(parsed, card) {
+        if (parsed.firstName !== undefined) card.ui.inputs.firstName.value = parsed.firstName;
+        if (parsed.lastName !== undefined) card.ui.inputs.lastName.value = parsed.lastName;
+        if (parsed.sex !== undefined) card.ui.inputs.sex.value = parsed.sex;
+        if (parsed.nationality !== undefined) card.ui.inputs.nationality.value = parsed.nationality;
+        if (parsed.dob !== undefined) card.ui.inputs.dob.value = parsed.dob;
+        if (parsed.passportNo !== undefined) card.ui.inputs.passportNo.value = parsed.passportNo;
+        if (parsed.expiry !== undefined) card.ui.inputs.expiry.value = parsed.expiry;
+        updatePassportValidityBadge(card);
+        if (card.ui.errorBanner) card.ui.errorBanner.classList.add('hidden');
+        card.ui.scanningOverlay.classList.add('hidden');
+        card.ui.resultsSection.classList.remove('hidden');
+        card.status = 'success';
+    }
+
+    let pasteTargetCard = null;
+    const smartPasteModal = document.getElementById('smart-paste-modal');
+    const smartPasteTextarea = document.getElementById('smart-paste-textarea');
+
+    function openSmartPasteModal(targetCard) {
+        pasteTargetCard = targetCard || null;
+        if (smartPasteTextarea) smartPasteTextarea.value = '';
+        if (smartPasteModal) smartPasteModal.classList.remove('hidden');
+        setTimeout(() => smartPasteTextarea && smartPasteTextarea.focus(), 50);
+    }
+
+    function closeSmartPasteModal() {
+        pasteTargetCard = null;
+        if (smartPasteModal) smartPasteModal.classList.add('hidden');
+    }
+
+    const btnOpenPaste = document.getElementById('btn-open-paste-modal');
+    if (btnOpenPaste) btnOpenPaste.addEventListener('click', () => openSmartPasteModal(null));
+    const btnOpenPasteGlobal = document.getElementById('btn-open-paste-modal-global');
+    if (btnOpenPasteGlobal) btnOpenPasteGlobal.addEventListener('click', () => openSmartPasteModal(null));
+    const btnClosePaste = document.getElementById('close-smart-paste-modal');
+    if (btnClosePaste) btnClosePaste.addEventListener('click', closeSmartPasteModal);
+    const btnCancelPaste = document.getElementById('btn-cancel-smart-paste');
+    if (btnCancelPaste) btnCancelPaste.addEventListener('click', closeSmartPasteModal);
+
+    const btnApplySmartPaste = document.getElementById('btn-apply-smart-paste');
+    if (btnApplySmartPaste) {
+        btnApplySmartPaste.addEventListener('click', () => {
+            const raw = smartPasteTextarea ? smartPasteTextarea.value : '';
+            const parsed = parseSmartPassportText(raw);
+            if (!parsed) {
+                alert('Could not detect Windows Photos passport text or MRZ lines. Please check the pasted text.');
+                return;
+            }
+            let target = pasteTargetCard;
+            if (!target) {
+                uploadSection.classList.add('hidden');
+                globalActions.classList.remove('hidden');
+                target = createPassportCard(null);
+            }
+            applyParsedToCard(parsed, target);
+            closeSmartPasteModal();
+        });
     }
 
     function updatePassportValidityBadge(card) {

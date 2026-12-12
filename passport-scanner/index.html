@@ -42,11 +42,15 @@
                     <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg, application/pdf" multiple hidden>
                 </div>
                 
-                <div style="text-align: center; margin-top: 20px;">
-                    <p style="margin-bottom: 15px; color: var(--text-light); font-weight: 500;">OR</p>
+                <div style="text-align: center; margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                    <p style="margin-bottom: 4px; color: var(--text-light); font-weight: 500;">OR</p>
                     <button class="btn btn-primary" id="btn-open-camera" style="width: 100%; max-width: 350px; font-size: 16px; padding: 12px;">
                         <span class="material-icons" style="vertical-align: text-bottom; margin-right: 8px;">photo_camera</span>
                         Scan with Camera
+                    </button>
+                    <button class="btn btn-secondary" id="btn-open-paste-modal" style="width: 100%; max-width: 350px; font-size: 15px; padding: 10px 12px;">
+                        <span class="material-icons" style="vertical-align: text-bottom; margin-right: 8px;">content_paste_go</span>
+                        Paste Windows Photos Text / MRZ
                     </button>
                 </div>
             </section>
@@ -73,6 +77,7 @@
             <!-- Global Actions -->
             <div id="global-actions" class="global-actions hidden">
                 <button class="btn btn-secondary" id="btn-add-more">Add More Passports</button>
+                <button class="btn btn-secondary" id="btn-open-paste-modal-global"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">content_paste_go</span> Paste Windows Text / MRZ</button>
                 <button class="btn btn-secondary" id="btn-reset-all">Reset All</button>
                 <button class="btn btn-primary" id="btn-copy-all-global"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">content_copy</span> Copy All Data</button>
                 <button class="btn btn-success hidden" id="btn-visa-done" style="background:#28a745; color:white;"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">check_circle</span> Done (Check Names)</button>
@@ -101,8 +106,10 @@
                             <div class="spinner"></div>
                             <p class="scan-status">Analyzing Passport Data...</p>
                         </div>
-                        <div class="card-image-actions">
+                        <div class="card-image-actions" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
                             <button class="btn btn-secondary btn-rescan"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">refresh</span> Re-scan Image</button>
+                            <button class="btn btn-secondary btn-save-card-png" title="Save image as PNG to open in Windows Photos Text Scanner"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">download</span> Save PNG</button>
+                            <button class="btn btn-secondary btn-paste-to-card" title="Paste Windows Photos Text Scanner / MRZ into this card"><span class="material-icons" style="font-size: 18px; vertical-align: text-bottom;">content_paste_go</span> Paste Text / MRZ</button>
                         </div>
                     </div>
 
@@ -232,6 +239,27 @@
                 <button id="btn-scan-selected-pdf" class="btn btn-primary">
                     <span class="material-icons" style="vertical-align: text-bottom; margin-right: 5px;">document_scanner</span>
                     Scan Selected Pages
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Paste Modal (Windows Photos Text Scanner / PDF Text / MRZ) -->
+    <div id="smart-paste-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 560px; width: 92%;">
+            <span class="close-modal" id="close-smart-paste-modal">&times;</span>
+            <h2 style="display:flex; align-items:center; gap:8px;">
+                <span class="material-icons" style="color: var(--primary-color);">content_paste_go</span>
+                Paste Windows Photos Text / MRZ
+            </h2>
+            <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">
+                Copy text from <b>Windows Photos Text Scanner</b> (or <b>Win + Shift + T</b> / PDF) and paste below — extracts full untruncated names, DOB, Sex, Nationality, Passport No &amp; Expiry.
+            </p>
+            <textarea id="smart-paste-textarea" rows="8" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:monospace; font-size:12.5px; resize:vertical;" placeholder="Paste copied text from Windows Photos (Surname, Other Names, Date of Birth, Sex, Passport No, Date of Expiry) OR 2-line MRZ..."></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-smart-paste">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-apply-smart-paste">
+                    <span class="material-icons" style="font-size:18px; vertical-align:text-bottom;">bolt</span> Extract &amp; Fill
                 </button>
             </div>
         </div>

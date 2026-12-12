@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v66';
+const CACHE_NAME = 'bp-tools-v67';
 
 const ASSETS_TO_CACHE = [
   '.',
