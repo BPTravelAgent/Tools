@@ -1650,22 +1650,28 @@
         <iframe id="bp-passport-scanner-iframe" src="about:blank" title="BP Passport Scanner"></iframe>
       </div>
 
-      <!-- TAB 2: QUICK PASTE MRZ / DIRECT IMAGE OCR -->
+      <!-- TAB 2: QUICK PASTE (WINDOWS PHOTOS TEXT / MRZ / PDF & IMAGE DROP) -->
       <div id="tab-pane-mrz" class="modal-body" style="display:none;">
         <div class="scan-dropzone" id="scan-dropzone" onclick="document.getElementById('passport-file-input').click()">
           <i class="fas fa-cloud-upload-alt" style="font-size:28px; color:var(--brand-green); margin-bottom:6px;"></i>
           <div style="font-size:13.5px; font-weight:700; color:#0f172a;">Drop Passport Image / PDF here, click to browse, or press Ctrl+V</div>
-          <div style="font-size:11.5px; color:#64748b; margin-top:3px;">Automatically reads MRZ lines (Name, Sex ✓, DOB, Nationality, Passport No &amp; Expiry)</div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:3px;">Auto-enhances contrast &amp; reads PDFs/Images — or paste text from <b>Windows Photos Text Scanner</b> below!</div>
           <input type="file" id="passport-file-input" accept="image/*,application/pdf" hidden onchange="handlePassportFile(this.files[0])">
         </div>
 
-        <div id="ocr-progress-box" style="display:none; padding:10px 12px; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:12.5px; font-weight:600; color:#065f46;">
-          <i class="fas fa-spinner fa-spin"></i> <span id="ocr-progress-text">Scanning passport MRZ...</span>
+        <div id="ocr-progress-box" style="display:none; padding:10px 12px; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:12.5px; font-weight:600; color:#065f46; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span><i class="fas fa-spinner fa-spin" id="ocr-spinner-icon"></i> <span id="ocr-progress-text">Scanning passport...</span></span>
+          <a id="btn-save-rendered-png" href="#" download="passport_page.png" class="mini-btn" style="display:none; text-decoration:none; background:#ffffff;" title="Download crisp PNG to open in Windows Photos Text Scanner">
+            <i class="fas fa-image" style="color:var(--brand-green);"></i> Save PNG for Windows Photos
+          </a>
         </div>
 
         <div class="field">
-          <label><span>Or Paste MRZ Lines / Copied Text from BP Passport Scanner:</span></label>
-          <textarea id="mrz-paste-area" rows="4" style="font-family:monospace; font-size:12px;" placeholder="Paste 2-line passport MRZ (e.g. P<LKAELLEPOLA<<SITTA<BRAHMANA...) OR copied output from BP Passport Scanner..."></textarea>
+          <label>
+            <span>Paste Text from Windows Photos / PowerToys (`Win+Shift+T`) / PDF / MRZ:</span>
+            <span class="chip" onclick="document.getElementById('mrz-paste-area').value=''">Clear</span>
+          </label>
+          <textarea id="mrz-paste-area" rows="5" style="font-family:monospace; font-size:12px;" placeholder="Paste copied text from Windows Photos Text Scanner (Surname, Other Names, Place of Birth, DOB, Expiry, Passport No) OR 2-line MRZ..."></textarea>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -3106,6 +3112,98 @@
       return String(yy > pivot ? 1900 + yy : 2000 + yy);
     }
 
+    function parseVisualZoneLines(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      const out = {};
+      const isLabelLine = (l) => /surname|other names|given names|date of birth|date of issue|date of expiry|place of birth|profession|national status|nationality|passport no|type\b|country code|holder.?s sign|authority|id no/i.test(l);
+      const isMrzLine = (l) => /^[A-Z0-9<]{25,}$/.test(l.replace(/\s+/g, '')) && l.includes('<');
+
+      function nextValueAfter(idx) {
+        for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
+          const cand = lines[j].trim();
+          if (!cand || isLabelLine(cand) || isMrzLine(cand)) continue;
+          return cand;
+        }
+        return '';
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        // Surname
+        if (/\bsurname\b/i.test(l)) {
+          const inline = l.replace(/.*surname[^:\/]*[:\/]?\s*/i, '').trim();
+          const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+          if (val) out.surname = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+        }
+        // Other Names / Given Names
+        if (/\b(other names|given names|forename)\b/i.test(l)) {
+          const inline = l.replace(/.*(other names|given names|forename)[^:\/]*[:\/]?\s*/i, '').trim();
+          const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+          if (val) out.given = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+        }
+        // Place of Birth
+        if (/place of birth/i.test(l)) {
+          const inline = l.replace(/.*place of birth[^:\/]*[:\/]?\s*/i, '').trim();
+          const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+          if (val) out.placeOfBirth = val.replace(/[^A-Za-z ,.\-']/g, '').trim();
+        }
+        // Date of Birth
+        if (/date of birth/i.test(l)) {
+          const seg = l + ' ' + (lines[i + 1] || '');
+          const dm = seg.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+          if (dm) {
+            out.dobDay = dm[1].padStart(2, '0');
+            out.dobMonth = dm[2].padStart(2, '0');
+            out.dobYear = dm[3];
+          }
+        }
+        // Date of Expiry
+        if (/date of expiry|expiry date/i.test(l)) {
+          const seg = l + ' ' + (lines[i + 1] || '');
+          const em = seg.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+          if (em) {
+            out.expiryDate = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+          }
+        }
+        // National Status / Nationality
+        if (/national status|nationality/i.test(l)) {
+          const seg = l + ' ' + (lines[i + 1] || '');
+          if (/sri\s*lankan|lka/i.test(seg)) out.nationality = 'Sri Lankan';
+        }
+        // Sex standalone M / F line
+        if (/^(sex|gender)\b/i.test(l)) {
+          const seg = (l + ' ' + (lines[i + 1] || '')).toUpperCase();
+          if (/\bFEMALE\b|\bF\b/.test(seg)) out.sex = 'F';
+          else if (/\bMALE\b|\bM\b/.test(seg)) out.sex = 'M';
+        }
+      }
+
+      // Standalone Passport Number pattern (e.g. P1454421, N7113794, OL123456)
+      if (!out.passportNo) {
+        for (const l of lines) {
+          if (isMrzLine(l)) continue;
+          const pm = l.match(/\b([A-Z]{1,2}\d{6,8})\b/);
+          if (pm && !/^19\d{6}|20\d{6}$/.test(pm[1])) {
+            out.passportNo = pm[1].toUpperCase();
+            break;
+          }
+        }
+      }
+      // Standalone single-char M or F line (common in Windows Photos copy of Sri Lankan passport)
+      if (!out.sex) {
+        for (const l of lines) {
+          if (/^[MF]$/.test(l)) {
+            out.sex = l;
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
     function parseMRZOrStructuredText(raw) {
       const text = String(raw || '').trim();
       if (!text) return null;
@@ -3114,7 +3212,7 @@
       // 1. Check for ICAO 9303 TD3 2-line Passport MRZ
       const compactLines = text
         .split(/\r?\n/)
-        .map(l => l.replace(/\s+/g, '').toUpperCase())
+        .map(l => l.replace(/[\(\[\{\©\«\s]+/g, (m) => m.trim() ? '<' : '').toUpperCase())
         .filter(l => l.length >= 30);
 
       let line1 = null;
@@ -3129,17 +3227,13 @@
         }
       }
 
+      let mrzGiven = '', mrzSurname = '';
       if (line1) {
         const issuingCode = line1.slice(2, 5).replace(/</g, '');
         const namesRaw = line1.slice(5);
         const [surnamePart, givenPart = ''] = namesRaw.split('<<');
-        const surname = surnamePart.replace(/<+/g, ' ').trim();
-        const given = givenPart.replace(/<+/g, ' ').trim();
-        const order = (document.getElementById('scan-name-order')?.value) || 'given_first';
-        lastNameComponents = { given, surname, order };
-        result.fullName = (order === 'surname_first'
-          ? [surname, given]
-          : [given, surname]).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        mrzSurname = surnamePart.replace(/<+/g, ' ').trim();
+        mrzGiven = givenPart.replace(/<+/g, ' ').trim();
         if (COUNTRY_MAP[issuingCode]) {
           result.issuingAuthority = COUNTRY_MAP[issuingCode].auth;
           result.nationality = COUNTRY_MAP[issuingCode].nat;
@@ -3177,39 +3271,60 @@
         }
       }
 
-      // 2. Also parse key:value text output (e.g. copied from BP Tools Passport Scanner)
+      // 2. Parse Visual Zone (Windows Photos Text Scanner / PDF text) & Key:Value text
+      const vz = parseVisualZoneLines(text);
       const kvMap = {};
       text.split(/\r?\n/).forEach(line => {
         const m = line.match(/^([A-Za-z ]+?)\s*[:\t]\s*(.+)$/);
         if (m) kvMap[m[1].trim().toLowerCase()] = m[2].trim();
       });
 
-      if (!result.fullName && (kvMap['first name'] || kvMap['last name'] || kvMap['full name'])) {
-        result.fullName = (kvMap['full name'] || `${kvMap['first name'] || ''} ${kvMap['last name'] || ''}`).toUpperCase().trim();
+      const order = (document.getElementById('scan-name-order')?.value) || 'given_first';
+      // Prefer Visual Zone full untruncated name over MRZ 44-char truncated name!
+      const finalGiven = vz.given || kvMap['first name'] || mrzGiven;
+      const finalSurname = vz.surname || kvMap['last name'] || mrzSurname;
+      if (kvMap['full name']) {
+        result.fullName = kvMap['full name'].toUpperCase().trim();
+      } else if (finalGiven || finalSurname) {
+        lastNameComponents = { given: finalGiven.toUpperCase(), surname: finalSurname.toUpperCase(), order };
+        result.fullName = (order === 'surname_first'
+          ? [finalSurname, finalGiven]
+          : [finalGiven, finalSurname]).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       }
-      if (!result.passportNo && (kvMap['passport no'] || kvMap['passport number'])) {
-        result.passportNo = (kvMap['passport no'] || kvMap['passport number']).toUpperCase().trim();
+
+      if (vz.placeOfBirth) result.placeOfBirth = vz.placeOfBirth;
+      if (!result.passportNo && (vz.passportNo || kvMap['passport no'] || kvMap['passport number'])) {
+        result.passportNo = (vz.passportNo || kvMap['passport no'] || kvMap['passport number']).toUpperCase().trim();
       }
-      if (!result.sex && kvMap['sex']) {
-        const s = kvMap['sex'].toUpperCase();
+      if (!result.sex && (vz.sex || kvMap['sex'])) {
+        const s = (vz.sex || kvMap['sex']).toUpperCase();
         if (s.startsWith('M')) result.sex = 'M';
         else if (s.startsWith('F')) result.sex = 'F';
       }
-      if (!result.nationality && kvMap['nationality']) {
-        const n = kvMap['nationality'].toUpperCase();
-        result.nationality = (n === 'LKA' || n.includes('SRI LANKA')) ? 'Sri Lankan' : kvMap['nationality'];
+      if (!result.nationality && (vz.nationality || kvMap['nationality'])) {
+        const n = (vz.nationality || kvMap['nationality']).toUpperCase();
+        result.nationality = (n === 'LKA' || n.includes('SRI LANKA')) ? 'Sri Lankan' : (vz.nationality || kvMap['nationality']);
+        if (result.nationality === 'Sri Lankan' && !result.issuingAuthority) result.issuingAuthority = 'Sri Lanka';
       }
-      if (!result.dobDay && kvMap['date of birth']) {
-        const dm = kvMap['date of birth'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
-        if (dm) {
-          result.dobDay = dm[1].padStart(2, '0');
-          result.dobMonth = dm[2].padStart(2, '0');
-          result.dobYear = dm[3];
+      if (!result.dobDay && (vz.dobDay || kvMap['date of birth'])) {
+        if (vz.dobDay) {
+          result.dobDay = vz.dobDay; result.dobMonth = vz.dobMonth; result.dobYear = vz.dobYear;
+        } else {
+          const dm = kvMap['date of birth'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+          if (dm) {
+            result.dobDay = dm[1].padStart(2, '0');
+            result.dobMonth = dm[2].padStart(2, '0');
+            result.dobYear = dm[3];
+          }
         }
       }
-      if (!result.expiryDate && kvMap['date of expiry']) {
-        const em = kvMap['date of expiry'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
-        if (em) result.expiryDate = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+      if (!result.expiryDate && (vz.expiryDate || kvMap['date of expiry'])) {
+        if (vz.expiryDate) {
+          result.expiryDate = vz.expiryDate;
+        } else {
+          const em = kvMap['date of expiry'].match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+          if (em) result.expiryDate = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+        }
       }
 
       if (Object.keys(result).length === 0) return null;
@@ -3222,6 +3337,7 @@
       if (res.dobDay) formState.dobDay = res.dobDay;
       if (res.dobMonth) formState.dobMonth = res.dobMonth;
       if (res.dobYear) formState.dobYear = res.dobYear;
+      if (res.placeOfBirth) formState.placeOfBirth = res.placeOfBirth;
       if (res.nationality) {
         formState.nationalityAtBirth = res.nationality;
         formState.currentNationality = res.nationality;
@@ -3259,44 +3375,122 @@
       });
     }
 
+    async function enhanceImageForQuickOcr(srcOrFile) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let objUrl = null;
+        img.onload = () => {
+          if (objUrl) URL.revokeObjectURL(objUrl);
+          const scale = img.width < 1200 ? Math.min(2.0, 1400 / img.width) : 1.0;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const cnv = document.createElement('canvas');
+          cnv.width = w;
+          cnv.height = h;
+          const ctx = cnv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          let minL = 255, maxL = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum < minL) minL = lum;
+            if (lum > maxL) maxL = lum;
+          }
+          const range = Math.max(20, maxL - minL);
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            let norm = ((lum - minL) / range) * 255;
+            norm = norm < 128 ? Math.max(0, norm * 0.82) : Math.min(255, 255 - (255 - norm) * 0.72);
+            d[i] = d[i + 1] = d[i + 2] = norm;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(cnv.toDataURL('image/png'));
+        };
+        img.onerror = () => {
+          if (objUrl) URL.revokeObjectURL(objUrl);
+          resolve(srcOrFile);
+        };
+        if (typeof srcOrFile === 'string') {
+          img.src = srcOrFile;
+        } else {
+          objUrl = URL.createObjectURL(srcOrFile);
+          img.src = objUrl;
+        }
+      });
+    }
+
     async function handlePassportFile(file) {
       if (!file) return;
       const progBox = document.getElementById('ocr-progress-box');
       const progTxt = document.getElementById('ocr-progress-text');
-      progBox.style.display = 'block';
+      const spinner = document.getElementById('ocr-spinner-icon');
+      const savePngBtn = document.getElementById('btn-save-rendered-png');
+      progBox.style.display = 'flex';
+      if (spinner) spinner.style.display = 'inline-block';
+      if (savePngBtn) savePngBtn.style.display = 'none';
       progTxt.textContent = 'Preparing passport image for OCR...';
 
       try {
         let imageSource = file;
+        let extractedPdfText = '';
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          progTxt.textContent = 'Rendering PDF page...';
+          progTxt.textContent = 'Reading PDF text & rendering high-res page...';
           await loadScriptOnce('../TH VISA name Check/pdf.min.js');
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../TH VISA name Check/pdf.worker.min.js';
           const buf = await file.arrayBuffer();
           const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
           const page = await pdf.getPage(1);
-          const vp = page.getViewport({ scale: 2.2 });
+
+          // 1. Try instant native PDF text layer first (100% accurate if digital PDF)
+          try {
+            const tc = await page.getTextContent();
+            extractedPdfText = tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('').trim();
+          } catch (e) {}
+
+          // 2. Render crisp high-res image (also lets user save PNG for Windows Photos if scanned PDF!)
+          const vp = page.getViewport({ scale: 2.5 });
           const cnv = document.createElement('canvas');
           cnv.width = vp.width;
           cnv.height = vp.height;
           await page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise;
           imageSource = cnv.toDataURL('image/png');
+          if (savePngBtn) {
+            savePngBtn.href = imageSource;
+            savePngBtn.download = file.name.replace(/\.pdf$/i, '') + '_page1.png';
+            savePngBtn.style.display = 'inline-flex';
+          }
+
+          if (extractedPdfText.length > 40) {
+            const pdfParsed = parseMRZOrStructuredText(extractedPdfText);
+            if (pdfParsed && (pdfParsed.passportNo || pdfParsed.fullName)) {
+              document.getElementById('mrz-paste-area').value = extractedPdfText;
+              applyExtractedPassport(pdfParsed);
+              closePassportModal();
+              showToast('Extracted digital PDF passport text (100% exact)!');
+              return;
+            }
+          }
         }
 
-        progTxt.textContent = 'Loading OCR engine & reading passport MRZ...';
+        progTxt.textContent = 'Enhancing contrast & reading passport MRZ...';
+        const enhancedSrc = await enhanceImageForQuickOcr(imageSource);
         await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-        const { data } = await window.Tesseract.recognize(imageSource, 'eng');
-        document.getElementById('mrz-paste-area').value = data.text || '';
-        const parsed = parseMRZOrStructuredText(data.text || '');
+        const { data } = await window.Tesseract.recognize(enhancedSrc, 'eng');
+        const combinedText = [extractedPdfText, data.text || ''].filter(Boolean).join('\n');
+        document.getElementById('mrz-paste-area').value = combinedText;
+        const parsed = parseMRZOrStructuredText(combinedText);
+        if (spinner) spinner.style.display = 'none';
         if (parsed && (parsed.passportNo || parsed.fullName)) {
           applyExtractedPassport(parsed);
           closePassportModal();
           showToast('Scanned passport & auto-filled NA1 form!');
         } else {
-          progTxt.textContent = 'OCR text captured below — review/edit MRZ lines and click Extract & Fill.';
+          progTxt.textContent = 'Review text below, or click "Save PNG for Windows Photos" to copy exact text!';
         }
       } catch (err) {
         console.error(err);
+        if (spinner) spinner.style.display = 'none';
         progTxt.textContent = 'OCR error: ' + err.message;
       }
     }

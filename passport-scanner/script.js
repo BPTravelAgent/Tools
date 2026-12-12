@@ -832,15 +832,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function enhanceCanvasContrast(ctx, w, h) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        let minL = 255, maxL = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum < minL) minL = lum;
+            if (lum > maxL) maxL = lum;
+        }
+        const range = Math.max(20, maxL - minL);
+        for (let i = 0; i < d.length; i += 4) {
+            let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            let norm = ((lum - minL) / range) * 255;
+            // Gentle S-curve contrast boost for crisp black text on white paper
+            norm = norm < 128
+                ? Math.max(0, norm * 0.82)
+                : Math.min(255, 255 - (255 - norm) * 0.72);
+            d[i] = d[i + 1] = d[i + 2] = norm;
+        }
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    function preparePassportOcrImages(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                // 1. Full contrast-enhanced image (upscaled if small)
+                const scale = img.width < 1200 ? Math.min(2.0, 1400 / img.width) : 1.0;
+                const fw = Math.round(img.width * scale);
+                const fh = Math.round(img.height * scale);
+                const fullCanvas = document.createElement('canvas');
+                fullCanvas.width = fw;
+                fullCanvas.height = fh;
+                const fCtx = fullCanvas.getContext('2d');
+                fCtx.drawImage(img, 0, 0, fw, fh);
+                enhanceCanvasContrast(fCtx, fw, fh);
+
+                // 2. Bottom 28% MRZ strip upscaled for sharp character recognition
+                const mrzStartY = Math.round(img.height * 0.72);
+                const mrzSrcH = img.height - mrzStartY;
+                const mrzScale = Math.max(1.5, Math.min(2.6, 1800 / img.width));
+                const mw = Math.round(img.width * mrzScale);
+                const mh = Math.round(mrzSrcH * mrzScale);
+                const mrzCanvas = document.createElement('canvas');
+                mrzCanvas.width = mw;
+                mrzCanvas.height = mh;
+                const mCtx = mrzCanvas.getContext('2d');
+                mCtx.drawImage(img, 0, mrzStartY, img.width, mrzSrcH, 0, 0, mw, mh);
+                enhanceCanvasContrast(mCtx, mw, mh);
+
+                resolve({
+                    fullEnhanced: fullCanvas.toDataURL('image/png'),
+                    mrzEnhanced: mrzCanvas.toDataURL('image/png')
+                });
+            };
+            img.onerror = () => resolve({ fullEnhanced: src, mrzEnhanced: null });
+            img.src = src;
+        });
+    }
+
+    function hasValidMrzPair(rawText) {
+        if (!rawText) return false;
+        const cleaned = rawText.replace(/[\(\[\{\©\«\<]/g, '<').toUpperCase();
+        const lines = cleaned.split('\n').map(l => l.trim().replace(/\s+/g, '')).filter(l => l.length > 20);
+        for (let i = 0; i < lines.length - 1; i++) {
+            const l1 = cleanString(lines[i]);
+            const l2 = cleanString(lines[i + 1]);
+            if (l1.startsWith('P') && l1.length >= 38 && l2.length >= 38 && l1.includes('<') && l2.includes('<')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     async function runOCR(queueItem, defaultSrc) {
         const card = queueItem.isRescan ? queueItem.originalCardRef : queueItem;
         const targetSrc = queueItem.isRescan ? queueItem.targetSrc : defaultSrc;
 
         card.status = 'scanning';
         card.ui.scanningOverlay.classList.remove('hidden');
-        card.ui.scanStatus.innerText = "Initializing OCR Engine...";
+        card.ui.scanStatus.innerText = "Enhancing Image & Initializing OCR...";
 
         try {
+            const { fullEnhanced, mrzEnhanced } = await preparePassportOcrImages(targetSrc);
             const worker = await Tesseract.createWorker('eng', 1, {
                 logger: m => {
                     if(m.status === 'recognizing text') {
@@ -849,12 +924,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
             
-            card.ui.scanStatus.innerText = "Reading Passport MRZ Data...";
-            const { data: { text } } = await worker.recognize(targetSrc);
+            let bestText = '';
+            if (mrzEnhanced) {
+                card.ui.scanStatus.innerText = "Reading High-Contrast MRZ Strip...";
+                const mrzRes = await worker.recognize(mrzEnhanced);
+                if (hasValidMrzPair(mrzRes.data.text)) {
+                    bestText = mrzRes.data.text;
+                }
+            }
+
+            // Always read full enhanced page if MRZ strip wasn't conclusive (or to recover truncated long names)
+            let fullText = '';
+            if (!bestText) {
+                card.ui.scanStatus.innerText = "Reading Full Enhanced Passport Page...";
+                const fullRes = await worker.recognize(fullEnhanced);
+                fullText = fullRes.data.text || '';
+                bestText = fullText;
+            }
+
             await worker.terminate();
-            
-            console.log(`Raw OCR Text (Card ID: ${card.id}):\n`, text);
-            parseMRZ(text, card);
+            console.log(`Raw OCR Text (Card ID: ${card.id}):\n`, bestText);
+            parseMRZ(bestText, card);
 
         } catch (error) {
             console.error("OCR Error:", error);
