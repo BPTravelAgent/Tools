@@ -2375,6 +2375,141 @@
       </div>
     </section>
 
+    <!-- Connected Projects & Admin Ecosystem Hub -->
+    <section class="tools-section" id="ecosystem-hub-section" style="margin-top: 40px;">
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2>Connected Projects Hub</h2>
+          <p>Live websites, standalone apps, and local desktop studios linked in one workspace</p>
+        </div>
+        <button type="button" onclick="checkHubEcosystemStatus()" class="btn-settings"
+          style="padding: 8px 16px; border-radius: 20px; width: auto; height: auto; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fas fa-sync-alt" id="hub-refresh-icon"></i> Check Live Status
+        </button>
+      </div>
+
+      <div class="tools-grid">
+        <!-- Project Card 1: Passport Scanner V2 -->
+        <div class="tool-card card-blue" id="tool-passport-scanner-v2"
+          onclick="window.open('passport-scanner/V2/index.html', '_blank'); window.slwLogActivity('Opened Passport Scanner V2')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div class="tool-icon">
+              <i class="fas fa-id-card"></i>
+            </div>
+            <span class="feature-tag" style="background: rgba(84,183,50,0.12); color:#1e7829; font-weight:700;">Live App</span>
+          </div>
+          <h3>Passport Scanner V2</h3>
+          <p>Standalone team scanner with Smart Paste, Save PNG, 6-month validity badge, and Trial/Pro user tracking.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Smart Paste</span>
+            <span class="feature-tag">6-Mo Validity</span>
+            <span class="feature-tag">bptravel-passport</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto;">
+            <div class="tool-action" style="margin:0;">Open V2 Scanner <i class="fas fa-arrow-right"></i></div>
+            <a class="admin-only-action feature-tag" href="https://console.firebase.google.com/project/bptravel-passport/authentication/users"
+              target="_blank" onclick="event.stopPropagation()"
+              style="text-decoration:none; background:rgba(29,78,216,0.1); color:#1d4ed8; font-weight:600;">
+              <i class="fas fa-users-cog"></i> Auth Users
+            </a>
+          </div>
+        </div>
+
+        <!-- Project Card 2: TravaNora Live Website -->
+        <div class="tool-card card-purple" id="tool-travanora-web"
+          onclick="window.open('https://www.travanoratravel.com', '_blank'); window.slwLogActivity('Opened TravaNora Live Website')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div class="tool-icon" style="background: rgba(126,34,206,0.12); color:#7e22ce;">
+              <i class="fas fa-globe"></i>
+            </div>
+            <span id="hub-status-travanora" class="feature-tag" style="background:rgba(100,116,139,0.12); color:#475569; font-weight:700;">Checking...</span>
+          </div>
+          <h3>TravaNora Website</h3>
+          <p>Live public Next.js agency website (travanoratravel.com) with packages, bookings, visa &amp; flight inquiries.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Next.js 16</span>
+            <span class="feature-tag">Live Site</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto;">
+            <div class="tool-action" style="margin:0; color:#7e22ce;">Open Site <i class="fas fa-external-link-alt"></i></div>
+            <div class="admin-only-action" style="display:flex; gap:6px;" onclick="event.stopPropagation()">
+              <a href="https://www.travanoratravel.com/admin" target="_blank" class="feature-tag"
+                onclick="window.slwLogActivity('Opened TravaNora Web Admin')"
+                style="text-decoration:none; background:rgba(126,34,206,0.12); color:#7e22ce; font-weight:600;">
+                <i class="fas fa-user-shield"></i> Web Admin
+              </a>
+              <a href="https://github.com/Prabdsanju/TravaNoraTravel" target="_blank" class="feature-tag"
+                style="text-decoration:none; background:rgba(15,23,42,0.08); color:#0f172a; font-weight:600;">
+                <i class="fab fa-github"></i> Repo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Card 3: FlowBot Desktop Automator -->
+        <div class="tool-card card-gold" id="tool-flowbot"
+          onclick="launchLocalProject('FlowBot Automator', 'http://127.0.0.1:7788', 'g:\\01 My Projects\\04_Automate_FlowBot\\FlowBot.bat', 'hub-status-flowbot')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div class="tool-icon">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <span id="hub-status-flowbot" class="feature-tag" style="background:rgba(100,116,139,0.12); color:#475569; font-weight:700;">Local :7788</span>
+          </div>
+          <h3>FlowBot Desktop Automator</h3>
+          <p>Visual N8N-style desktop automation studio (FastAPI + Vue Flow) for repetitive GUI &amp; OCR workflows.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Local App</span>
+            <span class="feature-tag">Python + Vue</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto;">
+            <div class="tool-action" style="margin:0;">Launch UI <i class="fas fa-play"></i></div>
+            <div class="admin-only-action" style="display:flex; gap:6px;" onclick="event.stopPropagation()">
+              <button type="button" class="feature-tag"
+                onclick="copyHubCommand('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\FlowBot.bat', 'FlowBot.bat path copied!')"
+                style="border:none; cursor:pointer; background:rgba(245,158,11,0.15); color:#b45309; font-weight:600;">
+                <i class="fas fa-terminal"></i> Copy .bat
+              </button>
+              <a href="https://github.com/Prabdsanju/Automate" target="_blank" class="feature-tag"
+                style="text-decoration:none; background:rgba(15,23,42,0.08); color:#0f172a; font-weight:600;">
+                <i class="fab fa-github"></i> Repo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Card 4: Auto Video Editor Studio -->
+        <div class="tool-card card-orange" id="tool-video-editor"
+          onclick="launchLocalProject('Auto Video Editor', 'http://localhost:4173', 'cd /d &quot;g:\\01 My Projects\\05_Auto_Video_Editor&quot; && npm run studio-ui', 'hub-status-video')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div class="tool-icon">
+              <i class="fas fa-film"></i>
+            </div>
+            <span id="hub-status-video" class="feature-tag" style="background:rgba(100,116,139,0.12); color:#475569; font-weight:700;">Local :4173</span>
+          </div>
+          <h3>Auto Video Editor Studio</h3>
+          <p>AI travel reels &amp; promo video editor with beat sync, Sinhala/Singlish voiceover, and Remotion render.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Local Studio</span>
+            <span class="feature-tag">Remotion + AI</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto;">
+            <div class="tool-action" style="margin:0;">Launch Studio <i class="fas fa-play"></i></div>
+            <div class="admin-only-action" style="display:flex; gap:6px;" onclick="event.stopPropagation()">
+              <button type="button" class="feature-tag"
+                onclick="copyHubCommand('cd /d &quot;g:\\\\01 My Projects\\\\05_Auto_Video_Editor&quot; && npm run studio-ui', 'Studio start command copied!')"
+                style="border:none; cursor:pointer; background:rgba(249,115,22,0.15); color:#c2410c; font-weight:600;">
+                <i class="fas fa-terminal"></i> Copy Cmd
+              </button>
+              <a href="https://github.com/Prabdsanju/Auto-Video-Editor" target="_blank" class="feature-tag"
+                style="text-decoration:none; background:rgba(15,23,42,0.08); color:#0f172a; font-weight:600;">
+                <i class="fab fa-github"></i> Private
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Footer -->
     <footer class="footer">
       <p>&copy; 2026 <span class="footer-brand">BP Travel Tools</span>. Developed by Buddhika Prabod. All rights
@@ -2474,7 +2609,8 @@
       const toolIds = [
         'tool-airasia', 'tool-quotation', 'tool-itinerary', 'tool-travanora-itinerary', 'tool-group-tour',
         'tool-costing', 'tool-database', 'tool-ai-assistant', 'tool-passport-scanner',
-        'tool-domarco', 'tool-evago', 'tool-visa-check', 'tool-vn-visa', 'tool-pdf-editor'
+        'tool-domarco', 'tool-evago', 'tool-visa-check', 'tool-vn-visa', 'tool-pdf-editor',
+        'tool-passport-scanner-v2', 'tool-travanora-web', 'tool-flowbot', 'tool-video-editor'
       ];
       toolIds.forEach(id => {
         const el = document.getElementById(id);
@@ -2490,6 +2626,19 @@
           }
         }
       });
+
+      // Hide admin-only quick links (GitHub/Firebase Console/CLI copy) for non-admin staff
+      document.querySelectorAll('.admin-only-action').forEach(el => {
+        el.style.display = (currentUser === 'admin') ? '' : 'none';
+      });
+
+      // Auto-hide Connected Projects section if every card inside is hidden for staff
+      const ecoSec = document.getElementById('ecosystem-hub-section');
+      if (ecoSec) {
+        const ecoIds = ['tool-passport-scanner-v2', 'tool-travanora-web', 'tool-flowbot', 'tool-video-editor'];
+        const anyVisible = currentUser === 'admin' || ecoIds.some(id => latestVisibilityData[id] !== false);
+        ecoSec.style.display = anyVisible ? '' : 'none';
+      }
     }
 
     /* ═══════════════════════════════════════════
@@ -2530,6 +2679,7 @@
         sessionStorage.setItem('slw_user_v3', uname);
         startPortalRealtimeSync();
         showMainApp(uname);
+        checkHubEcosystemStatus();
       } else {
         sessionStorage.removeItem('slw_user_v3');
         localStorage.removeItem('slw_user_v3');
@@ -2572,6 +2722,7 @@
 
         startPortalRealtimeSync();
         showMainApp(signedUser);
+        checkHubEcosystemStatus();
         showToast('Welcome back, ' + ((USERS[signedUser] && USERS[signedUser].name) || signedUser) + '!', 'success');
         window.slwLogActivity('Logged In');
       } catch (err) {
@@ -3165,6 +3316,84 @@
         }
       }
     });
+
+    /* ═══════════════════════════════════════════
+       CONNECTED PROJECTS HUB & LIVE STATUS CHECKER
+       ═══════════════════════════════════════════ */
+    const hubReachableState = {};
+
+    async function pingHubTarget(url, badgeId, onlineLabel, offlineLabel) {
+      const badge = document.getElementById(badgeId);
+      if (badge) {
+        badge.textContent = 'Checking...';
+        badge.style.background = 'rgba(100,116,139,0.12)';
+        badge.style.color = '#475569';
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      try {
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        hubReachableState[badgeId] = true;
+        if (badge) {
+          badge.textContent = '● ' + onlineLabel;
+          badge.style.background = 'rgba(34,197,94,0.14)';
+          badge.style.color = '#15803d';
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        hubReachableState[badgeId] = false;
+        if (badge) {
+          badge.textContent = '○ ' + offlineLabel;
+          badge.style.background = 'rgba(100,116,139,0.12)';
+          badge.style.color = '#64748b';
+        }
+      }
+    }
+
+    function checkHubEcosystemStatus() {
+      const icon = document.getElementById('hub-refresh-icon');
+      if (icon) icon.classList.add('fa-spin');
+      Promise.all([
+        pingHubTarget('https://www.travanoratravel.com/favicon.ico', 'hub-status-travanora', 'Live Online', 'Check Failed'),
+        pingHubTarget('http://127.0.0.1:7788/', 'hub-status-flowbot', 'Running :7788', 'Offline (Local)'),
+        pingHubTarget('http://localhost:4173/', 'hub-status-video', 'Running :4173', 'Offline (Local)')
+      ]).finally(() => {
+        if (icon) setTimeout(() => icon.classList.remove('fa-spin'), 400);
+      });
+    }
+
+    function copyHubCommand(cmd, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          showToast(msg || 'Command copied!', 'success');
+        }).catch(() => {
+          prompt('Copy launch command:', cmd);
+        });
+      } else {
+        prompt('Copy launch command:', cmd);
+      }
+    }
+
+    async function launchLocalProject(name, localUrl, fallbackCmd, badgeId) {
+      window.slwLogActivity('Launched ' + name);
+      if (hubReachableState[badgeId]) {
+        window.open(localUrl, '_blank');
+        return;
+      }
+      // Re-check quickly before giving fallback instructions
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1200);
+      try {
+        await fetch(localUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        hubReachableState[badgeId] = true;
+        window.open(localUrl, '_blank');
+      } catch (e) {
+        clearTimeout(timer);
+        copyHubCommand(fallbackCmd, name + ' is offline on this PC. Start command copied — run it locally first!');
+      }
+    }
 
   </script>
   <!-- Register Service Worker -->

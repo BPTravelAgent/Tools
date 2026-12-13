@@ -211,6 +211,94 @@
     </div>
 
     <div class="admin-card" style="margin-top: 30px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-network-wired" style="color:var(--primary);"></i> All Projects Ecosystem Monitor
+        </h3>
+        <button onclick="refreshEcosystemMonitor()" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.82rem; font-weight:600;">
+          <i class="fas fa-sync-alt" id="eco-refresh-icon"></i> Check All Statuses
+        </button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--border); color:var(--text2);">
+              <th style="padding:10px;">Project</th>
+              <th style="padding:10px;">Type</th>
+              <th style="padding:10px;">Status</th>
+              <th style="padding:10px;">Quick Launch / Controls</th>
+              <th style="padding:10px; text-align:right;">Repo &amp; Cloud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:10px; font-weight:600;">01 TravaNora Website</td>
+              <td style="padding:10px;">Next.js 16 + Postgres</td>
+              <td style="padding:10px;"><span id="eco-status-travanora" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;">
+                <a href="https://www.travanoratravel.com" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-globe"></i> Live Site</a>
+                <a href="https://www.travanoratravel.com/admin" target="_blank" style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-user-shield"></i> Web Admin</a>
+              </td>
+              <td style="padding:10px; text-align:right;">
+                <a href="https://github.com/Prabdsanju/TravaNoraTravel" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:10px; font-weight:600;">02 BP Travel Tools Hub</td>
+              <td style="padding:10px;">GitHub Pages + Firebase</td>
+              <td style="padding:10px;"><span id="eco-status-tools" style="font-weight:600; color:#15803d;">● Active Hub</span></td>
+              <td style="padding:10px;">
+                <a href="index.html" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-home"></i> Portal</a>
+                <a href="TravaNora/index.html" target="_blank" style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-palette"></i> TravaNora Studio</a>
+              </td>
+              <td style="padding:10px; text-align:right; white-space:nowrap;">
+                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/authentication/users" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i class="fas fa-fire"></i> Auth</a>
+                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/firestore/rules" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;">Rules</a>
+                <a href="https://github.com/BPTravelAgent/Tools" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:10px; font-weight:600;">Passport Scanner V2</td>
+              <td style="padding:10px;">Standalone Firebase App</td>
+              <td style="padding:10px;"><span style="font-weight:600; color:#15803d;">● Live (Auth Locked)</span></td>
+              <td style="padding:10px;">
+                <a href="passport-scanner/V2/index.html" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;"><i class="fas fa-id-card"></i> Open V2 Scanner</a>
+              </td>
+              <td style="padding:10px; text-align:right; white-space:nowrap;">
+                <a href="https://console.firebase.google.com/project/bptravel-passport/authentication/users" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i class="fas fa-fire"></i> Auth</a>
+                <a href="https://console.firebase.google.com/project/bptravel-passport/firestore/rules" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600;">Rules</a>
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:10px; font-weight:600;">04 FlowBot Automator</td>
+              <td style="padding:10px;">Local Desktop (Port 7788)</td>
+              <td style="padding:10px;"><span id="eco-status-flowbot" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;">
+                <a href="http://127.0.0.1:7788" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-play"></i> Open :7788</a>
+                <button onclick="copyEcoCmd('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\FlowBot.bat')" style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy .bat</button>
+              </td>
+              <td style="padding:10px; text-align:right;">
+                <a href="https://github.com/Prabdsanju/Automate" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:10px; font-weight:600;">05 Auto Video Editor</td>
+              <td style="padding:10px;">Local Studio (Port 4173)</td>
+              <td style="padding:10px;"><span id="eco-status-video" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;">
+                <a href="http://localhost:4173" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-film"></i> Open :4173</a>
+                <button onclick="copyEcoCmd('cd /d &quot;g:\\\\01 My Projects\\\\05_Auto_Video_Editor&quot; && npm run studio-ui')" style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy Cmd</button>
+              </td>
+              <td style="padding:10px; text-align:right;">
+                <a href="https://github.com/Prabdsanju/Auto-Video-Editor" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> Private Repo</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-card" style="margin-top: 30px;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
         <h3 style="margin:0; border:none; padding:0;">Home Page Tools Visibility</h3>
       </div>
@@ -442,7 +530,11 @@
       { id: 'tool-evago', name: 'Evago Smart Itinerary' },
       { id: 'tool-visa-check', name: 'TH VISA Name Check' },
       { id: 'tool-vn-visa', name: 'Vietnam VISA Form' },
-      { id: 'tool-pdf-editor', name: 'PDF Editor & TrueEdit™ Pro' }
+      { id: 'tool-pdf-editor', name: 'PDF Editor & TrueEdit™ Pro' },
+      { id: 'tool-passport-scanner-v2', name: 'Hub: Passport Scanner V2' },
+      { id: 'tool-travanora-web', name: 'Hub: TravaNora Live Website' },
+      { id: 'tool-flowbot', name: 'Hub: FlowBot Desktop Automator' },
+      { id: 'tool-video-editor', name: 'Hub: Auto Video Editor Studio' }
     ];
 
     function renderToolsVisibility(visibilityData) {
@@ -699,8 +791,44 @@
 
       // Refresh timestamps every minute
       setInterval(renderStatuses, 60000);
+      refreshEcosystemMonitor();
       }
     });
+
+    async function pingEcoTarget(url, elId, onlineText, offlineText) {
+      const el = document.getElementById(elId);
+      if (el) { el.textContent = 'Checking...'; el.style.color = '#64748b'; }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      try {
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        if (el) { el.textContent = '● ' + onlineText; el.style.color = '#15803d'; }
+      } catch (e) {
+        clearTimeout(timer);
+        if (el) { el.textContent = '○ ' + offlineText; el.style.color = '#64748b'; }
+      }
+    }
+
+    function refreshEcosystemMonitor() {
+      const icon = document.getElementById('eco-refresh-icon');
+      if (icon) icon.classList.add('fa-spin');
+      Promise.all([
+        pingEcoTarget('https://www.travanoratravel.com/favicon.ico', 'eco-status-travanora', 'Live Online', 'Unreachable'),
+        pingEcoTarget('http://127.0.0.1:7788/', 'eco-status-flowbot', 'Running Locally', 'Offline on PC'),
+        pingEcoTarget('http://localhost:4173/', 'eco-status-video', 'Running Locally', 'Offline on PC')
+      ]).finally(() => {
+        if (icon) setTimeout(() => icon.classList.remove('fa-spin'), 400);
+      });
+    }
+
+    function copyEcoCmd(cmd) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(() => alert('Copied launch command:\n' + cmd)).catch(() => prompt('Copy command:', cmd));
+      } else {
+        prompt('Copy command:', cmd);
+      }
+    }
 
     function escapeHtml(str) {
       return (str || '').replace(/[&<>"']/g, m => ({
