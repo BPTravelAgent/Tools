@@ -2388,28 +2388,27 @@
   <div id="toast" class="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase_init.js?v=2.2"></script>
+  <script>window.BP_IS_LOGIN_PAGE = true;</script>
+  <script src="firebase_init.js?v=3.0"></script>
   <script src="auth_security.js?v=1.0"></script>
   <script src="team_chat.js?v=3.6"></script>
 
   <script>
     /* ═══════════════════════════════════════════
-       USER CREDENTIALS — stored in localStorage
-       Default credentials (first-time only)
+       USER PROFILES — Authenticated via Firebase Auth
        ═══════════════════════════════════════════ */
     const DEFAULT_USERS = {
-      'admin': { password: 'sha256:0c0cf0585ea40884ecee029324e3b38148fa410d0de4647edac3c0df2dc54a4f', name: 'Admin' },
-      'samadhi': { password: 'sha256:5241d20518a2dd213ec2c1ae34ffe1d42395f7b2a0f454a4977c16d9e5d391f6', name: 'Samadhi' }
+      'admin': { name: 'Admin', role: 'admin' },
+      'samadhi': { name: 'Samadhi', role: 'user' }
     };
-
-    // Recovery PIN (Cryptographically hashed: SHA-256)
-    const RECOVERY_PIN_HASH = 'sha256:013fa5a032016213d644e31dbff340bc988732cfa21b1a543de50d304f6d0a12';
-
 
     let USERS = JSON.parse(JSON.stringify(DEFAULT_USERS));
     window.USERS = USERS;
     let currentUser = null;
+    let unsubCredentials = null;
+    let unsubVisibility = null;
 
     // Read any locally cached avatars into USERS initially
     Object.keys(USERS).forEach(username => {
@@ -2419,19 +2418,15 @@
       }
     });
 
-    // Real-time user sync with Firebase
-    if (typeof db !== 'undefined') {
-      db.collection('slw_credentials').onSnapshot(snapshot => {
-        if (snapshot.empty) {
-          // First time, write defaults to Firestore
-          Object.keys(DEFAULT_USERS).forEach(username => {
-            const defaultDoc = { ...DEFAULT_USERS[username] };
-            const cached = localStorage.getItem('slw_avatar_' + username);
-            if (cached) defaultDoc.avatar = cached;
-            db.collection('slw_credentials').doc(username).set(defaultDoc, { merge: true })
-              .catch(e => console.error("Error writing default user", e));
-          });
-        } else {
+    function stopPortalRealtimeSync() {
+      if (typeof unsubCredentials === 'function') { unsubCredentials(); unsubCredentials = null; }
+      if (typeof unsubVisibility === 'function') { unsubVisibility(); unsubVisibility = null; }
+    }
+
+    function startPortalRealtimeSync() {
+      if (typeof db === 'undefined' || !auth || !auth.currentUser) return;
+      if (!unsubCredentials) {
+        unsubCredentials = db.collection('slw_credentials').onSnapshot(snapshot => {
           const freshUsers = {};
           snapshot.forEach(doc => {
             const data = doc.data();
@@ -2443,7 +2438,6 @@
             }
             freshUsers[doc.id] = data;
           });
-          // Ensure admin exists
           if (!freshUsers['admin']) {
             freshUsers['admin'] = { ...DEFAULT_USERS['admin'] };
             const cachedAdmin = localStorage.getItem('slw_avatar_admin');
@@ -2460,8 +2454,18 @@
           if (typeof renderLoginQuickAccounts === 'function') {
             renderLoginQuickAccounts();
           }
-        }
-      });
+        }, err => console.warn('slw_credentials sync:', err));
+      }
+
+      if (!unsubVisibility) {
+        unsubVisibility = db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
+          if (doc.exists) {
+            latestVisibilityData = doc.data();
+            applyToolVisibility();
+            if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
+          }
+        }, err => console.warn('tool_visibility sync:', err));
+      }
     }
 
     let latestVisibilityData = {};
@@ -2484,17 +2488,6 @@
               el.style.display = '';
             }
           }
-        }
-      });
-    }
-
-    // Real-time tool visibility sync
-    if (typeof db !== 'undefined') {
-      db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
-        if (doc.exists) {
-          latestVisibilityData = doc.data();
-          applyToolVisibility();
-          if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
         }
       });
     }
@@ -2529,12 +2522,17 @@
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
 
-    // Check if user was previously logged in
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedUser = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
-      if (savedUser) {
-        showMainApp(savedUser);
+    // Check Firebase Auth session on load
+    window.addEventListener('DOMContentLoaded', async () => {
+      const authUser = auth ? await window.bpAuthReady : null;
+      if (authUser) {
+        const uname = window.bpEmailToUsername(authUser.email);
+        sessionStorage.setItem('slw_user_v3', uname);
+        startPortalRealtimeSync();
+        showMainApp(uname);
       } else {
+        sessionStorage.removeItem('slw_user_v3');
+        localStorage.removeItem('slw_user_v3');
         updateLoginScreenAvatar();
         renderLoginQuickAccounts();
       }
@@ -2550,33 +2548,34 @@
       e.preventDefault();
       const user = usernameInput.value.trim().toLowerCase();
       const pass = passwordInput.value;
+      const email = window.bpUsernameToEmail(user);
 
-      const targetUser = USERS[user];
-      const isValid = targetUser && (await slwVerifyPassword(pass, targetUser.password, user));
-
-      if (isValid) {
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const signedUser = window.bpEmailToUsername(cred.user.email) || user;
         loginError.classList.remove('show');
 
-        // Auto-upgrade legacy plaintext password to secure SHA-256 hash in Firestore
-        if (targetUser.password && !targetUser.password.startsWith('sha256:')) {
-          const hashedPw = await slwHashPassword(pass, user);
-          targetUser.password = hashedPw;
-          if (typeof db !== 'undefined') {
-            db.collection('slw_credentials').doc(user).update({ password: hashedPw }).catch(console.error);
-          }
-        }
-
-        sessionStorage.setItem('slw_user_v3', user);
+        sessionStorage.setItem('slw_user_v3', signedUser);
         if (document.getElementById('remember-me').checked) {
-          localStorage.setItem('slw_user_v3', user);
+          localStorage.setItem('slw_user_v3', signedUser);
         } else {
           localStorage.removeItem('slw_user_v3');
         }
 
-        showMainApp(user);
-        showToast('Welcome back, ' + (targetUser.name || user) + '!', 'success');
+        if (typeof db !== 'undefined') {
+          const existing = USERS[signedUser];
+          db.collection('slw_credentials').doc(signedUser).set({
+            name: (existing && existing.name) || (signedUser.charAt(0).toUpperCase() + signedUser.slice(1)),
+            role: signedUser === 'admin' ? 'admin' : ((existing && existing.role) || 'user')
+          }, { merge: true }).catch(console.error);
+        }
+
+        startPortalRealtimeSync();
+        showMainApp(signedUser);
+        showToast('Welcome back, ' + ((USERS[signedUser] && USERS[signedUser].name) || signedUser) + '!', 'success');
         window.slwLogActivity('Logged In');
-      } else {
+      } catch (err) {
+        console.warn('Firebase Auth login failed:', err && err.code);
         loginError.classList.add('show');
         passwordInput.value = '';
         passwordInput.focus();
@@ -2603,12 +2602,17 @@
 
 
 
-    function handleLogout() {
+    async function handleLogout() {
       const user = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
       window.slwLogActivity('Logged Out');
 
       if (user && window.slwSetUserOffline) {
         window.slwSetUserOffline(user);
+      }
+
+      stopPortalRealtimeSync();
+      if (auth) {
+        try { await auth.signOut(); } catch (e) { console.warn(e); }
       }
 
       currentUser = null;
@@ -2667,59 +2671,8 @@
     }
 
     async function handleRecovery() {
-      const user = document.getElementById('recovery-username').value.trim().toLowerCase();
-      const pin = document.getElementById('recovery-pin').value.trim();
-      const newPw = document.getElementById('recovery-new-password').value;
-      const confirmPw = document.getElementById('recovery-confirm-password').value;
-
-      if (!user || !pin || !newPw || !confirmPw) {
-        document.getElementById('recovery-error-text').textContent = 'Please fill in all fields';
-        recoveryError.classList.add('show');
-        return;
-      }
-
-      if (!USERS[user]) {
-        document.getElementById('recovery-error-text').textContent = 'Username not found';
-        recoveryError.classList.add('show');
-        return;
-      }
-
-      const isPinValid = await slwVerifyPassword(pin, RECOVERY_PIN_HASH, 'recovery_pin');
-      if (!isPinValid) {
-        document.getElementById('recovery-error-text').textContent = 'Invalid recovery PIN';
-        recoveryError.classList.add('show');
-        return;
-      }
-
-      if (newPw.length < 4) {
-        document.getElementById('recovery-error-text').textContent = 'Password must be at least 4 characters';
-        recoveryError.classList.add('show');
-        return;
-      }
-
-      if (newPw !== confirmPw) {
-        document.getElementById('recovery-error-text').textContent = 'Passwords do not match';
-        recoveryError.classList.add('show');
-        return;
-      }
-
-      // Hash the new password before storing in Firestore
-      const hashedNewPw = await slwHashPassword(newPw, user);
-
-      if (typeof db !== 'undefined') {
-        db.collection('slw_credentials').doc(user).update({
-          password: hashedNewPw
-        }).catch(e => {
-          console.error("Error updating password in cloud", e);
-        });
-      }
-      USERS[user].password = hashedNewPw;
-      window.USERS = USERS;
-
-      recoveryError.classList.remove('show');
-      recoveryFormSection.style.display = 'none';
-      recoverySuccess.classList.add('show');
-      showToast('Password reset successfully for ' + USERS[user].name, 'success');
+      document.getElementById('recovery-error-text').textContent = 'Password resets are managed by Admin via Firebase Authentication Console.';
+      recoveryError.classList.add('show');
     }
 
     // Close recovery modal on outside click
@@ -2762,15 +2715,8 @@
         return;
       }
 
-      const isCurrentValid = await slwVerifyPassword(currentPw, USERS[currentUser]?.password, currentUser);
-      if (!isCurrentValid) {
-        document.getElementById('change-pw-error-text').textContent = 'Current password is incorrect';
-        changePwError.classList.add('show');
-        return;
-      }
-
-      if (newPw.length < 4) {
-        document.getElementById('change-pw-error-text').textContent = 'New password must be at least 4 characters';
+      if (newPw.length < 6) {
+        document.getElementById('change-pw-error-text').textContent = 'New password must be at least 6 characters';
         changePwError.classList.add('show');
         return;
       }
@@ -2781,21 +2727,27 @@
         return;
       }
 
-      // Hash new password and update in Firestore
-      const hashedNewPw = await slwHashPassword(newPw, currentUser);
-      USERS[currentUser].password = hashedNewPw;
-      window.USERS = USERS;
-
-      if (typeof db !== 'undefined') {
-        db.collection('slw_credentials').doc(currentUser).update({
-          password: hashedNewPw
-        }).catch(e => console.error("Error updating password in cloud", e));
+      if (!auth || !auth.currentUser) {
+        document.getElementById('change-pw-error-text').textContent = 'Please log in again before changing password';
+        changePwError.classList.add('show');
+        return;
       }
 
-      changePwError.classList.remove('show');
-      changePwFormSection.style.display = 'none';
-      changePwSuccess.classList.add('show');
-      showToast('Password updated successfully!', 'success');
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, currentPw);
+        await auth.currentUser.reauthenticateWithCredential(cred);
+        await auth.currentUser.updatePassword(newPw);
+        changePwError.classList.remove('show');
+        changePwFormSection.style.display = 'none';
+        changePwSuccess.classList.add('show');
+        showToast('Password updated successfully!', 'success');
+      } catch (err) {
+        document.getElementById('change-pw-error-text').textContent =
+          (err && err.code === 'auth/wrong-password') || (err && err.code === 'auth/invalid-credential')
+            ? 'Current password is incorrect'
+            : (err && err.message) || 'Failed to update password';
+        changePwError.classList.add('show');
+      }
     }
 
     // Close change password modal on outside click

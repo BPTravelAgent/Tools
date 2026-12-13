@@ -93,8 +93,12 @@
       }
     });
 
+    let unsubTeamCreds = null;
+    let unsubChatMsgs = null;
     if (typeof db !== "undefined") {
-      db.collection('slw_credentials').onSnapshot(snapshot => {
+      window.__bpStartChatCreds = function() {
+        if (unsubTeamCreds) return;
+        unsubTeamCreds = db.collection('slw_credentials').onSnapshot(snapshot => {
         const freshUsers = {};
         snapshot.forEach(doc => {
           const d = doc.data() || {};
@@ -142,6 +146,7 @@
       }, err => {
         console.warn('team_chat: slw_credentials onSnapshot error', err);
       });
+      };
     }
 
     // Helper: Current User Info
@@ -2111,7 +2116,11 @@
 
     // ── Real-time Firestore Listener ──
     let isInitialLoad = true;
-    db.collection('bp_team_chat')
+    function startChatMessagesListener() {
+      const authObj = typeof firebase !== 'undefined' && typeof firebase.auth === 'function' ? firebase.auth() : null;
+      if (!authObj || !authObj.currentUser || unsubChatMsgs) return;
+      isInitialLoad = true;
+      unsubChatMsgs = db.collection('bp_team_chat')
       .orderBy('createdMillis', 'asc')
       .limitToLast(250)
       .onSnapshot((snapshot) => {
@@ -2155,6 +2164,12 @@
       }, (err) => {
         console.error('Firestore chat error:', err);
       });
+    }
+    function stopChatListeners() {
+      if (typeof unsubTeamCreds === 'function') { unsubTeamCreds(); unsubTeamCreds = null; }
+      if (typeof unsubChatMsgs === 'function') { unsubChatMsgs(); unsubChatMsgs = null; }
+      messagesCache = [];
+    }
 
     // ── Open / Close Chat Controls ──
     function toggleChat() {
@@ -2247,6 +2262,8 @@
 
     // Heartbeat presence update
     function updateMyPresence() {
+      const authObj = typeof firebase !== 'undefined' && typeof firebase.auth === 'function' ? firebase.auth() : null;
+      if (authObj && !authObj.currentUser) return;
       const user = getCurrentUser();
       if (!user) return;
       db.collection('bp_chat_presence').doc(user.id).set({
@@ -2257,15 +2274,21 @@
     }
 
     function checkVisibility() {
+      const authObj = typeof firebase !== 'undefined' && typeof firebase.auth === 'function' ? firebase.auth() : null;
       const user = getCurrentUser();
-      if (!user) {
+      if (!user || (authObj && !authObj.currentUser)) {
         triggerBtn.style.display = 'none';
         chatWindow.classList.add('hidden');
+        stopChatListeners();
       } else {
         triggerBtn.style.display = 'flex';
+        if (window.__bpStartChatCreds) window.__bpStartChatCreds();
+        startChatMessagesListener();
       }
     }
-
+    if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+      firebase.auth().onAuthStateChanged(() => checkVisibility());
+    }
     window.bpRefreshChatAuth = checkVisibility;
     setInterval(checkVisibility, 2000);
     setInterval(updateMyPresence, 30000);

@@ -1360,6 +1360,7 @@ function slwGoHome() {
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 
@@ -1377,6 +1378,9 @@ function slwGoHome() {
     if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
     }
+    firebase.auth().onAuthStateChanged(function(user) {
+        if (!user) window.location.href = '../index.html';
+    });
     const db = firebase.firestore();
     const storage = firebase.storage();
 

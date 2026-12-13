@@ -11,152 +11,49 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    const auth = firebase.auth();
     const USERS_COL_REF = db.collection('users');
 
-    const SCANNER_SALT_PREFIX = 'slw_salt_v1_';
-
-    async function hashScannerPassword(password, username) {
-        if (!password) return '';
-        const u = (username || '').toLowerCase().trim();
-        const msgBuffer = new TextEncoder().encode(`${SCANNER_SALT_PREFIX}${u}_${password}`);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return 'sha256:' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    function v2UsernameToEmail(username) {
+        const u = String(username || '').trim().toLowerCase();
+        if (!u) return '';
+        return u.includes('@') ? u : (u + '@bptravelagent.local');
     }
 
-    async function verifyScannerPassword(inputPassword, storedCredential, username) {
-        if (!inputPassword || !storedCredential) return false;
-        if (storedCredential.startsWith('sha256:')) {
-            const computed = await hashScannerPassword(inputPassword, username);
-            return computed === storedCredential;
-        }
-        return inputPassword === storedCredential;
+    function v2EmailToUsername(email) {
+        const e = String(email || '').trim().toLowerCase();
+        return e.endsWith('@bptravelagent.local') ? e.slice(0, -'@bptravelagent.local'.length) : e;
     }
 
-    // ---- State Management ----
-    // Default Users (passwords stored as salted SHA-256 hashes)
-    const defaultUsers = [
-        {
-            username: 'BPsanju',
-            password: 'sha256:9d7a79297d8bae060bd441f222e77b9b6d4f5ffffbfd47ac653c5351dbc473b2',
-            role: 'admin',
-            type: 'pro',
-            trialDays: 0,
-            trialStartDate: null,
-            pic: null,
-            scanCount: 0,
-            lastLogin: null,
-            isOnline: false,
-            lastScanTime: null,
-            location: 'Unknown'
-        },
-        {
-            username: 'Kamesh',
-            password: 'sha256:846de8ffaeba63493c511ed0acc10f16d55eb6c9093478f441fe0bfe3052b19b',
-            role: 'user',
-            type: 'trial',
-            trialDays: 14,
-            trialStartDate: '2026-09-15T00:00:00.000Z',
-            pic: 'Kamesh/Kamesh Pic.jpg',
-            scanCount: 0,
-            lastLogin: null,
-            isOnline: false,
-            lastScanTime: null
-        },
-        {
-            username: 'Piumal',
-            password: 'sha256:c680da280efe0f7457f5cbc47573cc0632b23eb7cf55f0f4097c9ff9f069a3d5',
-            role: 'user',
-            type: 'trial',
-            trialDays: 14,
-            trialStartDate: '2026-09-15T00:00:00.000Z',
-            pic: 'Piumal/Piumal Pic.jpg',
-            scanCount: 0,
-            lastLogin: null,
-            isOnline: false,
-            lastScanTime: null
-        },
-        {
-            username: 'Piyumi',
-            password: 'sha256:0eedf71806d49563b48d909df67f50de885c5180dcd955cb520d615fe382c19e',
-            role: 'user',
-            type: 'trial',
-            trialDays: 30,
-            trialStartDate: new Date().toISOString(), // Start trial today
-            pic: 'Piyumi/Piyumi Pic.jpg',
-            scanCount: 0,
-            lastLogin: null,
-            isOnline: false,
-            lastScanTime: null,
-            location: 'Unknown'
-        }
-    ];
-
+    // ---- State Management (Authenticated via Firebase Auth) ----
     let users = [];
-    let isUsersLoaded = false;
+    let unsubUsers = null;
     const loginBtn = document.querySelector('#login-form button[type="submit"]');
-    
-    // Disable login until database loads
-    if(loginBtn) {
-        loginBtn.disabled = true;
-        loginBtn.textContent = 'Connecting to Database...';
+
+    function stopUsersListener() {
+        if (typeof unsubUsers === 'function') {
+            unsubUsers();
+            unsubUsers = null;
+        }
+        users = [];
     }
 
-    async function loadUsers() {
-        return new Promise((resolve) => {
-            USERS_COL_REF.onSnapshot(async (snapshot) => {
-                let tempUsers = [];
-                snapshot.forEach(doc => {
-                    tempUsers.push(doc.data());
-                });
-
-                if (tempUsers.length === 0 && !isUsersLoaded) {
-                    for (let defUser of defaultUsers) {
-                        await USERS_COL_REF.doc(defUser.username).set(defUser);
-                        tempUsers.push(defUser);
-                    }
-                } else if (!isUsersLoaded) {
-                    // Auto-migrate
-                    for (let defUser of defaultUsers) {
-                        if (!tempUsers.some(u => u.username === defUser.username)) {
-                            await USERS_COL_REF.doc(defUser.username).set(defUser);
-                            tempUsers.push(defUser);
-                        }
-                    }
-                }
-                
-                users = tempUsers;
-                
-                if (!isUsersLoaded) {
-                    isUsersLoaded = true;
-                    if(loginBtn) {
-                        loginBtn.disabled = false;
-                        loginBtn.textContent = 'Login';
-                    }
-                    resolve();
-                }
-
-                // If admin dashboard is active, re-render the table
-                const adminDash = document.getElementById('admin-dashboard');
-                if (adminDash && !adminDash.classList.contains('hidden')) {
-                    renderUserTable();
-                }
-            }, (error) => {
-                console.error("Error loading users from Firebase:", error);
-                if (!isUsersLoaded) {
-                    users = [...defaultUsers];
-                    isUsersLoaded = true;
-                    if(loginBtn) {
-                        loginBtn.disabled = false;
-                        loginBtn.textContent = 'Login';
-                    }
-                    resolve();
-                }
+    function startAdminUsersListener() {
+        if (unsubUsers || !auth.currentUser) return;
+        unsubUsers = USERS_COL_REF.onSnapshot((snapshot) => {
+            const tempUsers = [];
+            snapshot.forEach(doc => {
+                tempUsers.push(doc.data());
             });
+            users = tempUsers;
+            const adminDash = document.getElementById('admin-dashboard');
+            if (adminDash && !adminDash.classList.contains('hidden')) {
+                renderUserTable();
+            }
+        }, (error) => {
+            console.error("Error loading users from Firebase:", error);
         });
     }
-
-    loadUsers();
 
     // ---- Login Logic ----
     const loginScreen = document.getElementById('login-screen');
@@ -180,29 +77,64 @@ document.addEventListener('DOMContentLoaded', () => {
         const passwordInput = document.getElementById('password').value;
 
         loginError.classList.add('hidden');
-        
-        const user = users.find(u => u.username === usernameInput);
-        const isValid = user && (await verifyScannerPassword(passwordInput, user.password, user.username));
+        if (loginBtn) {
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing in...';
+        }
 
-        if (isValid) {
-            if (user.password && !user.password.startsWith('sha256:')) {
-                const upgradedHash = await hashScannerPassword(passwordInput, user.username);
-                user.password = upgradedHash;
-                USERS_COL_REF.doc(user.username).update({ password: upgradedHash }).catch(console.error);
+        try {
+            const email = v2UsernameToEmail(usernameInput);
+            const cred = await auth.signInWithEmailAndPassword(email, passwordInput);
+            const signedUname = v2EmailToUsername(cred.user.email);
+
+            // Try exact doc ID first, then case-insensitive match
+            let userDoc = await USERS_COL_REF.doc(usernameInput).get();
+            if (!userDoc.exists && signedUname !== usernameInput) {
+                userDoc = await USERS_COL_REF.doc(signedUname).get();
             }
+
+            let user = userDoc.exists ? userDoc.data() : {
+                username: usernameInput || signedUname,
+                role: signedUname === 'bpsanju' ? 'admin' : 'user',
+                type: 'pro',
+                trialDays: 0,
+                trialStartDate: null,
+                pic: null,
+                scanCount: 0,
+                lastLogin: null,
+                isOnline: true,
+                lastScanTime: null,
+                location: 'Unknown'
+            };
+
+            if (!userDoc.exists) {
+                await USERS_COL_REF.doc(user.username).set(user);
+            }
+
             if (user.type === 'trial') {
                 const daysLeft = getDaysRemaining(user);
                 if (daysLeft <= 0) {
+                    await auth.signOut();
                     loginError.textContent = 'Your trial has expired. Please contact support.';
                     loginError.classList.remove('hidden');
                     return;
                 }
             }
+
             currentUser = user;
+            if (user.role === 'admin') {
+                startAdminUsersListener();
+            }
             loginSuccess();
-        } else {
+        } catch (err) {
+            console.warn('V2 Firebase Auth login failed:', err && err.code);
             loginError.textContent = 'Invalid username or password.';
             loginError.classList.remove('hidden');
+        } finally {
+            if (loginBtn) {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
         }
     });
 
@@ -287,12 +219,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.getElementById('btn-logout').addEventListener('click', () => {
+    document.getElementById('btn-logout').addEventListener('click', async () => {
         if(currentUser) {
             USERS_COL_REF.doc(currentUser.username).update({
                 isOnline: false
             }).catch(console.error);
         }
+        stopUsersListener();
+        try { await auth.signOut(); } catch (e) { console.warn(e); }
         mainApp.classList.add('hidden');
         document.getElementById('admin-dashboard').classList.add('hidden');
         document.querySelector('.main-content').classList.remove('hidden'); // Reset to scanner view
@@ -489,24 +423,8 @@ document.addEventListener('DOMContentLoaded', () => {
             picBase64 = await resizeImage(fileInput.files[0], 200);
         }
 
-        let hashedPassword = '';
-        if (password) {
-            hashedPassword = await hashScannerPassword(password, newUsername);
-        } else if (originalUsername) {
-            const existing = users.find(u => u.username === originalUsername);
-            hashedPassword = existing ? existing.password : '';
-        }
-
-        if (!hashedPassword) {
-            alert('Password is required for new users!');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Save User';
-            return;
-        }
-
         const newUserObj = {
             username: newUsername,
-            password: hashedPassword,
             role: role,
             type: type,
             trialDays: type === 'pro' ? 0 : trialDays,
@@ -521,6 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (originalUsername) {
+                if (password) {
+                    alert('To change another user\'s password in Firebase Auth, please update it in Firebase Console -> Authentication -> Users.');
+                }
                 // Edit existing
                 const index = users.findIndex(u => u.username === originalUsername);
                 // Retain old values if not changing
@@ -536,7 +457,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 // Update Firebase
                 if (originalUsername !== newUsername) {
-                    // Username changed, so delete old doc and create new
                     await USERS_COL_REF.doc(originalUsername).delete();
                 }
                 await USERS_COL_REF.doc(newUsername).set(newUserObj);
@@ -547,7 +467,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentUser = newUserObj;
                 }
             } else {
-                // Add new
+                // Add new in Firebase Auth via secondary app so Admin stays signed in
+                if (!password || password.length < 6) {
+                    alert('Firebase Auth requires a password of at least 6 characters.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Save User';
+                    return;
+                }
+                const secApp = firebase.apps.find(a => a.name === 'v2AdminCreate') || firebase.initializeApp(firebaseConfig, 'v2AdminCreate');
+                await secApp.auth().createUserWithEmailAndPassword(v2UsernameToEmail(newUsername), password);
+                await secApp.auth().signOut();
                 await USERS_COL_REF.doc(newUsername).set(newUserObj);
                 users.push(newUserObj);
             }

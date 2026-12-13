@@ -302,14 +302,15 @@
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase_init.js?v=2.2"></script>
+  <script src="firebase_init.js?v=3.0"></script>
   <script src="auth_security.js?v=1.0"></script>
 <script src="team_chat.js?v=3.6"></script>
 
   <script>
-    // Security check: Only allow admin
-    const currentUser = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
+    // Security check: Only allow authenticated admin
+    let currentUser = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
     if (currentUser !== 'admin') {
       document.body.innerHTML = '<div style="text-align:center; padding:50px; color:var(--text);"><h2>Access Denied</h2><p>You must be logged in as admin to view this page.</p></div>';
     }
@@ -541,7 +542,7 @@
       
       if (origUser) {
         if (password) {
-          payload.password = await slwHashPassword(password, origUser);
+          alert('To change another user\'s password in Firebase Auth, please update it in Firebase Console -> Authentication -> Users.');
         }
         db.collection('slw_credentials').doc(origUser).update(payload)
           .then(() => closeUserModal())
@@ -551,10 +552,19 @@
             alert('Username already exists!');
             return;
         }
-        payload.password = await slwHashPassword(password, username);
-        db.collection('slw_credentials').doc(username).set(payload)
-          .then(() => closeUserModal())
-          .catch(e => alert('Error adding user: ' + e));
+        if (password.length < 6) {
+          alert('Firebase Auth requires passwords to be at least 6 characters.');
+          return;
+        }
+        try {
+          const secApp = firebase.apps.find(a => a.name === 'adminCreateUser') || firebase.initializeApp(firebase.app().options, 'adminCreateUser');
+          await secApp.auth().createUserWithEmailAndPassword(window.bpUsernameToEmail(username), password);
+          await secApp.auth().signOut();
+          await db.collection('slw_credentials').doc(username).set(payload);
+          closeUserModal();
+        } catch (e) {
+          alert('Error adding user: ' + (e.message || e));
+        }
       }
     }
 
@@ -575,7 +585,14 @@
       }
     }
 
-    if (currentUser === 'admin' && typeof db !== 'undefined') {
+    (window.bpAuthReady || Promise.resolve(null)).then((authUser) => {
+      const verifiedUser = authUser ? window.bpEmailToUsername(authUser.email) : null;
+      if (verifiedUser !== 'admin') {
+        document.body.innerHTML = '<div style="text-align:center; padding:50px; color:var(--text);"><h2>Access Denied</h2><p>You must be logged in as admin to view this page.</p></div>';
+        return;
+      }
+      currentUser = verifiedUser;
+      if (typeof db !== 'undefined') {
       // Listen for user credentials
       db.collection('slw_credentials').onSnapshot(snapshot => {
         portalUsers = {};
@@ -682,7 +699,8 @@
 
       // Refresh timestamps every minute
       setInterval(renderStatuses, 60000);
-    }
+      }
+    });
 
     function escapeHtml(str) {
       return (str || '').replace(/[&<>"']/g, m => ({
