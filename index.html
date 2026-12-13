@@ -1,2796 +1,2970 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>BP Travel Tools — Travel Agent Portal</title>
-<meta name="description" content="BP Travel Tools — Travel Agent Portal developed by Buddhika Prabod. Access flight checks, airfare quotations, and itinerary builder tools.">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="team_chat.css?v=3.6">
-<style>
-/* ═══════════════════════════════════════════
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>BP Travel Tools — Travel Agent Portal</title>
+  <meta name="description"
+    content="BP Travel Tools — Travel Agent Portal developed by Buddhika Prabod. Access flight checks, airfare quotations, and itinerary builder tools.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="team_chat.css?v=3.6">
+  <style>
+    /* ═══════════════════════════════════════════
    CSS VARIABLES & RESET
    ═══════════════════════════════════════════ */
-:root {
-  --bg-primary: #f4fcf6;
-  --bg-secondary: #ffffff;
-  --bg-card: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.9);
-  --border: rgba(30, 120, 41, 0.15);
-  --border-hover: rgba(30, 120, 41, 0.3);
-  --text-primary: #0a1f12;
-  --text-secondary: #2f5439;
-  --text-muted: #64866f;
-  --accent-gold: #ffb800;
-  --accent-gold-dim: rgba(255, 184, 0, 0.15);
-  --accent-blue: #54b732;
-  --accent-blue-dim: rgba(84, 183, 50, 0.15);
-  --accent-teal: #1e7829;
-  --accent-teal-dim: rgba(30, 120, 41, 0.15);
-  --accent-rose: #ff9900;
-  --accent-rose-dim: rgba(255, 153, 0, 0.15);
-  --accent-purple: #fdb800;
-  --accent-purple-dim: rgba(253, 184, 0, 0.15);
-  --gradient-hero: linear-gradient(135deg, #f4fcf6 0%, #e0f5e5 50%, #f4fcf6 100%);
-  --gradient-gold: linear-gradient(135deg, #ffde00, #ffb800);
-  --gradient-blue: linear-gradient(135deg, #74d852, #54b732);
-  --gradient-teal: linear-gradient(135deg, #279e36, #1e7829);
-  --gradient-purple: linear-gradient(135deg, #a855f7, #7e22ce);
-  --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.08);
-  --shadow-card: 0 8px 32px rgba(30, 120, 41, 0.08);
-  --shadow-glow-gold: 0 0 60px rgba(255, 184, 0, 0.2);
-  --shadow-glow-blue: 0 0 60px rgba(84, 183, 50, 0.2);
-  --shadow-glow-purple: 0 0 60px rgba(168, 85, 247, 0.2);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
-  --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
+    :root {
+      --bg-primary: #f4fcf6;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --border: rgba(30, 120, 41, 0.15);
+      --border-hover: rgba(30, 120, 41, 0.3);
+      --text-primary: #0a1f12;
+      --text-secondary: #2f5439;
+      --text-muted: #64866f;
+      --accent-gold: #ffb800;
+      --accent-gold-dim: rgba(255, 184, 0, 0.15);
+      --accent-blue: #54b732;
+      --accent-blue-dim: rgba(84, 183, 50, 0.15);
+      --accent-teal: #1e7829;
+      --accent-teal-dim: rgba(30, 120, 41, 0.15);
+      --accent-rose: #ff9900;
+      --accent-rose-dim: rgba(255, 153, 0, 0.15);
+      --accent-purple: #fdb800;
+      --accent-purple-dim: rgba(253, 184, 0, 0.15);
+      --gradient-hero: linear-gradient(135deg, #f4fcf6 0%, #e0f5e5 50%, #f4fcf6 100%);
+      --gradient-gold: linear-gradient(135deg, #ffde00, #ffb800);
+      --gradient-blue: linear-gradient(135deg, #74d852, #54b732);
+      --gradient-teal: linear-gradient(135deg, #279e36, #1e7829);
+      --gradient-purple: linear-gradient(135deg, #a855f7, #7e22ce);
+      --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 8px 32px rgba(30, 120, 41, 0.08);
+      --shadow-glow-gold: 0 0 60px rgba(255, 184, 0, 0.2);
+      --shadow-glow-blue: 0 0 60px rgba(84, 183, 50, 0.2);
+      --shadow-glow-purple: 0 0 60px rgba(168, 85, 247, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-html {
-  scroll-behavior: smooth;
-}
+    html {
+      scroll-behavior: smooth;
+    }
 
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  min-height: 100vh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-/* ═══════════════════════════════════════════
+    /* ═══════════════════════════════════════════
    ANIMATED BACKGROUND
    ═══════════════════════════════════════════ */
-.bg-animation {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-.bg-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.3;
-  animation: orbFloat 20s ease-in-out infinite;
-}
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      animation: orbFloat 20s ease-in-out infinite;
+    }
 
-.bg-orb:nth-child(1) {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(255, 222, 0, 0.15), transparent);
-  top: -200px;
-  right: -100px;
-  animation-delay: 0s;
-}
+    .bg-orb:nth-child(1) {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255, 222, 0, 0.15), transparent);
+      top: -200px;
+      right: -100px;
+      animation-delay: 0s;
+    }
 
-.bg-orb:nth-child(2) {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(84, 183, 50, 0.12), transparent);
-  bottom: -150px;
-  left: -100px;
-  animation-delay: -7s;
-}
+    .bg-orb:nth-child(2) {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(84, 183, 50, 0.12), transparent);
+      bottom: -150px;
+      left: -100px;
+      animation-delay: -7s;
+    }
 
-.bg-orb:nth-child(3) {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(30, 120, 41, 0.15), transparent);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation-delay: -14s;
-}
+    .bg-orb:nth-child(3) {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(30, 120, 41, 0.15), transparent);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -14s;
+    }
 
-@keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(40px, -30px) scale(1.05); }
-  50% { transform: translate(-20px, 20px) scale(0.95); }
-  75% { transform: translate(30px, 10px) scale(1.02); }
-}
+    @keyframes orbFloat {
 
-/* Particle stars */
-.stars {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
 
-.star {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 50%;
-  animation: twinkle 3s ease-in-out infinite;
-}
+      25% {
+        transform: translate(40px, -30px) scale(1.05);
+      }
 
-@keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.5); }
-}
+      50% {
+        transform: translate(-20px, 20px) scale(0.95);
+      }
 
-/* ═══════════════════════════════════════════
+      75% {
+        transform: translate(30px, 10px) scale(1.02);
+      }
+    }
+
+    /* Particle stars */
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.5);
+      }
+    }
+
+    /* ═══════════════════════════════════════════
    LOGIN OVERLAY
    ═══════════════════════════════════════════ */
-#login-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--gradient-hero);
-  transition: opacity 0.6s ease, visibility 0.6s ease;
-}
+    #login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-hero);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
 
-#login-overlay.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+    #login-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-.login-container {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 440px;
-  padding: 0 20px;
-}
+    .login-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      padding: 0 20px;
+    }
 
-.login-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 48px 40px;
-  box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
-  animation: cardAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
+    .login-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 48px 40px;
+      box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
+      animation: cardAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-@keyframes cardAppear {
-  from { opacity: 0; transform: translateY(30px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.96);
+      }
 
-.login-logo {
-  text-align: center;
-  margin-bottom: 36px;
-}
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
 
-.login-avatar-wrapper {
-  position: relative;
-  width: 104px;
-  height: 104px;
-  margin: 0 auto 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .login-logo {
+      text-align: center;
+      margin-bottom: 36px;
+    }
 
-/* Glowing line / rotating neon laser border animation */
-.avatar-rotating-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    transparent 55%,
-    rgba(84, 183, 50, 0.4) 75%,
-    #54b732 88%,
-    #ffb800 96%,
-    #ffffff 100%
-  );
-  animation: ringRotate 2.2s linear infinite;
-  filter: drop-shadow(0 0 10px rgba(84, 183, 50, 0.75));
-  z-index: 1;
-}
+    .login-avatar-wrapper {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-/* Outer subtle rotating dashed accent */
-.login-avatar-wrapper::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 184, 0, 0.4);
-  animation: ringRotateReverse 12s linear infinite;
-  pointer-events: none;
-}
+    /* Glowing line / rotating neon laser border animation */
+    .avatar-rotating-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
+      animation: ringRotate 2.2s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(84, 183, 50, 0.75));
+      z-index: 1;
+    }
 
-/* Inner circular image mask */
-.avatar-circle {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  padding: 3px;
-  z-index: 2;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-}
+    /* Outer subtle rotating dashed accent */
+    .login-avatar-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 184, 0, 0.4);
+      animation: ringRotateReverse 12s linear infinite;
+      pointer-events: none;
+    }
 
-.avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 50%;
-  display: block;
-}
+    /* Inner circular image mask */
+    .avatar-circle {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 3px;
+      z-index: 2;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    }
 
-@keyframes ringRotate {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+    }
 
-@keyframes ringRotateReverse {
-  0% { transform: rotate(360deg); }
-  100% { transform: rotate(0deg); }
-}
+    @keyframes ringRotate {
+      0% {
+        transform: rotate(0deg);
+      }
 
-.login-logo .logo-icon {
-  width: 160px;
-  height: auto;
-  margin: 0 auto 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: logoPulse 3s ease-in-out infinite;
-  filter: drop-shadow(0 4px 20px rgba(240, 180, 41, 0.3));
-}
+      100% {
+        transform: rotate(360deg);
+      }
+    }
 
-.login-logo .logo-icon img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
+    @keyframes ringRotateReverse {
+      0% {
+        transform: rotate(360deg);
+      }
 
-@keyframes logoPulse {
-  0%, 100% { box-shadow: 0 8px 32px rgba(240, 180, 41, 0.3); }
-  50% { box-shadow: 0 8px 48px rgba(240, 180, 41, 0.5); }
-}
+      100% {
+        transform: rotate(0deg);
+      }
+    }
 
-.login-logo h1 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  background: var(--gradient-gold);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+    .login-logo .logo-icon {
+      width: 160px;
+      height: auto;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: logoPulse 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 20px rgba(240, 180, 41, 0.3));
+    }
 
-.login-logo p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  margin-top: 6px;
-  letter-spacing: 0.5px;
-}
+    .login-logo .logo-icon img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
 
-/* Quick Account / Avatar Picker on Login Overlay */
-.login-quick-accounts-wrapper {
-  margin: -6px 0 24px;
-  text-align: center;
-}
+    @keyframes logoPulse {
 
-.quick-accounts-title {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-  opacity: 0.85;
-}
+      0%,
+      100% {
+        box-shadow: 0 8px 32px rgba(240, 180, 41, 0.3);
+      }
 
-.login-quick-accounts {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
+      50% {
+        box-shadow: 0 8px 48px rgba(240, 180, 41, 0.5);
+      }
+    }
 
-.quick-account-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(84, 183, 50, 0.22);
-  background: rgba(255, 255, 255, 0.78);
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-  min-width: 84px;
-}
+    .login-logo h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: var(--gradient-gold);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
 
-.quick-account-chip:hover {
-  transform: translateY(-2px);
-  border-color: #54b732;
-  box-shadow: 0 8px 20px rgba(84, 183, 50, 0.22);
-  background: #ffffff;
-}
+    .login-logo p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
 
-.quick-account-chip.active {
-  border-color: #54b732;
-  background: rgba(84, 183, 50, 0.1);
-  box-shadow: 0 0 0 2px rgba(84, 183, 50, 0.4), 0 8px 20px rgba(84, 183, 50, 0.18);
-  transform: translateY(-1px);
-}
+    /* Quick Account / Avatar Picker on Login Overlay */
+    .login-quick-accounts-wrapper {
+      margin: -6px 0 24px;
+      text-align: center;
+    }
 
-.quick-account-avatar-wrapper {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .quick-accounts-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      opacity: 0.85;
+    }
 
-.quick-account-ring {
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    transparent 55%,
-    rgba(84, 183, 50, 0.4) 75%,
-    #54b732 88%,
-    #ffb800 96%,
-    #ffffff 100%
-  );
-  animation: ringRotate 2.2s linear infinite;
-  filter: drop-shadow(0 0 5px rgba(84, 183, 50, 0.7));
-  z-index: 1;
-}
+    .login-quick-accounts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-.quick-account-circle {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  padding: 2px;
-  z-index: 2;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .quick-account-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(84, 183, 50, 0.22);
+      background: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      min-width: 84px;
+    }
 
-.quick-account-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 50%;
-  display: block;
-}
+    .quick-account-chip:hover {
+      transform: translateY(-2px);
+      border-color: #54b732;
+      box-shadow: 0 8px 20px rgba(84, 183, 50, 0.22);
+      background: #ffffff;
+    }
 
-.quick-account-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-primary);
-  max-width: 90px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+    .quick-account-chip.active {
+      border-color: #54b732;
+      background: rgba(84, 183, 50, 0.1);
+      box-shadow: 0 0 0 2px rgba(84, 183, 50, 0.4), 0 8px 20px rgba(84, 183, 50, 0.18);
+      transform: translateY(-1px);
+    }
 
-.form-group {
-  margin-bottom: 20px;
-  position: relative;
-}
+    .quick-account-avatar-wrapper {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-.form-group label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
+    .quick-account-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
+      animation: ringRotate 2.2s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(84, 183, 50, 0.7));
+      z-index: 1;
+    }
 
-.input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+    .quick-account-circle {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 2px;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-.input-wrapper i {
-  position: absolute;
-  left: 16px;
-  color: var(--text-muted);
-  font-size: 16px;
-  transition: color 0.3s ease;
-  z-index: 1;
-}
+    .quick-account-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+    }
 
-.input-wrapper input {
-  width: 100%;
-  padding: 14px 16px 14px 48px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-size: 15px;
-  font-family: 'Inter', sans-serif;
-  outline: none;
-  transition: var(--transition);
-}
+    .quick-account-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-.input-wrapper input:focus {
-  border-color: var(--accent-gold);
-  background: rgba(240, 180, 41, 0.04);
-  box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.08);
-}
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
 
-.input-wrapper input:focus + i,
-.input-wrapper input:focus ~ i {
-  color: var(--accent-gold);
-}
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
 
-.input-wrapper .toggle-password {
-  position: absolute;
-  right: 14px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 16px;
-  padding: 4px;
-  transition: color 0.3s ease;
-  z-index: 1;
-}
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
 
-.input-wrapper .toggle-password:hover {
-  color: var(--text-secondary);
-}
+    .input-wrapper i {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      font-size: 16px;
+      transition: color 0.3s ease;
+      z-index: 1;
+    }
 
-.form-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 28px;
-}
+    .input-wrapper input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: var(--transition);
+    }
 
-.remember-me {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
+    .input-wrapper input:focus {
+      border-color: var(--accent-gold);
+      background: rgba(240, 180, 41, 0.04);
+      box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.08);
+    }
 
-.remember-me input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--border-hover);
-  border-radius: 5px;
-  background: var(--bg-secondary);
-  cursor: pointer;
-  transition: var(--transition);
-  position: relative;
-}
+    .input-wrapper input:focus+i,
+    .input-wrapper input:focus~i {
+      color: var(--accent-gold);
+    }
 
-.remember-me input[type="checkbox"]:checked {
-  background: var(--gradient-gold);
-  border-color: var(--accent-gold);
-}
+    .input-wrapper .toggle-password {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      transition: color 0.3s ease;
+      z-index: 1;
+    }
 
-.remember-me input[type="checkbox"]:checked::after {
-  content: '✓';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #000;
-  font-size: 12px;
-  font-weight: 700;
-}
+    .input-wrapper .toggle-password:hover {
+      color: var(--text-secondary);
+    }
 
-.forgot-link {
-  font-size: 13px;
-  color: var(--accent-gold);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s ease;
-}
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
 
-.forgot-link:hover {
-  color: #ffd97d;
-  text-decoration: underline;
-}
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
 
-.login-btn {
-  width: 100%;
-  padding: 16px;
-  background: var(--gradient-gold);
-  border: none;
-  border-radius: var(--radius-md);
-  color: #0a0e1a;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: 'Outfit', sans-serif;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  text-transform: uppercase;
-}
+    .remember-me input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--border-hover);
+      border-radius: 5px;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
 
-.login-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transition: left 0.5s ease;
-}
+    .remember-me input[type="checkbox"]:checked {
+      background: var(--gradient-gold);
+      border-color: var(--accent-gold);
+    }
 
-.login-btn:hover::before {
-  left: 100%;
-}
+    .remember-me input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
-.login-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(240, 180, 41, 0.35);
-}
+    .forgot-link {
+      font-size: 13px;
+      color: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
 
-.login-btn:active {
-  transform: translateY(0);
-}
+    .forgot-link:hover {
+      color: #ffd97d;
+      text-decoration: underline;
+    }
 
-.login-error {
-  display: none;
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.2);
-  border-radius: var(--radius-sm);
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  font-size: 13px;
-  color: #fca5a5;
-  text-align: center;
-  animation: shake 0.5s ease;
-}
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--gradient-gold);
+      border: none;
+      border-radius: var(--radius-md);
+      color: #0a0e1a;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+    }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
+    .login-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s ease;
+    }
 
-.login-error.show {
-  display: block;
-}
+    .login-btn:hover::before {
+      left: 100%;
+    }
 
-/* ═══════════════════════════════════════════
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(240, 180, 41, 0.35);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-error {
+      display: none;
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #fca5a5;
+      text-align: center;
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20% {
+        transform: translateX(-8px);
+      }
+
+      40% {
+        transform: translateX(8px);
+      }
+
+      60% {
+        transform: translateX(-4px);
+      }
+
+      80% {
+        transform: translateX(4px);
+      }
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════════
    RECOVERY MODAL
    ═══════════════════════════════════════════ */
-#recovery-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-}
+    #recovery-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+    }
 
-#recovery-modal.show {
-  display: flex;
-}
+    #recovery-modal.show {
+      display: flex;
+    }
 
-.recovery-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(40px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 40px;
-  max-width: 420px;
-  width: 90%;
-  box-shadow: var(--shadow-lg);
-  animation: cardAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
+    .recovery-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(40px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      animation: cardAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-.recovery-card h2 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: var(--text-primary);
-}
+    .recovery-card h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
 
-.recovery-card p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-bottom: 24px;
-  line-height: 1.6;
-}
+    .recovery-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
 
-.recovery-card .form-group {
-  margin-bottom: 20px;
-}
+    .recovery-card .form-group {
+      margin-bottom: 20px;
+    }
 
-.recovery-actions {
-  display: flex;
-  gap: 12px;
-}
+    .recovery-actions {
+      display: flex;
+      gap: 12px;
+    }
 
-.recovery-actions .login-btn {
-  flex: 1;
-}
+    .recovery-actions .login-btn {
+      flex: 1;
+    }
 
-.btn-cancel {
-  flex: 1;
-  padding: 14px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 600;
-  font-family: 'Outfit', sans-serif;
-  cursor: pointer;
-  transition: var(--transition);
-}
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: var(--transition);
+    }
 
-.btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-primary);
-}
+    .btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
 
-.recovery-success {
-  display: none;
-  text-align: center;
-  padding: 20px 0;
-}
+    .recovery-success {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
 
-.recovery-success.show {
-  display: block;
-}
+    .recovery-success.show {
+      display: block;
+    }
 
-.recovery-success i {
-  font-size: 52px;
-  color: var(--accent-teal);
-  margin-bottom: 16px;
-  animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+    .recovery-success i {
+      font-size: 52px;
+      color: var(--accent-teal);
+      margin-bottom: 16px;
+      animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
 
-@keyframes successPop {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: scale(1); }
-}
+    @keyframes successPop {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
 
-.recovery-success h3 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 20px;
-  margin-bottom: 8px;
-}
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
 
-.recovery-success p {
-  margin-bottom: 20px;
-}
+    .recovery-success h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
 
-/* ═══════════════════════════════════════════
+    .recovery-success p {
+      margin-bottom: 20px;
+    }
+
+    /* ═══════════════════════════════════════════
    MAIN APP — NAVBAR
    ═══════════════════════════════════════════ */
-#main-app {
-  display: none;
-  position: relative;
-  z-index: 1;
-}
+    #main-app {
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
 
-#main-app.show {
-  display: block;
-  animation: fadeIn 0.8s ease;
-}
+    #main-app.show {
+      display: block;
+      animation: fadeIn 0.8s ease;
+    }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
 
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  padding: 16px 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  transition: var(--transition);
-}
+      to {
+        opacity: 1;
+      }
+    }
 
-.navbar.scrolled {
-  padding: 10px 40px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-}
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
 
-.nav-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-  text-decoration: none;
-}
+    .navbar.scrolled {
+      padding: 10px 40px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
 
-.brand-avatar-wrapper {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
 
-.brand-rotating-ring {
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    transparent 55%,
-    rgba(84, 183, 50, 0.4) 75%,
-    #54b732 88%,
-    #ffb800 96%,
-    #ffffff 100%
-  );
-  animation: ringRotate 2.2s linear infinite;
-  filter: drop-shadow(0 0 6px rgba(84, 183, 50, 0.8));
-  z-index: 1;
-}
+    .brand-avatar-wrapper {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-.brand-avatar-circle {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  padding: 2px;
-  z-index: 2;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
+    .brand-rotating-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
+      animation: ringRotate 2.2s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(84, 183, 50, 0.8));
+      z-index: 1;
+    }
 
-.brand-avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 50%;
-  display: block;
-}
+    .brand-avatar-circle {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 2px;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
 
-.nav-brand .brand-icon {
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 2px 8px rgba(240, 180, 41, 0.25));
-}
+    .brand-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+    }
 
-.nav-brand .brand-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+    .nav-brand .brand-icon {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 8px rgba(240, 180, 41, 0.25));
+    }
 
-.nav-brand span {
-  font-family: 'Outfit', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  background: linear-gradient(135deg, #f0b429, #ffd97d);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+    .nav-brand .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
+    .nav-brand span {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #f0b429, #ffd97d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
 
-.nav-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  border-radius: 40px;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
 
-.nav-user .user-avatar {
-  width: 30px;
-  height: 30px;
-  background: var(--gradient-blue);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-}
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
 
-.nav-clock {
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px;
-  color: var(--text-muted);
-  letter-spacing: 0.5px;
-}
+    .nav-user .user-avatar {
+      width: 30px;
+      height: 30px;
+      background: var(--gradient-blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
 
-.btn-logout {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: rgba(244, 63, 94, 0.08);
-  border: 1px solid rgba(244, 63, 94, 0.15);
-  border-radius: var(--radius-sm);
-  color: #fca5a5;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Inter', sans-serif;
-  cursor: pointer;
-  transition: var(--transition);
-}
+    .nav-clock {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
 
-.btn-logout:hover {
-  background: rgba(244, 63, 94, 0.15);
-  border-color: rgba(244, 63, 94, 0.3);
-  color: #fecdd3;
-  transform: translateY(-1px);
-}
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.15);
+      border-radius: var(--radius-sm);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: var(--transition);
+    }
 
-.btn-settings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: rgba(167, 139, 250, 0.08);
-  border: 1px solid rgba(167, 139, 250, 0.15);
-  border-radius: var(--radius-sm);
-  color: #c4b5fd;
-  font-size: 16px;
-  cursor: pointer;
-  transition: var(--transition);
-}
+    .btn-logout:hover {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+      transform: translateY(-1px);
+    }
 
-.btn-settings:hover {
-  background: var(--accent-purple-dim);
-  border-color: var(--border-hover);
-  color: var(--accent-purple);
-  transform: translateY(-1px) rotate(90deg);
-}
+    .btn-settings {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(167, 139, 250, 0.08);
+      border: 1px solid rgba(167, 139, 250, 0.15);
+      border-radius: var(--radius-sm);
+      color: #c4b5fd;
+      font-size: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
 
-#change-password-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-}
+    .btn-settings:hover {
+      background: var(--accent-purple-dim);
+      border-color: var(--border-hover);
+      color: var(--accent-purple);
+      transform: translateY(-1px) rotate(90deg);
+    }
 
-#change-password-modal.show {
-  display: flex;
-}
+    #change-password-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+    }
 
-#profile-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10001;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-}
+    #change-password-modal.show {
+      display: flex;
+    }
 
-#profile-modal.show {
-  display: flex;
-}
+    #profile-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10001;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+    }
 
-.profile-card {
-  max-width: 480px;
-  width: 90%;
-  position: relative;
-  animation: profileSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
+    #profile-modal.show {
+      display: flex;
+    }
 
-@keyframes profileSlideIn {
-  from { opacity: 0; transform: translateY(20px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+    .profile-card {
+      max-width: 480px;
+      width: 90%;
+      position: relative;
+      animation: profileSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-.profile-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
+    @keyframes profileSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+      }
 
-.modal-close-x {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 26px;
-  cursor: pointer;
-  line-height: 1;
-  transition: color 0.2s;
-}
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
 
-.modal-close-x:hover {
-  color: #ef4444;
-}
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
 
-.profile-avatar-preview-section {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-  background: rgba(84, 183, 50, 0.06);
-  border: 1px dashed rgba(84, 183, 50, 0.3);
-  border-radius: var(--radius-lg);
-  margin: 18px 0;
-}
+    .modal-close-x {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
 
-.profile-preview-wrapper {
-  position: relative;
-  width: 86px;
-  height: 86px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
+    .modal-close-x:hover {
+      color: #ef4444;
+    }
 
-.profile-rotating-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    transparent 55%,
-    rgba(84, 183, 50, 0.4) 75%,
-    #54b732 88%,
-    #ffb800 96%,
-    #ffffff 100%
-  );
-  animation: ringRotate 2.2s linear infinite;
-  filter: drop-shadow(0 0 8px rgba(84, 183, 50, 0.75));
-  z-index: 1;
-}
+    .profile-avatar-preview-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(84, 183, 50, 0.06);
+      border: 1px dashed rgba(84, 183, 50, 0.3);
+      border-radius: var(--radius-lg);
+      margin: 18px 0;
+    }
 
-.profile-avatar-circle {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  z-index: 2;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  font-weight: 800;
-  color: #1e7829;
-}
+    .profile-preview-wrapper {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-.profile-avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
+    .profile-rotating-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
+      animation: ringRotate 2.2s linear infinite;
+      filter: drop-shadow(0 0 8px rgba(84, 183, 50, 0.75));
+      z-index: 1;
+    }
 
-.profile-user-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+    .profile-avatar-circle {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      z-index: 2;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #1e7829;
+    }
 
-.profile-user-meta h3 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-}
+    .profile-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
 
-.profile-badge-role {
-  font-size: 12px;
-  color: #1e7829;
-  font-weight: 600;
-  background: rgba(84, 183, 50, 0.15);
-  padding: 2px 8px;
-  border-radius: 12px;
-  width: fit-content;
-}
+    .profile-user-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
-.profile-space-tag {
-  font-size: 11px;
-  color: #64866f;
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
+    .profile-user-meta h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
 
-.profile-upload-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 14px;
-}
+    .profile-badge-role {
+      font-size: 12px;
+      color: #1e7829;
+      font-weight: 600;
+      background: rgba(84, 183, 50, 0.15);
+      padding: 2px 8px;
+      border-radius: 12px;
+      width: fit-content;
+    }
 
-.btn-upload-dp {
-  flex: 1;
-  background: linear-gradient(135deg, #279e36, #1e7829);
-  color: #ffffff;
-  border: none;
-  padding: 11px 16px;
-  border-radius: var(--radius-sm);
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.25s;
-  box-shadow: 0 4px 14px rgba(30, 120, 41, 0.25);
-}
+    .profile-space-tag {
+      font-size: 11px;
+      color: #64866f;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-.btn-upload-dp:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(30, 120, 41, 0.35);
-}
+    .profile-upload-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
 
-.btn-remove-dp {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  padding: 11px 16px;
-  border-radius: var(--radius-sm);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.25s;
-}
+    .btn-upload-dp {
+      flex: 1;
+      background: linear-gradient(135deg, #279e36, #1e7829);
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s;
+      box-shadow: 0 4px 14px rgba(30, 120, 41, 0.25);
+    }
 
-.btn-remove-dp:hover {
-  background: #ef4444;
-  color: #ffffff;
-}
+    .btn-upload-dp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(30, 120, 41, 0.35);
+    }
 
-.profile-drag-tip {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  margin-top: 12px;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.02);
-  padding: 8px;
-  border-radius: 6px;
-}
+    .btn-remove-dp {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s;
+    }
 
-/* Nav User Avatar & Neon Ring */
-.nav-avatar-wrapper {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
+    .btn-remove-dp:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
 
-.nav-rotating-ring {
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    transparent 55%,
-    rgba(84, 183, 50, 0.4) 75%,
-    #54b732 88%,
-    #ffb800 96%,
-    #ffffff 100%
-  );
-  animation: ringRotate 2.2s linear infinite;
-  filter: drop-shadow(0 0 6px rgba(84, 183, 50, 0.8));
-  z-index: 1;
-}
+    .profile-drag-tip {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.02);
+      padding: 8px;
+      border-radius: 6px;
+    }
 
-.nav-avatar-circle {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  z-index: 2;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  color: #1e7829;
-  font-size: 13px;
-}
+    /* Nav User Avatar & Neon Ring */
+    .nav-avatar-wrapper {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-.nav-avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
+    .nav-rotating-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
+      animation: ringRotate 2.2s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(84, 183, 50, 0.8));
+      z-index: 1;
+    }
 
-.nav-user-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
+    .nav-avatar-circle {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #1e7829;
+      font-size: 13px;
+    }
 
-.nav-user-edit-hint {
-  font-size: 10px;
-  color: #16a34a;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  opacity: 0.85;
-}
+    .nav-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
 
-.nav-user .user-avatar {
-  display: none;
-}
-  display: flex;
-}
+    .nav-user-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
 
-/* ═══════════════════════════════════════════
+    .nav-user-edit-hint {
+      font-size: 10px;
+      color: #16a34a;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0.85;
+    }
+
+    .nav-user .user-avatar {
+      display: none;
+    }
+
+    display: flex;
+    }
+
+    /* ═══════════════════════════════════════════
    HERO SECTION
    ═══════════════════════════════════════════ */
-.hero {
-  padding: 160px 40px 80px;
-  text-align: center;
-  position: relative;
-}
+    .hero {
+      padding: 160px 40px 80px;
+      text-align: center;
+      position: relative;
+    }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 20px;
-  background: var(--accent-gold-dim);
-  border: 1px solid var(--border-hover);
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-gold);
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  margin-bottom: 24px;
-  animation: fadeInUp 0.8s ease;
-}
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--accent-gold-dim);
+      border: 1px solid var(--border-hover);
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.8s ease;
+    }
 
-.hero h2 {
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 900;
-  line-height: 1.15;
-  margin-bottom: 20px;
-  animation: fadeInUp 0.8s ease 0.15s both;
-}
+    .hero h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.8s ease 0.15s both;
+    }
 
-.hero h2 .highlight {
-  background: var(--gradient-gold);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+    .hero h2 .highlight {
+      background: var(--gradient-gold);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
 
-.hero p {
-  font-size: 18px;
-  color: var(--text-secondary);
-  max-width: 580px;
-  margin: 0 auto;
-  line-height: 1.7;
-  animation: fadeInUp 0.8s ease 0.3s both;
-}
+    .hero p {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.7;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
 
-/* ═══════════════════════════════════════════
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ═══════════════════════════════════════════
    TOOLS GRID
    ═══════════════════════════════════════════ */
-.tools-section {
-  padding: 40px 40px 100px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
+    .tools-section {
+      padding: 40px 40px 100px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 28px;
-}
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+    }
 
-.tool-card {
-  position: relative;
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 40px 36px;
-  cursor: pointer;
-  transition: var(--transition);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
+    .tool-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      cursor: pointer;
+      transition: var(--transition);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
 
-.tool-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
 
-.tool-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-card);
-}
+    .tool-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card);
+    }
 
-.tool-card:hover::before {
-  opacity: 1;
-}
+    .tool-card:hover::before {
+      opacity: 1;
+    }
 
-/* Card accent colors */
-.tool-card.card-gold::before { background: var(--gradient-gold); }
-.tool-card.card-gold:hover { box-shadow: var(--shadow-card), var(--shadow-glow-gold); }
+    /* Card accent colors */
+    .tool-card.card-gold::before {
+      background: var(--gradient-gold);
+    }
 
-.tool-card.card-blue::before { background: var(--gradient-blue); }
-.tool-card.card-blue:hover { box-shadow: var(--shadow-card), var(--shadow-glow-blue); }
+    .tool-card.card-gold:hover {
+      box-shadow: var(--shadow-card), var(--shadow-glow-gold);
+    }
 
-.tool-card.card-teal::before { background: var(--gradient-teal); }
-.tool-card.card-teal:hover { box-shadow: var(--shadow-card), var(--shadow-glow-blue); }
+    .tool-card.card-blue::before {
+      background: var(--gradient-blue);
+    }
 
-.tool-card.card-purple::before { background: var(--gradient-purple); }
-.tool-card.card-purple:hover { box-shadow: var(--shadow-card), var(--shadow-glow-purple); }
+    .tool-card.card-blue:hover {
+      box-shadow: var(--shadow-card), var(--shadow-glow-blue);
+    }
 
-.tool-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  margin-bottom: 24px;
-  transition: var(--transition);
-}
+    .tool-card.card-teal::before {
+      background: var(--gradient-teal);
+    }
 
-.card-gold .tool-icon {
-  background: var(--accent-gold-dim);
-  color: var(--accent-gold);
-  border: 1px solid rgba(240, 180, 41, 0.15);
-}
+    .tool-card.card-teal:hover {
+      box-shadow: var(--shadow-card), var(--shadow-glow-blue);
+    }
 
-.card-blue .tool-icon {
-  background: var(--accent-blue-dim);
-  color: var(--accent-blue);
-  border: 1px solid rgba(59, 130, 246, 0.15);
-}
+    .tool-card.card-purple::before {
+      background: var(--gradient-purple);
+    }
 
-.card-teal .tool-icon {
-  background: var(--accent-teal-dim);
-  color: var(--accent-teal);
-  border: 1px solid rgba(20, 184, 166, 0.15);
-}
+    .tool-card.card-purple:hover {
+      box-shadow: var(--shadow-card), var(--shadow-glow-purple);
+    }
 
-.card-purple .tool-icon {
-  background: var(--accent-purple-dim);
-  color: var(--accent-purple);
-  border: 1px solid rgba(168, 85, 247, 0.15);
-}
+    .tool-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 24px;
+      transition: var(--transition);
+    }
 
-.tool-card:hover .tool-icon {
-  transform: scale(1.08);
-}
+    .card-gold .tool-icon {
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      border: 1px solid rgba(240, 180, 41, 0.15);
+    }
 
-.tool-card h3 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  transition: color 0.3s ease;
-}
+    .card-blue .tool-icon {
+      background: var(--accent-blue-dim);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+    }
 
-.card-gold:hover h3 { color: var(--accent-gold); }
-.card-blue:hover h3 { color: var(--accent-blue); }
-.card-teal:hover h3 { color: var(--accent-teal); }
-.card-purple:hover h3 { color: var(--accent-purple); }
+    .card-teal .tool-icon {
+      background: var(--accent-teal-dim);
+      color: var(--accent-teal);
+      border: 1px solid rgba(20, 184, 166, 0.15);
+    }
 
-.tool-card p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 24px;
-}
+    .card-purple .tool-icon {
+      background: var(--accent-purple-dim);
+      color: var(--accent-purple);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+    }
 
-.tool-features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 28px;
-}
+    .tool-card:hover .tool-icon {
+      transform: scale(1.08);
+    }
 
-.feature-tag {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
+    .tool-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      transition: color 0.3s ease;
+    }
 
-.card-gold .feature-tag {
-  background: var(--accent-gold-dim);
-  color: var(--accent-gold);
-  border: 1px solid rgba(240, 180, 41, 0.1);
-}
+    .card-gold:hover h3 {
+      color: var(--accent-gold);
+    }
 
-.card-blue .feature-tag {
-  background: var(--accent-blue-dim);
-  color: var(--accent-blue);
-  border: 1px solid rgba(59, 130, 246, 0.1);
-}
+    .card-blue:hover h3 {
+      color: var(--accent-blue);
+    }
 
-.card-teal .feature-tag {
-  background: var(--accent-teal-dim);
-  color: var(--accent-teal);
-  border: 1px solid rgba(20, 184, 166, 0.1);
-}
+    .card-teal:hover h3 {
+      color: var(--accent-teal);
+    }
 
-.card-purple .feature-tag {
-  background: var(--accent-purple-dim);
-  color: var(--accent-purple);
-  border: 1px solid rgba(168, 85, 247, 0.1);
-}
+    .card-purple:hover h3 {
+      color: var(--accent-purple);
+    }
 
-.tool-action {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: var(--transition);
-}
+    .tool-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
 
-.card-gold .tool-action { color: var(--accent-gold); }
-.card-blue .tool-action { color: var(--accent-blue); }
-.card-teal .tool-action { color: var(--accent-teal); }
-.card-purple .tool-action { color: var(--accent-purple); }
+    .tool-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
 
-.tool-action i {
-  transition: transform 0.3s ease;
-}
+    .feature-tag {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
 
-.tool-card:hover .tool-action i {
-  transform: translateX(6px);
-}
+    .card-gold .feature-tag {
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      border: 1px solid rgba(240, 180, 41, 0.1);
+    }
 
-/* ═══════════════════════════════════════════
+    .card-blue .feature-tag {
+      background: var(--accent-blue-dim);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.1);
+    }
+
+    .card-teal .feature-tag {
+      background: var(--accent-teal-dim);
+      color: var(--accent-teal);
+      border: 1px solid rgba(20, 184, 166, 0.1);
+    }
+
+    .card-purple .feature-tag {
+      background: var(--accent-purple-dim);
+      color: var(--accent-purple);
+      border: 1px solid rgba(168, 85, 247, 0.1);
+    }
+
+    .tool-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .card-gold .tool-action {
+      color: var(--accent-gold);
+    }
+
+    .card-blue .tool-action {
+      color: var(--accent-blue);
+    }
+
+    .card-teal .tool-action {
+      color: var(--accent-teal);
+    }
+
+    .card-purple .tool-action {
+      color: var(--accent-purple);
+    }
+
+    .tool-action i {
+      transition: transform 0.3s ease;
+    }
+
+    .tool-card:hover .tool-action i {
+      transform: translateX(6px);
+    }
+
+    /* ═══════════════════════════════════════════
    FOOTER
    ═══════════════════════════════════════════ */
-.footer {
-  padding: 40px;
-  text-align: center;
-  border-top: 1px solid var(--border);
-  background: rgba(10, 14, 26, 0.5);
-}
+    .footer {
+      padding: 40px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: rgba(10, 14, 26, 0.5);
+    }
 
-.footer p {
-  font-size: 13px;
-  color: var(--text-muted);
-}
+    .footer p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
 
-.footer .footer-brand {
-  color: var(--accent-gold);
-  font-weight: 600;
-}
+    .footer .footer-brand {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
 
-/* ═══════════════════════════════════════════
+    /* ═══════════════════════════════════════════
    TOAST NOTIFICATION
    ═══════════════════════════════════════════ */
-.toast {
-  position: fixed;
-  bottom: 32px;
-  right: 32px;
-  z-index: 11000;
-  padding: 16px 24px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  transform: translateY(100px);
-  opacity: 0;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: 380px;
-}
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 11000;
+      padding: 16px 24px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 380px;
+    }
 
-.toast.show {
-  transform: translateY(0);
-  opacity: 1;
-}
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
 
-.toast.success {
-  background: rgba(20, 184, 166, 0.12);
-  border: 1px solid rgba(20, 184, 166, 0.25);
-  color: #5eead4;
-}
+    .toast.success {
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.25);
+      color: #5eead4;
+    }
 
-.toast.error {
-  background: rgba(244, 63, 94, 0.12);
-  border: 1px solid rgba(244, 63, 94, 0.25);
-  color: #fca5a5;
-}
+    .toast.error {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      color: #fca5a5;
+    }
 
-.toast.info {
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  color: #93c5fd;
-}
+    .toast.info {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
 
-/* ═══════════════════════════════════════════
+    /* ═══════════════════════════════════════════
    RESPONSIVE
    ═══════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .navbar {
-    padding: 12px 20px;
-  }
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 12px 20px;
+      }
 
-  .nav-brand span {
-    font-size: 16px;
-  }
+      .nav-brand span {
+        font-size: 16px;
+      }
 
-  .nav-clock {
-    display: none;
-  }
+      .nav-clock {
+        display: none;
+      }
 
-  .nav-user span:not(.user-avatar) {
-    display: none;
-  }
+      .nav-user span:not(.user-avatar) {
+        display: none;
+      }
 
-  .hero {
-    padding: 130px 20px 60px;
-  }
+      .hero {
+        padding: 130px 20px 60px;
+      }
 
-  .hero h2 {
-    font-size: 32px;
-  }
+      .hero h2 {
+        font-size: 32px;
+      }
 
-  .hero p {
-    font-size: 15px;
-  }
+      .hero p {
+        font-size: 15px;
+      }
 
-  .tools-section {
-    padding: 20px 20px 80px;
-  }
+      .tools-section {
+        padding: 20px 20px 80px;
+      }
 
-  .tools-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
+      .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
 
-  .tool-card {
-    padding: 30px 28px;
-  }
+      .tool-card {
+        padding: 30px 28px;
+      }
 
-  .login-card {
-    padding: 36px 28px;
-  }
+      .login-card {
+        padding: 36px 28px;
+      }
 
-  .btn-logout span {
-    display: none;
-  }
+      .btn-logout span {
+        display: none;
+      }
 
-  .recovery-actions {
-    flex-direction: column;
-  }
-}
+      .recovery-actions {
+        flex-direction: column;
+      }
+    }
 
-@media (max-width: 480px) {
-  .nav-user {
-    display: none;
-  }
+    @media (max-width: 480px) {
+      .nav-user {
+        display: none;
+      }
 
-  .navbar {
-    .copyright-bar{display:none !important}
-}
-
-
-</style>
-    <!-- PWA Settings -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1d4ed8">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="icon" type="image/png" href="Dp/Image.png">
-    <link rel="apple-touch-icon" href="Dp/Image.png">
+      .navbar {
+        .copyright-bar {
+          display: none !important
+        }
+      }
+  </style>
+  <!-- PWA Settings -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/png" href="Dp/Image.png">
+  <link rel="apple-touch-icon" href="Dp/Image.png">
 </head>
+
 <body>
 
-<!-- ═══════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════
      ANIMATED BACKGROUND
      ═══════════════════════════════════════════ -->
-<div class="bg-animation">
-  <div class="bg-orb"></div>
-  <div class="bg-orb"></div>
-  <div class="bg-orb"></div>
-</div>
-<div class="stars" id="stars-container"></div>
+  <div class="bg-animation">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+  <div class="stars" id="stars-container"></div>
 
-<!-- ═══════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════
      LOGIN OVERLAY
      ═══════════════════════════════════════════ -->
-<div id="login-overlay">
-  <div class="login-container">
-    <div class="login-card">
-      <div class="login-logo">
-        <div class="login-avatar-wrapper">
-          <div class="avatar-rotating-ring"></div>
-          <div class="avatar-circle" id="login-avatar-circle">
+  <div id="login-overlay">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="login-avatar-wrapper">
+            <div class="avatar-rotating-ring"></div>
+            <div class="avatar-circle" id="login-avatar-circle">
+              <img src="Dp/Image.png" alt="Buddhika Prabod — BP Travel Tools">
+            </div>
+          </div>
+          <h1>BP TRAVEL TOOLS</h1>
+          <p id="login-portal-subtitle">Travel Agent Portal • Buddhika Prabod</p>
+        </div>
+
+        <!-- Quick Account / Profile Selector with DP & Neon Ring -->
+        <div class="login-quick-accounts-wrapper">
+          <span class="quick-accounts-title"><i class="fas fa-user-circle"></i> Quick Select User</span>
+          <div class="login-quick-accounts" id="login-quick-accounts">
+            <!-- Dynamically populated by renderLoginQuickAccounts() -->
+          </div>
+        </div>
+
+        <div id="login-error" class="login-error">
+          <i class="fas fa-exclamation-circle"></i> Invalid username or password
+        </div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="password" placeholder="Enter your password" required>
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility()"
+                aria-label="Toggle password visibility">
+                <i class="fas fa-eye" id="eye-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="remember-me">
+              Remember me
+            </label>
+            <a href="#" class="forgot-link" id="forgot-link">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="login-btn" id="login-btn">
+            <i class="fas fa-sign-in-alt"></i> &nbsp;Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     PASSWORD RECOVERY MODAL (PIN-based)
+     ═══════════════════════════════════════════ -->
+  <div id="recovery-modal">
+    <div class="recovery-card">
+      <div id="recovery-form-section">
+        <h2><i class="fas fa-key"></i> &nbsp;Reset Password</h2>
+        <p>Enter your username and the recovery PIN to set a new password.</p>
+
+        <div class="form-group">
+          <label for="recovery-username">Username</label>
+          <div class="input-wrapper">
+            <i class="fas fa-user"></i>
+            <input type="text" id="recovery-username" placeholder="Enter your username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="recovery-pin">Recovery PIN</label>
+          <div class="input-wrapper">
+            <i class="fas fa-shield-alt"></i>
+            <input type="password" id="recovery-pin" placeholder="Enter 5-digit PIN" maxlength="5">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="recovery-new-password">New Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="recovery-new-password" placeholder="Enter new password">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="recovery-confirm-password">Confirm New Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="recovery-confirm-password" placeholder="Confirm new password">
+          </div>
+        </div>
+
+        <div id="recovery-error" class="login-error" style="margin-bottom:16px">
+          <i class="fas fa-exclamation-circle"></i> <span id="recovery-error-text">Invalid PIN or username</span>
+        </div>
+
+        <div class="recovery-actions">
+          <button class="btn-cancel" onclick="closeRecovery()">Cancel</button>
+          <button class="login-btn" onclick="handleRecovery()">
+            <i class="fas fa-save"></i> &nbsp;Reset Password
+          </button>
+        </div>
+      </div>
+
+      <div id="recovery-success" class="recovery-success">
+        <i class="fas fa-check-circle"></i>
+        <h3>Password Reset Successfully!</h3>
+        <p>Your password has been changed. You can now sign in with your new password.</p>
+        <button class="login-btn" onclick="closeRecovery()">Back to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     CHANGE PASSWORD MODAL (for logged-in users)
+     ═══════════════════════════════════════════ -->
+  <div id="change-password-modal">
+    <div class="recovery-card">
+      <div id="change-pw-form-section">
+        <h2><i class="fas fa-user-cog"></i> &nbsp;Change Password</h2>
+        <p>Enter your current password and choose a new one.</p>
+
+        <div class="form-group">
+          <label for="change-current-password">Current Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="change-current-password" placeholder="Your current password">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="change-new-password">New Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-key"></i>
+            <input type="password" id="change-new-password" placeholder="Enter new password">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="change-confirm-password">Confirm New Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-key"></i>
+            <input type="password" id="change-confirm-password" placeholder="Confirm new password">
+          </div>
+        </div>
+
+        <div id="change-pw-error" class="login-error" style="margin-bottom:16px">
+          <i class="fas fa-exclamation-circle"></i> <span id="change-pw-error-text">Error</span>
+        </div>
+
+        <div class="recovery-actions">
+          <button class="btn-cancel" onclick="closeChangePw()">Cancel</button>
+          <button class="login-btn" onclick="handleChangePassword()">
+            <i class="fas fa-save"></i> &nbsp;Update Password
+          </button>
+        </div>
+      </div>
+
+      <div id="change-pw-success" class="recovery-success">
+        <i class="fas fa-check-circle"></i>
+        <h3>Password Updated!</h3>
+        <p>Your password has been changed successfully.</p>
+        <button class="login-btn" onclick="closeChangePw()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     PROFILE & DISPLAY PICTURE (DP) MODAL
+     ═══════════════════════════════════════════ -->
+  <div id="profile-modal" class="modal-overlay">
+    <div class="recovery-card profile-card">
+      <div class="profile-header">
+        <h2><i class="fas fa-id-badge"></i> &nbsp;My Profile & Avatar</h2>
+        <button type="button" class="modal-close-x" onclick="closeProfileModal()">&times;</button>
+      </div>
+      <p>Upload a personal photo. It will display with your glowing neon status animation across the portal and team
+        chat.</p>
+
+      <!-- Avatar Preview with the Rotating Neon Laser Ring -->
+      <div class="profile-avatar-preview-section" id="profile-drop-zone">
+        <div class="profile-preview-wrapper" id="profile-preview-wrapper">
+          <div class="profile-rotating-ring"></div>
+          <div class="profile-avatar-circle" id="profile-avatar-circle">
+            <!-- Live image or initial -->
+          </div>
+        </div>
+        <div class="profile-user-meta">
+          <h3 id="profile-display-name">Samadhi</h3>
+          <span class="profile-badge-role" id="profile-badge-role">Travel Agent</span>
+          <span class="profile-space-tag"><i class="fas fa-bolt"></i> Ultra-optimized WebP (Auto-compressed to ~4
+            KB)</span>
+        </div>
+      </div>
+
+      <!-- Hidden file input -->
+      <input type="file" id="profile-file-input" accept="image/*" style="display:none;"
+        onchange="handleProfileFileSelected(event)">
+
+      <!-- Upload & Remove actions -->
+      <div class="profile-upload-actions">
+        <button type="button" class="btn-upload-dp" onclick="document.getElementById('profile-file-input').click()">
+          <i class="fas fa-camera"></i> &nbsp;Choose New Photo
+        </button>
+        <button type="button" class="btn-remove-dp" id="btn-remove-dp" onclick="handleRemoveProfileAvatar()">
+          <i class="fas fa-trash-alt"></i> &nbsp;Remove Photo
+        </button>
+      </div>
+
+      <div class="profile-drag-tip">
+        <i class="fas fa-info-circle"></i> Tip: You can also paste an image with <b>Ctrl + V</b> or drag & drop a file
+        here.
+      </div>
+
+      <div id="profile-msg" class="login-error" style="display:none; margin: 15px 0;"></div>
+
+      <div class="recovery-actions" style="margin-top: 25px;">
+        <button type="button" class="btn-cancel" onclick="closeProfileModal()">Cancel</button>
+        <button type="button" class="login-btn" id="btn-save-profile" onclick="handleSaveProfileAvatar()">
+          <i class="fas fa-check-circle"></i> &nbsp;Save Profile DP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+     MAIN APP
+     ═══════════════════════════════════════════ -->
+  <div id="main-app">
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+      <a class="nav-brand" href="#" onclick="scrollToTop(); return false;">
+        <div class="brand-avatar-wrapper">
+          <div class="brand-rotating-ring"></div>
+          <div class="brand-avatar-circle">
             <img src="Dp/Image.png" alt="Buddhika Prabod — BP Travel Tools">
           </div>
         </div>
-        <h1>BP TRAVEL TOOLS</h1>
-        <p id="login-portal-subtitle">Travel Agent Portal • Buddhika Prabod</p>
-      </div>
+        <span>BP TRAVEL TOOLS</span>
+      </a>
 
-      <!-- Quick Account / Profile Selector with DP & Neon Ring -->
-      <div class="login-quick-accounts-wrapper">
-        <span class="quick-accounts-title"><i class="fas fa-user-circle"></i> Quick Select User</span>
-        <div class="login-quick-accounts" id="login-quick-accounts">
-          <!-- Dynamically populated by renderLoginQuickAccounts() -->
-        </div>
-      </div>
+      <div class="nav-right">
+        <div class="nav-clock" id="nav-clock"></div><a href="SunLeisureTools.apk" download
+          style="background:#1d4ed8; color:white; padding: 6px 12px; border-radius: 6px; font-size: 13px; text-decoration: none; margin-right: 15px; font-family: 'Outfit', sans-serif;">&#128229;
+          Download App</a>
+        <div class="nav-user" id="nav-user-btn" onclick="openProfileModal()" title="Click to view profile & change DP">
+          <div class="nav-avatar-wrapper">
+            <div class="nav-rotating-ring"></div>
+            <div class="nav-avatar-circle" id="user-avatar-circle">
+              <span id="user-avatar">A</span>
+            </div>
+          </div>
+          <div class="nav-user-text">
+            <span id="display-username">Admin</span>
 
-      <div id="login-error" class="login-error">
-        <i class="fas fa-exclamation-circle"></i> Invalid username or password
-      </div>
-
-      <form id="login-form" autocomplete="off">
-        <div class="form-group">
-          <label for="username">Username</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user"></i>
-            <input type="text" id="username" placeholder="Enter your username" required>
+            <span class="nav-user-edit-hint"><i class="fas fa-camera"></i> Edit DP</span>
           </div>
         </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock"></i>
-            <input type="password" id="password" placeholder="Enter your password" required>
-            <button type="button" class="toggle-password" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
-              <i class="fas fa-eye" id="eye-icon"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" id="remember-me">
-            Remember me
-          </label>
-          <a href="#" class="forgot-link" id="forgot-link">Forgot Password?</a>
-        </div>
-
-        <button type="submit" class="login-btn" id="login-btn">
-          <i class="fas fa-sign-in-alt"></i> &nbsp;Sign In
+        <button class="btn-settings" onclick="openProfileModal()" id="btn-profile" title="My Profile & Avatar"
+          style="background: rgba(84, 183, 50, 0.15); color: #1e7829; border-color: rgba(84, 183, 50, 0.3);">
+          <i class="fas fa-camera"></i>
         </button>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════════
-     PASSWORD RECOVERY MODAL (PIN-based)
-     ═══════════════════════════════════════════ -->
-<div id="recovery-modal">
-  <div class="recovery-card">
-    <div id="recovery-form-section">
-      <h2><i class="fas fa-key"></i> &nbsp;Reset Password</h2>
-      <p>Enter your username and the recovery PIN to set a new password.</p>
-
-      <div class="form-group">
-        <label for="recovery-username">Username</label>
-        <div class="input-wrapper">
-          <i class="fas fa-user"></i>
-          <input type="text" id="recovery-username" placeholder="Enter your username">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="recovery-pin">Recovery PIN</label>
-        <div class="input-wrapper">
-          <i class="fas fa-shield-alt"></i>
-          <input type="password" id="recovery-pin" placeholder="Enter 5-digit PIN" maxlength="5">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="recovery-new-password">New Password</label>
-        <div class="input-wrapper">
-          <i class="fas fa-lock"></i>
-          <input type="password" id="recovery-new-password" placeholder="Enter new password">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="recovery-confirm-password">Confirm New Password</label>
-        <div class="input-wrapper">
-          <i class="fas fa-lock"></i>
-          <input type="password" id="recovery-confirm-password" placeholder="Confirm new password">
-        </div>
-      </div>
-
-      <div id="recovery-error" class="login-error" style="margin-bottom:16px">
-        <i class="fas fa-exclamation-circle"></i> <span id="recovery-error-text">Invalid PIN or username</span>
-      </div>
-
-      <div class="recovery-actions">
-        <button class="btn-cancel" onclick="closeRecovery()">Cancel</button>
-        <button class="login-btn" onclick="handleRecovery()">
-          <i class="fas fa-save"></i> &nbsp;Reset Password
+        <a href="admin_dashboard.html?v=5" class="btn-settings" id="btn-admin" title="Admin Panel"
+          style="display: none; background: #e0f5e5; color: var(--accent-teal); margin-right: 10px; border: 1px solid var(--border); text-decoration: none; align-items: center; gap: 6px; padding: 0 15px; border-radius: 20px; font-weight: 600;">
+          <i class="fas fa-user-shield"></i> <span style="font-size: 14px;">Admin Panel</span>
+        </a>
+        <button class="btn-settings" onclick="openChangePw()" id="btn-settings" title="Change Password">
+          <i class="fas fa-cog"></i>
+        </button>
+        <button class="btn-logout" onclick="handleLogout()" id="btn-logout">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Sign Out</span>
         </button>
       </div>
-    </div>
+    </nav>
 
-    <div id="recovery-success" class="recovery-success">
-      <i class="fas fa-check-circle"></i>
-      <h3>Password Reset Successfully!</h3>
-      <p>Your password has been changed. You can now sign in with your new password.</p>
-      <button class="login-btn" onclick="closeRecovery()">Back to Login</button>
-    </div>
-  </div>
-</div>
 
-<!-- ═══════════════════════════════════════════
-     CHANGE PASSWORD MODAL (for logged-in users)
-     ═══════════════════════════════════════════ -->
-<div id="change-password-modal">
-  <div class="recovery-card">
-    <div id="change-pw-form-section">
-      <h2><i class="fas fa-user-cog"></i> &nbsp;Change Password</h2>
-      <p>Enter your current password and choose a new one.</p>
 
-      <div class="form-group">
-        <label for="change-current-password">Current Password</label>
-        <div class="input-wrapper">
-          <i class="fas fa-lock"></i>
-          <input type="password" id="change-current-password" placeholder="Your current password">
-        </div>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">
+        <i class="fas fa-star"></i>
+        Agent Workspace
       </div>
+      <h2>Your <span class="highlight">Travel Tools</span>,<br>All in One Place</h2>
+      <p>Access flight checks, create airfare quotations, and build stunning tour itineraries — everything you need to
+        serve your clients.</p>
+    </section>
 
-      <div class="form-group">
-        <label for="change-new-password">New Password</label>
-        <div class="input-wrapper">
-          <i class="fas fa-key"></i>
-          <input type="password" id="change-new-password" placeholder="Enter new password">
-        </div>
-      </div>
+    <!-- Tools Grid -->
+    <section class="tools-section">
+      <div class="tools-grid">
 
-      <div class="form-group">
-        <label for="change-confirm-password">Confirm New Password</label>
-        <div class="input-wrapper">
-          <i class="fas fa-key"></i>
-          <input type="password" id="change-confirm-password" placeholder="Confirm new password">
-        </div>
-      </div>
+        <!-- Tool 1: AirAsia Link Builder -->
+        <a class="tool-card card-red" href="archives/Air Asia.html" target="_blank" id="tool-airasia"
+          onclick="window.slwLogActivity('Opened AirAsia Link Builder')">
+          <div class="tool-icon">
+            <i class="fas fa-plane-departure"></i>
+          </div>
+          <h3>AirAsia Flight Check</h3>
+          <p>Search and verify AirAsia flights with the agent link builder. Get real-time availability and booking links
+            instantly.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Flight Search</span>
+            <span class="feature-tag">Agent Links</span>
+            <span class="feature-tag">Real-time</span>
+          </div>
+          <div class="tool-action">
+            Open Tool <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
 
-      <div id="change-pw-error" class="login-error" style="margin-bottom:16px">
-        <i class="fas fa-exclamation-circle"></i> <span id="change-pw-error-text">Error</span>
-      </div>
+        <!-- Tool 2: Airfare Quotation -->
+        <a class="tool-card card-blue" href="archives/airfare_quotation_template Final.html" target="_blank"
+          id="tool-quotation" onclick="window.slwLogActivity('Opened Airfare Quotation Tool')">
+          <div class="tool-icon">
+            <i class="fas fa-file-invoice-dollar"></i>
+          </div>
+          <h3>Airfare Quotation</h3>
+          <p>Create professional airfare quotations with flight details, pricing breakdowns, and branded templates for
+            your clients.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Quotations</span>
+            <span class="feature-tag">PDF Export</span>
+            <span class="feature-tag">Branded</span>
+          </div>
+          <div class="tool-action">
+            Open Tool <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
 
-      <div class="recovery-actions">
-        <button class="btn-cancel" onclick="closeChangePw()">Cancel</button>
-        <button class="login-btn" onclick="handleChangePassword()">
-          <i class="fas fa-save"></i> &nbsp;Update Password
-        </button>
-      </div>
-    </div>
+        <!-- Tool 3: Itinerary Builder -->
+        <a class="tool-card card-teal" href="archives/Itinerary_Builder_App New.html" target="_blank"
+          id="tool-itinerary" onclick="window.slwLogActivity('Opened Tour Itinerary Builder')">
+          <div class="tool-icon">
+            <i class="fas fa-route"></i>
+          </div>
+          <h3>Tour Itinerary Builder</h3>
+          <p>Design beautiful, detailed tour itineraries with day-by-day plans, images, maps, and exportable documents.
+          </p>
+          <div class="tool-features">
+            <span class="feature-tag">Itineraries</span>
+            <span class="feature-tag">Day Plans</span>
+            <span class="feature-tag">Export</span>
+          </div>
+          <div class="tool-action">
+            Open Tool <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
 
-    <div id="change-pw-success" class="recovery-success">
-      <i class="fas fa-check-circle"></i>
-      <h3>Password Updated!</h3>
-      <p>Your password has been changed successfully.</p>
-      <button class="login-btn" onclick="closeChangePw()">Done</button>
-    </div>
-  </div>
-</div>
+        <!-- Tool 3B: TravaNora Itinerary Builder -->
+        <a class="tool-card card-purple" href="TravaNora/index.html" target="_blank" id="tool-travanora-itinerary"
+          onclick="window.slwLogActivity('Opened TravaNora Itinerary Builder')"
+          style="border-color: rgba(107, 33, 168, 0.25);">
+          <div class="tool-icon"
+            style="background: linear-gradient(135deg, #061830 0%, #4c0b73 60%, #7e19b8 100%); color: #fde047; padding: 6px;">
+            <img src="TravaNora/Logo.png" alt="TravaNora"
+              style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 2px;">
+          </div>
+          <h3>TravaNora Itinerary Builder</h3>
+          <p>Branded TravaNora Travel studio with official letterhead crown, circular orbital gallery, costing sync
+            &amp; Low-MB PDF.</p>
+          <div class="tool-features">
+            <span class="feature-tag">TravaNora</span>
+            <span class="feature-tag">Circle Layout</span>
+            <span class="feature-tag">PDF / Excel</span>
+          </div>
+          <div class="tool-action">
+            Open Studio <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
 
-<!-- ═══════════════════════════════════════════
-     PROFILE & DISPLAY PICTURE (DP) MODAL
-     ═══════════════════════════════════════════ -->
-<div id="profile-modal" class="modal-overlay">
-  <div class="recovery-card profile-card">
-    <div class="profile-header">
-      <h2><i class="fas fa-id-badge"></i> &nbsp;My Profile & Avatar</h2>
-      <button type="button" class="modal-close-x" onclick="closeProfileModal()">&times;</button>
-    </div>
-    <p>Upload a personal photo. It will display with your glowing neon status animation across the portal and team chat.</p>
+        <!-- Tool 4: Group Tour Builder -->
+        <div class="tool-card card-gold" id="tool-group-tour">
+          <div class="tool-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h3>Group Tour Builder</h3>
+          <p>Design customized group tour itineraries with traveler moments, reviews, and a premium layout.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Group Tours</span>
+            <span class="feature-tag">English</span>
+            <span class="feature-tag">Sinhala</span>
+          </div>
 
-    <!-- Avatar Preview with the Rotating Neon Laser Ring -->
-    <div class="profile-avatar-preview-section" id="profile-drop-zone">
-      <div class="profile-preview-wrapper" id="profile-preview-wrapper">
-        <div class="profile-rotating-ring"></div>
-        <div class="profile-avatar-circle" id="profile-avatar-circle">
-          <!-- Live image or initial -->
-        </div>
-      </div>
-      <div class="profile-user-meta">
-        <h3 id="profile-display-name">Samadhi</h3>
-        <span class="profile-badge-role" id="profile-badge-role">Travel Agent</span>
-        <span class="profile-space-tag"><i class="fas fa-bolt"></i> Ultra-optimized WebP (Auto-compressed to ~4 KB)</span>
-      </div>
-    </div>
+          <div class="tool-action">
+            <a href="group_tour_builder.html" target="_blank"
+              onclick="window.slwLogActivity('Opened Group Tour Builder')"
+              style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 5px; font-weight: 700;">
+              Open Builder <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
 
-    <!-- Hidden file input -->
-    <input type="file" id="profile-file-input" accept="image/*" style="display:none;" onchange="handleProfileFileSelected(event)">
-
-    <!-- Upload & Remove actions -->
-    <div class="profile-upload-actions">
-      <button type="button" class="btn-upload-dp" onclick="document.getElementById('profile-file-input').click()">
-        <i class="fas fa-camera"></i> &nbsp;Choose New Photo
-      </button>
-      <button type="button" class="btn-remove-dp" id="btn-remove-dp" onclick="handleRemoveProfileAvatar()">
-        <i class="fas fa-trash-alt"></i> &nbsp;Remove Photo
-      </button>
-    </div>
-
-    <div class="profile-drag-tip">
-      <i class="fas fa-info-circle"></i> Tip: You can also paste an image with <b>Ctrl + V</b> or drag & drop a file here.
-    </div>
-
-    <div id="profile-msg" class="login-error" style="display:none; margin: 15px 0;"></div>
-
-    <div class="recovery-actions" style="margin-top: 25px;">
-      <button type="button" class="btn-cancel" onclick="closeProfileModal()">Cancel</button>
-      <button type="button" class="login-btn" id="btn-save-profile" onclick="handleSaveProfileAvatar()">
-        <i class="fas fa-check-circle"></i> &nbsp;Save Profile DP
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════════
-     MAIN APP
-     ═══════════════════════════════════════════ -->
-<div id="main-app">
-  <!-- Navbar -->
-  <nav class="navbar" id="navbar">
-    <a class="nav-brand" href="#" onclick="scrollToTop(); return false;">
-      <div class="brand-avatar-wrapper">
-        <div class="brand-rotating-ring"></div>
-        <div class="brand-avatar-circle">
-          <img src="Dp/Image.png" alt="Buddhika Prabod — BP Travel Tools">
-        </div>
-      </div>
-      <span>BP TRAVEL TOOLS</span>
-    </a>
-
-    <div class="nav-right">
-      <div class="nav-clock" id="nav-clock"></div><a href="SunLeisureTools.apk" download style="background:#1d4ed8; color:white; padding: 6px 12px; border-radius: 6px; font-size: 13px; text-decoration: none; margin-right: 15px; font-family: 'Outfit', sans-serif;">&#128229; Download App</a>
-      <div class="nav-user" id="nav-user-btn" onclick="openProfileModal()" title="Click to view profile & change DP">
-        <div class="nav-avatar-wrapper">
-          <div class="nav-rotating-ring"></div>
-          <div class="nav-avatar-circle" id="user-avatar-circle">
-            <span id="user-avatar">A</span>
+          <div style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 15px; padding-top: 15px;">
+            <p style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">
+              Finalized Itineraries (Oct 2026)</p>
+            <div style="display: flex; gap: 10px; justify-content: space-between;">
+              <a href="Oct Thailand Group 2026/Thailand-OCT 17-22 - 2026 - Group Tour Itinerary -Sun Leisure World.html"
+                target="_blank" onclick="window.slwLogActivity('Opened English Group Tour Itinerary')"
+                class="btn-settings"
+                style="flex: 1; text-align: center; text-decoration: none; padding: 8px; border-radius: 8px; background: rgba(84, 183, 50, 0.1); color: var(--accent-blue); font-weight: 600; font-size: 13px; margin: 0; box-shadow: none;">English</a>
+              <a href="Oct Thailand Group 2026/Thailand-OCT 17-22 - 2026 - Group Tour Itinerary -Sun Leisure World Sinhala.html"
+                target="_blank" onclick="window.slwLogActivity('Opened Sinhala Group Tour Itinerary')"
+                class="btn-settings"
+                style="flex: 1; text-align: center; text-decoration: none; padding: 8px; border-radius: 8px; background: rgba(253, 184, 0, 0.1); color: var(--accent-rose); font-weight: 600; font-size: 13px; margin: 0; box-shadow: none;">Sinhala</a>
+            </div>
           </div>
         </div>
-        <div class="nav-user-text">
-          <span id="display-username">Admin</span>
-  
-          <span class="nav-user-edit-hint"><i class="fas fa-camera"></i> Edit DP</span>
-        </div>
-      </div>
-      <button class="btn-settings" onclick="openProfileModal()" id="btn-profile" title="My Profile & Avatar" style="background: rgba(84, 183, 50, 0.15); color: #1e7829; border-color: rgba(84, 183, 50, 0.3);">
-        <i class="fas fa-camera"></i>
-      </button>
-      <a href="admin_dashboard.html?v=5" class="btn-settings" id="btn-admin" title="Admin Panel" style="display: none; background: #e0f5e5; color: var(--accent-teal); margin-right: 10px; border: 1px solid var(--border); text-decoration: none; align-items: center; gap: 6px; padding: 0 15px; border-radius: 20px; font-weight: 600;">
-        <i class="fas fa-user-shield"></i> <span style="font-size: 14px;">Admin Panel</span>
-      </a>
-      <button class="btn-settings" onclick="openChangePw()" id="btn-settings" title="Change Password">
-        <i class="fas fa-cog"></i>
-      </button>
-      <button class="btn-logout" onclick="handleLogout()" id="btn-logout">
-        <i class="fas fa-sign-out-alt"></i>
-        <span>Sign Out</span>
-      </button>
-    </div>
-  </nav>
 
-
-
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-badge">
-      <i class="fas fa-star"></i>
-      Agent Workspace
-    </div>
-    <h2>Your <span class="highlight">Travel Tools</span>,<br>All in One Place</h2>
-    <p>Access flight checks, create airfare quotations, and build stunning tour itineraries — everything you need to serve your clients.</p>
-  </section>
-
-  <!-- Tools Grid -->
-  <section class="tools-section">
-    <div class="tools-grid">
-
-      <!-- Tool 1: AirAsia Link Builder -->
-      <a class="tool-card card-red" href="archives/Air Asia.html" target="_blank" id="tool-airasia" onclick="window.slwLogActivity('Opened AirAsia Link Builder')">
-        <div class="tool-icon">
-          <i class="fas fa-plane-departure"></i>
-        </div>
-        <h3>AirAsia Flight Check</h3>
-        <p>Search and verify AirAsia flights with the agent link builder. Get real-time availability and booking links instantly.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Flight Search</span>
-          <span class="feature-tag">Agent Links</span>
-          <span class="feature-tag">Real-time</span>
-        </div>
-        <div class="tool-action">
-          Open Tool <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- Tool 2: Airfare Quotation -->
-      <a class="tool-card card-blue" href="archives/airfare_quotation_template Final.html" target="_blank" id="tool-quotation" onclick="window.slwLogActivity('Opened Airfare Quotation Tool')">
-        <div class="tool-icon">
-          <i class="fas fa-file-invoice-dollar"></i>
-        </div>
-        <h3>Airfare Quotation</h3>
-        <p>Create professional airfare quotations with flight details, pricing breakdowns, and branded templates for your clients.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Quotations</span>
-          <span class="feature-tag">PDF Export</span>
-          <span class="feature-tag">Branded</span>
-        </div>
-        <div class="tool-action">
-          Open Tool <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- Tool 3: Itinerary Builder -->
-      <a class="tool-card card-teal" href="archives/Itinerary_Builder_App New.html" target="_blank" id="tool-itinerary" onclick="window.slwLogActivity('Opened Tour Itinerary Builder')">
-        <div class="tool-icon">
-          <i class="fas fa-route"></i>
-        </div>
-        <h3>Tour Itinerary Builder</h3>
-        <p>Design beautiful, detailed tour itineraries with day-by-day plans, images, maps, and exportable documents.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Itineraries</span>
-          <span class="feature-tag">Day Plans</span>
-          <span class="feature-tag">Export</span>
-        </div>
-        <div class="tool-action">
-          Open Tool <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- Tool 3B: TravaNora Itinerary Builder -->
-      <a class="tool-card card-purple" href="TravaNora/index.html" target="_blank" id="tool-travanora-itinerary" onclick="window.slwLogActivity('Opened TravaNora Itinerary Builder')" style="border-color: rgba(107, 33, 168, 0.25);">
-        <div class="tool-icon" style="background: linear-gradient(135deg, #061830 0%, #4c0b73 60%, #7e19b8 100%); color: #fde047; padding: 6px;">
-          <img src="TravaNora/Logo.png" alt="TravaNora" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 2px;">
-        </div>
-        <h3>TravaNora Itinerary Builder</h3>
-        <p>Branded TravaNora Travel studio with official letterhead crown, circular orbital gallery, costing sync &amp; Low-MB PDF.</p>
-        <div class="tool-features">
-          <span class="feature-tag">TravaNora</span>
-          <span class="feature-tag">Circle Layout</span>
-          <span class="feature-tag">PDF / Excel</span>
-        </div>
-        <div class="tool-action">
-          Open Studio <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- Tool 4: Group Tour Builder -->
-      <div class="tool-card card-gold" id="tool-group-tour">
-        <div class="tool-icon">
-          <i class="fas fa-users"></i>
-        </div>
-        <h3>Group Tour Builder</h3>
-        <p>Design customized group tour itineraries with traveler moments, reviews, and a premium layout.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Group Tours</span>
-          <span class="feature-tag">English</span>
-          <span class="feature-tag">Sinhala</span>
-        </div>
-        
-        <div class="tool-action">
-          <a href="group_tour_builder.html" target="_blank" onclick="window.slwLogActivity('Opened Group Tour Builder')" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 5px; font-weight: 700;">
-            Open Builder <i class="fas fa-arrow-right"></i>
-          </a>
-        </div>
-        
-        <div style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 15px; padding-top: 15px;">
-          <p style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">Finalized Itineraries (Oct 2026)</p>
-          <div style="display: flex; gap: 10px; justify-content: space-between;">
-            <a href="Oct Thailand Group 2026/Thailand-OCT 17-22 - 2026 - Group Tour Itinerary -Sun Leisure World.html" target="_blank" onclick="window.slwLogActivity('Opened English Group Tour Itinerary')" class="btn-settings" style="flex: 1; text-align: center; text-decoration: none; padding: 8px; border-radius: 8px; background: rgba(84, 183, 50, 0.1); color: var(--accent-blue); font-weight: 600; font-size: 13px; margin: 0; box-shadow: none;">English</a>
-            <a href="Oct Thailand Group 2026/Thailand-OCT 17-22 - 2026 - Group Tour Itinerary -Sun Leisure World Sinhala.html" target="_blank" onclick="window.slwLogActivity('Opened Sinhala Group Tour Itinerary')" class="btn-settings" style="flex: 1; text-align: center; text-decoration: none; padding: 8px; border-radius: 8px; background: rgba(253, 184, 0, 0.1); color: var(--accent-rose); font-weight: 600; font-size: 13px; margin: 0; box-shadow: none;">Sinhala</a>
+        <!-- Tool 5: Tour Costing Builder -->
+        <div class="tool-card card-orange" id="tool-costing"
+          onclick="window.open('tour_costing.html', '_blank'); window.slwLogActivity('Opened Tour Costing Builder')">
+          <div class="tool-icon">
+            <i class="fas fa-calculator"></i>
+          </div>
+          <h3>Tour Costing Builder</h3>
+          <p>Calculate tour costs, apply markups, and generate dynamic LKR quotations from THB rates.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Pricing</span>
+            <span class="feature-tag">Markups</span>
+            <span class="feature-tag">Export PDF</span>
+          </div>
+          <div class="tool-action">
+            <span>Open Calculator <i class="fas fa-arrow-right"></i></span>
           </div>
         </div>
+
+        <!-- Tool 6: Master Database Manager -->
+        <a class="tool-card card-purple" href="data_manager.html" target="_blank" id="tool-database"
+          onclick="window.slwLogActivity('Opened Master Database Manager')">
+          <div class="tool-icon">
+            <i class="fas fa-database"></i>
+          </div>
+          <h3>Master Database Manager</h3>
+          <p>Manage the central inventory of Hotels, Tours, and Transfers. Push updates across all tools effortlessly.
+          </p>
+          <div class="tool-features">
+            <span class="feature-tag">Database</span>
+            <span class="feature-tag">Inventory</span>
+            <span class="feature-tag">Auto-Sync</span>
+          </div>
+          <div class="tool-action">
+            Open Database <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <!-- Tool 7: AI Tour Assistant -->
+        <a class="tool-card card-teal" href="ai_tour_assistant.html" target="_blank" id="tool-ai-assistant"
+          onclick="window.slwLogActivity('Opened AI Tour Assistant')">
+          <div class="tool-icon" style="background: rgba(16, 106, 55, 0.15); color: #106a37;">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h3>AI Sales & Costing Assistant</h3>
+          <p>Conversational AI powered by Gemini API & Master DB. Chat to design tours, divide pax costs & export
+            quotes.</p>
+          <div class="tool-features">
+            <span class="feature-tag" style="background: rgba(16, 106, 55, 0.15); color: #106a37;">Gemini AI</span>
+            <span class="feature-tag" style="background: rgba(242, 145, 0, 0.15); color: #f29100;">Live Quote</span>
+            <span class="feature-tag">Auto Costing</span>
+          </div>
+          <div class="tool-action" style="color: #106a37;">
+            Open AI Chatbot <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <!-- Tool 8: Passport Scanner -->
+        <a class="tool-card card-blue" href="passport-scanner/index.html" target="_blank" id="tool-passport-scanner"
+          onclick="window.slwLogActivity('Opened Passport Scanner')">
+          <div class="tool-icon">
+            <i class="fas fa-passport"></i>
+          </div>
+          <h3>Passport Scanner</h3>
+          <p>Quickly scan and extract details from client passports. Streamline data entry and booking processes with
+            automated recognition.</p>
+          <div class="tool-features">
+            <span class="feature-tag">OCR Scan</span>
+            <span class="feature-tag">Data Extraction</span>
+            <span class="feature-tag">Utility</span>
+          </div>
+          <div class="tool-action">
+            Open Scanner <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <!-- NEW: TH VISA Name Check -->
+        <a class="tool-card card-red" href="TH VISA name Check/index.html" target="_blank" id="tool-visa-check"
+          onclick="window.slwLogActivity('Opened TH VISA Name Check')">
+          <div class="tool-icon" style="background: rgba(244, 63, 94, 0.15); color: #e11d48;">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+          <h3>TH VISA Name Check</h3>
+          <p>Scan passports and automatically verify names against TH VISA PDFs.</p>
+          <div class="tool-features">
+            <span class="feature-tag" style="background: rgba(244, 63, 94, 0.15); color: #e11d48;">New Tool</span>
+            <span class="feature-tag">Verification</span>
+          </div>
+          <div class="tool-action" style="color: #e11d48;">
+            Open Checker <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <!-- NEW: Vietnam VISA Form (NA1) -->
+        <a class="tool-card card-gold" href="VN VISA Letter/index.html" target="_blank" id="tool-vn-visa"
+          onclick="window.slwLogActivity('Opened Vietnam VISA Form')">
+          <div class="tool-icon"
+            style="background: rgba(218, 37, 29, 0.12); color: #da251d; border: 1px solid rgba(218, 37, 29, 0.22);">
+            <i class="fa-solid fa-passport"></i>
+          </div>
+          <h3>Vietnam VISA Form</h3>
+          <p>Fill official Vietnamese Visa Application Form (Mẫu NA1) in crisp bold black &amp; white with tickable
+            checkboxes, batch group queue, and exact A4 vector PDF export.</p>
+          <div class="tool-features">
+            <span class="feature-tag" style="background: rgba(218, 37, 29, 0.12); color: #da251d;">Form NA1</span>
+            <span class="feature-tag">Bold B&amp;W</span>
+            <span class="feature-tag">Vector PDF</span>
+          </div>
+          <div class="tool-action" style="color: #da251d;">
+            Open VISA Form <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <!-- NEW: PDF Editor Pro -->
+        <a class="tool-card card-red" href="PDF/dist/index.html" target="_blank" id="tool-pdf-editor"
+          onclick="window.slwLogActivity('Opened PDF Editor & TrueEdit Pro')">
+          <div class="tool-icon" style="background: rgba(229, 50, 45, 0.15); color: #e5322d;">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <h3>PDF Editor & TrueEdit™ Pro</h3>
+          <p>Edit PDF text directly in-place, crop margins, rotate pages, convert images to PDF, draw, and modify
+            documents with private client-side export.</p>
+          <div class="tool-features">
+            <span class="feature-tag" style="background: rgba(229, 50, 45, 0.15); color: #e5322d;">TrueEdit™ Pro</span>
+            <span class="feature-tag">Rotate & Crop</span>
+            <span class="feature-tag">Images to PDF</span>
+          </div>
+          <div class="tool-action" style="color: #e5322d;">
+            Open PDF Editor <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
       </div>
+    </section>
 
-      <!-- Tool 5: Tour Costing Builder -->
-      <div class="tool-card card-orange" id="tool-costing" onclick="window.open('tour_costing.html', '_blank'); window.slwLogActivity('Opened Tour Costing Builder')">
-        <div class="tool-icon">
-          <i class="fas fa-calculator"></i>
-        </div>
-        <h3>Tour Costing Builder</h3>
-        <p>Calculate tour costs, apply markups, and generate dynamic LKR quotations from THB rates.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Pricing</span>
-          <span class="feature-tag">Markups</span>
-          <span class="feature-tag">Export PDF</span>
-        </div>
-        <div class="tool-action">
-          <span>Open Calculator <i class="fas fa-arrow-right"></i></span>
-        </div>
+    <!-- Other Itineraries Section -->
+    <section class="tools-section" style="margin-top: 40px;">
+      <div class="section-header">
+        <h2>Other Itineraries</h2>
+        <p>Manage and generate specialized itineraries</p>
       </div>
+      <div class="tools-grid">
+        <!-- Tool: Domarco Itinerary -->
+        <a class="tool-card card-blue" href="Domarco_Itinerary.html" target="_blank" id="tool-domarco"
+          onclick="window.slwLogActivity('Opened Domarco Itinerary')">
+          <div class="tool-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <h3>Domarco Itinerary</h3>
+          <p>Generate Domarco specific itineraries with smart formatting.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Itinerary</span>
+            <span class="feature-tag">Domarco</span>
+          </div>
+          <div class="tool-action">
+            Open Tool <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
 
-      <!-- Tool 6: Master Database Manager -->
-      <a class="tool-card card-purple" href="data_manager.html" target="_blank" id="tool-database" onclick="window.slwLogActivity('Opened Master Database Manager')">
-        <div class="tool-icon">
-          <i class="fas fa-database"></i>
-        </div>
-        <h3>Master Database Manager</h3>
-        <p>Manage the central inventory of Hotels, Tours, and Transfers. Push updates across all tools effortlessly.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Database</span>
-          <span class="feature-tag">Inventory</span>
-          <span class="feature-tag">Auto-Sync</span>
-        </div>
-        <div class="tool-action">
-          Open Database <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
+        <!-- Tool: Evago Smart Itinerary -->
+        <a class="tool-card card-teal" href="Evago_Smart_Itinerary.html" target="_blank" id="tool-evago"
+          onclick="window.slwLogActivity('Opened Evago Smart Itinerary')">
+          <div class="tool-icon">
+            <i class="fas fa-file-signature"></i>
+          </div>
+          <h3>Evago Smart Itinerary</h3>
+          <p>Generate Evago specific smart itineraries easily.</p>
+          <div class="tool-features">
+            <span class="feature-tag">Itinerary</span>
+            <span class="feature-tag">Evago</span>
+          </div>
+          <div class="tool-action">
+            Open Tool <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+      </div>
+    </section>
 
-      <!-- Tool 7: AI Tour Assistant -->
-      <a class="tool-card card-teal" href="ai_tour_assistant.html" target="_blank" id="tool-ai-assistant" onclick="window.slwLogActivity('Opened AI Tour Assistant')">
-        <div class="tool-icon" style="background: rgba(16, 106, 55, 0.15); color: #106a37;">
-          <i class="fas fa-robot"></i>
-        </div>
-        <h3>AI Sales & Costing Assistant</h3>
-        <p>Conversational AI powered by Gemini API & Master DB. Chat to design tours, divide pax costs & export quotes.</p>
-        <div class="tool-features">
-          <span class="feature-tag" style="background: rgba(16, 106, 55, 0.15); color: #106a37;">Gemini AI</span>
-          <span class="feature-tag" style="background: rgba(242, 145, 0, 0.15); color: #f29100;">Live Quote</span>
-          <span class="feature-tag">Auto Costing</span>
-        </div>
-        <div class="tool-action" style="color: #106a37;">
-          Open AI Chatbot <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2026 <span class="footer-brand">BP Travel Tools</span>. Developed by Buddhika Prabod. All rights
+        reserved. | Travel Agent Portal v2.0</p>
+    </footer>
+  </div>
 
-      <!-- Tool 8: Passport Scanner -->
-      <a class="tool-card card-blue" href="passport-scanner/index.html" target="_blank" id="tool-passport-scanner" onclick="window.slwLogActivity('Opened Passport Scanner')">
-        <div class="tool-icon">
-          <i class="fas fa-passport"></i>
-        </div>
-        <h3>Passport Scanner</h3>
-        <p>Quickly scan and extract details from client passports. Streamline data entry and booking processes with automated recognition.</p>
-        <div class="tool-features">
-          <span class="feature-tag">OCR Scan</span>
-          <span class="feature-tag">Data Extraction</span>
-          <span class="feature-tag">Utility</span>
-        </div>
-        <div class="tool-action">
-          Open Scanner <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-      
-      <!-- NEW: TH VISA Name Check -->
-      <a class="tool-card card-red" href="TH VISA name Check/index.html" target="_blank" id="tool-visa-check" onclick="window.slwLogActivity('Opened TH VISA Name Check')">
-        <div class="tool-icon" style="background: rgba(244, 63, 94, 0.15); color: #e11d48;">
-          <i class="fa-solid fa-file-signature"></i>
-        </div>
-        <h3>TH VISA Name Check</h3>
-        <p>Scan passports and automatically verify names against TH VISA PDFs.</p>
-        <div class="tool-features">
-          <span class="feature-tag" style="background: rgba(244, 63, 94, 0.15); color: #e11d48;">New Tool</span>
-          <span class="feature-tag">Verification</span>
-        </div>
-        <div class="tool-action" style="color: #e11d48;">
-          Open Checker <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- NEW: Vietnam VISA Form (NA1) -->
-      <a class="tool-card card-gold" href="VN VISA Letter/index.html" target="_blank" id="tool-vn-visa" onclick="window.slwLogActivity('Opened Vietnam VISA Form')">
-        <div class="tool-icon" style="background: rgba(218, 37, 29, 0.12); color: #da251d; border: 1px solid rgba(218, 37, 29, 0.22);">
-          <i class="fa-solid fa-passport"></i>
-        </div>
-        <h3>Vietnam VISA Form</h3>
-        <p>Fill official Vietnamese Visa Application Form (Mẫu NA1) in crisp bold black &amp; white with tickable checkboxes, batch group queue, and exact A4 vector PDF export.</p>
-        <div class="tool-features">
-          <span class="feature-tag" style="background: rgba(218, 37, 29, 0.12); color: #da251d;">Form NA1</span>
-          <span class="feature-tag">Bold B&amp;W</span>
-          <span class="feature-tag">Vector PDF</span>
-        </div>
-        <div class="tool-action" style="color: #da251d;">
-          Open VISA Form <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- NEW: PDF Editor Pro -->
-      <a class="tool-card card-red" href="PDF/dist/index.html" target="_blank" id="tool-pdf-editor" onclick="window.slwLogActivity('Opened PDF Editor & TrueEdit Pro')">
-        <div class="tool-icon" style="background: rgba(229, 50, 45, 0.15); color: #e5322d;">
-          <i class="fa-solid fa-file-pdf"></i>
-        </div>
-        <h3>PDF Editor & TrueEdit™ Pro</h3>
-        <p>Edit PDF text directly in-place, crop margins, rotate pages, convert images to PDF, draw, and modify documents with private client-side export.</p>
-        <div class="tool-features">
-          <span class="feature-tag" style="background: rgba(229, 50, 45, 0.15); color: #e5322d;">TrueEdit™ Pro</span>
-          <span class="feature-tag">Rotate & Crop</span>
-          <span class="feature-tag">Images to PDF</span>
-        </div>
-        <div class="tool-action" style="color: #e5322d;">
-          Open PDF Editor <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- Other Itineraries Section -->
-  <section class="tools-section" style="margin-top: 40px;">
-    <div class="section-header">
-      <h2>Other Itineraries</h2>
-      <p>Manage and generate specialized itineraries</p>
-    </div>
-    <div class="tools-grid">
-      <!-- Tool: Domarco Itinerary -->
-      <a class="tool-card card-blue" href="Domarco_Itinerary.html" target="_blank" id="tool-domarco" onclick="window.slwLogActivity('Opened Domarco Itinerary')">
-        <div class="tool-icon">
-          <i class="fas fa-file-alt"></i>
-        </div>
-        <h3>Domarco Itinerary</h3>
-        <p>Generate Domarco specific itineraries with smart formatting.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Itinerary</span>
-          <span class="feature-tag">Domarco</span>
-        </div>
-        <div class="tool-action">
-          Open Tool <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-
-      <!-- Tool: Evago Smart Itinerary -->
-      <a class="tool-card card-teal" href="Evago_Smart_Itinerary.html" target="_blank" id="tool-evago" onclick="window.slwLogActivity('Opened Evago Smart Itinerary')">
-        <div class="tool-icon">
-          <i class="fas fa-file-signature"></i>
-        </div>
-        <h3>Evago Smart Itinerary</h3>
-        <p>Generate Evago specific smart itineraries easily.</p>
-        <div class="tool-features">
-          <span class="feature-tag">Itinerary</span>
-          <span class="feature-tag">Evago</span>
-        </div>
-        <div class="tool-action">
-          Open Tool <i class="fas fa-arrow-right"></i>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <p>&copy; 2026 <span class="footer-brand">BP Travel Tools</span>. Developed by Buddhika Prabod. All rights reserved. | Travel Agent Portal v2.0</p>
-  </footer>
-</div>
-
-<!-- ═══════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════
      TOAST NOTIFICATION
      ═══════════════════════════════════════════ -->
-<div id="toast" class="toast"></div>
+  <div id="toast" class="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase_init.js?v=2.2"></script>
-<script src="auth_security.js?v=1.0"></script>
-<script src="team_chat.js?v=3.6"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase_init.js?v=2.2"></script>
+  <script src="auth_security.js?v=1.0"></script>
+  <script src="team_chat.js?v=3.6"></script>
 
-<script>
-/* ═══════════════════════════════════════════
-   USER CREDENTIALS — stored in localStorage
-   Default credentials (first-time only)
-   ═══════════════════════════════════════════ */
-const DEFAULT_USERS = {
-  'admin': { password: 'sha256:0c0cf0585ea40884ecee029324e3b38148fa410d0de4647edac3c0df2dc54a4f', name: 'Admin' },
-  'samadhi': { password: 'sha256:5241d20518a2dd213ec2c1ae34ffe1d42395f7b2a0f454a4977c16d9e5d391f6', name: 'Samadhi' }
-};
+  <script>
+    /* ═══════════════════════════════════════════
+       USER CREDENTIALS — stored in localStorage
+       Default credentials (first-time only)
+       ═══════════════════════════════════════════ */
+    const DEFAULT_USERS = {
+      'admin': { password: 'sha256:0c0cf0585ea40884ecee029324e3b38148fa410d0de4647edac3c0df2dc54a4f', name: 'Admin' },
+      'samadhi': { password: 'sha256:5241d20518a2dd213ec2c1ae34ffe1d42395f7b2a0f454a4977c16d9e5d391f6', name: 'Samadhi' }
+    };
 
-// Recovery PIN (Cryptographically hashed: SHA-256 for 96513)
-const RECOVERY_PIN_HASH = 'sha256:691d49562157e96d2ea04144469f81d4ef3584228ecc6b6893c71b3babaa02d5';
+    // Recovery PIN (Cryptographically hashed: SHA-256)
+    const RECOVERY_PIN_HASH = 'sha256:013fa5a032016213d644e31dbff340bc988732cfa21b1a543de50d304f6d0a12';
 
 
-let USERS = JSON.parse(JSON.stringify(DEFAULT_USERS));
-window.USERS = USERS;
-let currentUser = null;
+    let USERS = JSON.parse(JSON.stringify(DEFAULT_USERS));
+    window.USERS = USERS;
+    let currentUser = null;
 
-// Read any locally cached avatars into USERS initially
-Object.keys(USERS).forEach(username => {
-  const cachedAvatar = localStorage.getItem('slw_avatar_' + username);
-  if (cachedAvatar) {
-    USERS[username].avatar = cachedAvatar;
-  }
-});
+    // Read any locally cached avatars into USERS initially
+    Object.keys(USERS).forEach(username => {
+      const cachedAvatar = localStorage.getItem('slw_avatar_' + username);
+      if (cachedAvatar) {
+        USERS[username].avatar = cachedAvatar;
+      }
+    });
 
-// Real-time user sync with Firebase
-if (typeof db !== 'undefined') {
-  db.collection('slw_credentials').onSnapshot(snapshot => {
-    if (snapshot.empty) {
-      // First time, write defaults to Firestore
-      Object.keys(DEFAULT_USERS).forEach(username => {
-        const defaultDoc = { ...DEFAULT_USERS[username] };
-        const cached = localStorage.getItem('slw_avatar_' + username);
-        if (cached) defaultDoc.avatar = cached;
-        db.collection('slw_credentials').doc(username).set(defaultDoc, { merge: true })
-          .catch(e => console.error("Error writing default user", e));
-      });
-    } else {
-      const freshUsers = {};
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.avatar) {
-          localStorage.setItem('slw_avatar_' + doc.id, data.avatar);
+    // Real-time user sync with Firebase
+    if (typeof db !== 'undefined') {
+      db.collection('slw_credentials').onSnapshot(snapshot => {
+        if (snapshot.empty) {
+          // First time, write defaults to Firestore
+          Object.keys(DEFAULT_USERS).forEach(username => {
+            const defaultDoc = { ...DEFAULT_USERS[username] };
+            const cached = localStorage.getItem('slw_avatar_' + username);
+            if (cached) defaultDoc.avatar = cached;
+            db.collection('slw_credentials').doc(username).set(defaultDoc, { merge: true })
+              .catch(e => console.error("Error writing default user", e));
+          });
         } else {
-          const cached = localStorage.getItem('slw_avatar_' + doc.id);
-          if (cached) data.avatar = cached;
+          const freshUsers = {};
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (data.avatar) {
+              localStorage.setItem('slw_avatar_' + doc.id, data.avatar);
+            } else {
+              const cached = localStorage.getItem('slw_avatar_' + doc.id);
+              if (cached) data.avatar = cached;
+            }
+            freshUsers[doc.id] = data;
+          });
+          // Ensure admin exists
+          if (!freshUsers['admin']) {
+            freshUsers['admin'] = { ...DEFAULT_USERS['admin'] };
+            const cachedAdmin = localStorage.getItem('slw_avatar_admin');
+            if (cachedAdmin) freshUsers['admin'].avatar = cachedAdmin;
+          }
+          USERS = freshUsers;
+          window.USERS = USERS;
+          if (currentUser && typeof renderUserNavAvatar === 'function') {
+            renderUserNavAvatar(currentUser);
+          }
+          if (typeof updateLoginScreenAvatar === 'function') {
+            updateLoginScreenAvatar();
+          }
+          if (typeof renderLoginQuickAccounts === 'function') {
+            renderLoginQuickAccounts();
+          }
         }
-        freshUsers[doc.id] = data;
       });
-      // Ensure admin exists
-      if (!freshUsers['admin']) {
-        freshUsers['admin'] = { ...DEFAULT_USERS['admin'] };
-        const cachedAdmin = localStorage.getItem('slw_avatar_admin');
-        if (cachedAdmin) freshUsers['admin'].avatar = cachedAdmin;
+    }
+
+    let latestVisibilityData = {};
+
+    function applyToolVisibility() {
+      const toolIds = [
+        'tool-airasia', 'tool-quotation', 'tool-itinerary', 'tool-travanora-itinerary', 'tool-group-tour',
+        'tool-costing', 'tool-database', 'tool-ai-assistant', 'tool-passport-scanner',
+        'tool-domarco', 'tool-evago', 'tool-visa-check', 'tool-vn-visa', 'tool-pdf-editor'
+      ];
+      toolIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (currentUser === 'admin') {
+            el.style.display = ''; // Admin sees everything
+          } else {
+            if (latestVisibilityData[id] === false) {
+              el.style.display = 'none';
+            } else {
+              el.style.display = '';
+            }
+          }
+        }
+      });
+    }
+
+    // Real-time tool visibility sync
+    if (typeof db !== 'undefined') {
+      db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
+        if (doc.exists) {
+          latestVisibilityData = doc.data();
+          applyToolVisibility();
+          if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
+        }
+      });
+    }
+
+    /* ═══════════════════════════════════════════
+       STARS BACKGROUND
+       ═══════════════════════════════════════════ */
+    function createStars() {
+      const container = document.getElementById('stars-container');
+      const count = 80;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 3 + 's';
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+        star.style.width = (1 + Math.random() * 2) + 'px';
+        star.style.height = star.style.width;
+        container.appendChild(star);
       }
-      USERS = freshUsers;
-      window.USERS = USERS;
-      if (currentUser && typeof renderUserNavAvatar === 'function') {
-        renderUserNavAvatar(currentUser);
-      }
-      if (typeof updateLoginScreenAvatar === 'function') {
+    }
+    createStars();
+
+    /* ═══════════════════════════════════════════
+       LOGIN LOGIC
+       ═══════════════════════════════════════════ */
+    const loginForm = document.getElementById('login-form');
+    const loginOverlay = document.getElementById('login-overlay');
+    const mainApp = document.getElementById('main-app');
+    const loginError = document.getElementById('login-error');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+
+    // Check if user was previously logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUser = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
+      if (savedUser) {
+        showMainApp(savedUser);
+      } else {
         updateLoginScreenAvatar();
-      }
-      if (typeof renderLoginQuickAccounts === 'function') {
         renderLoginQuickAccounts();
       }
-    }
-  });
-}
+      if (usernameInput) {
+        usernameInput.addEventListener('input', updateLoginScreenAvatar);
+        usernameInput.addEventListener('change', updateLoginScreenAvatar);
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    });
 
-let latestVisibilityData = {};
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim().toLowerCase();
+      const pass = passwordInput.value;
 
-function applyToolVisibility() {
-  const toolIds = [
-    'tool-airasia', 'tool-quotation', 'tool-itinerary', 'tool-travanora-itinerary', 'tool-group-tour',
-    'tool-costing', 'tool-database', 'tool-ai-assistant', 'tool-passport-scanner',
-    'tool-domarco', 'tool-evago', 'tool-visa-check', 'tool-vn-visa', 'tool-pdf-editor'
-  ];
-  toolIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      if (currentUser === 'admin') {
-        el.style.display = ''; // Admin sees everything
-      } else {
-        if (latestVisibilityData[id] === false) {
-          el.style.display = 'none';
+      const targetUser = USERS[user];
+      const isValid = targetUser && (await slwVerifyPassword(pass, targetUser.password, user));
+
+      if (isValid) {
+        loginError.classList.remove('show');
+
+        // Auto-upgrade legacy plaintext password to secure SHA-256 hash in Firestore
+        if (targetUser.password && !targetUser.password.startsWith('sha256:')) {
+          const hashedPw = await slwHashPassword(pass, user);
+          targetUser.password = hashedPw;
+          if (typeof db !== 'undefined') {
+            db.collection('slw_credentials').doc(user).update({ password: hashedPw }).catch(console.error);
+          }
+        }
+
+        sessionStorage.setItem('slw_user_v3', user);
+        if (document.getElementById('remember-me').checked) {
+          localStorage.setItem('slw_user_v3', user);
         } else {
-          el.style.display = ''; 
+          localStorage.removeItem('slw_user_v3');
+        }
+
+        showMainApp(user);
+        showToast('Welcome back, ' + (targetUser.name || user) + '!', 'success');
+        window.slwLogActivity('Logged In');
+      } else {
+        loginError.classList.add('show');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    });
+
+    function showMainApp(user) {
+      currentUser = user;
+      loginOverlay.classList.add('hidden');
+      mainApp.classList.add('show');
+
+      const userData = USERS[user] || { name: user };
+      renderUserNavAvatar(user);
+
+      if (user === 'admin') {
+        document.getElementById('btn-admin').style.display = 'inline-flex';
+      } else {
+        document.getElementById('btn-admin').style.display = 'none';
+      }
+
+      applyToolVisibility();
+      if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
+    }
+
+
+
+    function handleLogout() {
+      const user = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
+      window.slwLogActivity('Logged Out');
+
+      if (user && window.slwSetUserOffline) {
+        window.slwSetUserOffline(user);
+      }
+
+      currentUser = null;
+      sessionStorage.removeItem('slw_user_v3');
+      localStorage.removeItem('slw_user_v3');
+      mainApp.classList.remove('show');
+      loginOverlay.classList.remove('hidden');
+      usernameInput.value = '';
+      passwordInput.value = '';
+      loginError.classList.remove('show');
+      showToast('You have been signed out', 'info');
+      updateLoginScreenAvatar();
+      applyToolVisibility();
+      if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
+    }
+
+    /* ═══════════════════════════════════════════
+       PASSWORD VISIBILITY TOGGLE
+       ═══════════════════════════════════════════ */
+    function togglePasswordVisibility() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       PASSWORD RECOVERY (PIN-based)
+       ═══════════════════════════════════════════ */
+    const recoveryModal = document.getElementById('recovery-modal');
+    const recoveryFormSection = document.getElementById('recovery-form-section');
+    const recoverySuccess = document.getElementById('recovery-success');
+    const recoveryError = document.getElementById('recovery-error');
+
+    document.getElementById('forgot-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      recoveryModal.classList.add('show');
+      recoveryFormSection.style.display = 'block';
+      recoverySuccess.classList.remove('show');
+      recoveryError.classList.remove('show');
+      document.getElementById('recovery-username').value = '';
+      document.getElementById('recovery-pin').value = '';
+      document.getElementById('recovery-new-password').value = '';
+      document.getElementById('recovery-confirm-password').value = '';
+    });
+
+    function closeRecovery() {
+      recoveryModal.classList.remove('show');
+    }
+
+    async function handleRecovery() {
+      const user = document.getElementById('recovery-username').value.trim().toLowerCase();
+      const pin = document.getElementById('recovery-pin').value.trim();
+      const newPw = document.getElementById('recovery-new-password').value;
+      const confirmPw = document.getElementById('recovery-confirm-password').value;
+
+      if (!user || !pin || !newPw || !confirmPw) {
+        document.getElementById('recovery-error-text').textContent = 'Please fill in all fields';
+        recoveryError.classList.add('show');
+        return;
+      }
+
+      if (!USERS[user]) {
+        document.getElementById('recovery-error-text').textContent = 'Username not found';
+        recoveryError.classList.add('show');
+        return;
+      }
+
+      const isPinValid = await slwVerifyPassword(pin, RECOVERY_PIN_HASH, 'recovery_pin');
+      if (!isPinValid) {
+        document.getElementById('recovery-error-text').textContent = 'Invalid recovery PIN';
+        recoveryError.classList.add('show');
+        return;
+      }
+
+      if (newPw.length < 4) {
+        document.getElementById('recovery-error-text').textContent = 'Password must be at least 4 characters';
+        recoveryError.classList.add('show');
+        return;
+      }
+
+      if (newPw !== confirmPw) {
+        document.getElementById('recovery-error-text').textContent = 'Passwords do not match';
+        recoveryError.classList.add('show');
+        return;
+      }
+
+      // Hash the new password before storing in Firestore
+      const hashedNewPw = await slwHashPassword(newPw, user);
+
+      if (typeof db !== 'undefined') {
+        db.collection('slw_credentials').doc(user).update({
+          password: hashedNewPw
+        }).catch(e => {
+          console.error("Error updating password in cloud", e);
+        });
+      }
+      USERS[user].password = hashedNewPw;
+      window.USERS = USERS;
+
+      recoveryError.classList.remove('show');
+      recoveryFormSection.style.display = 'none';
+      recoverySuccess.classList.add('show');
+      showToast('Password reset successfully for ' + USERS[user].name, 'success');
+    }
+
+    // Close recovery modal on outside click
+    recoveryModal.addEventListener('click', (e) => {
+      if (e.target === recoveryModal) {
+        closeRecovery();
+      }
+    });
+
+    /* ═══════════════════════════════════════════
+       CHANGE PASSWORD (logged-in users)
+       ═══════════════════════════════════════════ */
+    const changePwModal = document.getElementById('change-password-modal');
+    const changePwFormSection = document.getElementById('change-pw-form-section');
+    const changePwSuccess = document.getElementById('change-pw-success');
+    const changePwError = document.getElementById('change-pw-error');
+
+    function openChangePw() {
+      changePwModal.classList.add('show');
+      changePwFormSection.style.display = 'block';
+      changePwSuccess.classList.remove('show');
+      changePwError.classList.remove('show');
+      document.getElementById('change-current-password').value = '';
+      document.getElementById('change-new-password').value = '';
+      document.getElementById('change-confirm-password').value = '';
+    }
+
+    function closeChangePw() {
+      changePwModal.classList.remove('show');
+    }
+
+    async function handleChangePassword() {
+      const currentPw = document.getElementById('change-current-password').value;
+      const newPw = document.getElementById('change-new-password').value;
+      const confirmPw = document.getElementById('change-confirm-password').value;
+
+      if (!currentPw || !newPw || !confirmPw) {
+        document.getElementById('change-pw-error-text').textContent = 'Please fill in all fields';
+        changePwError.classList.add('show');
+        return;
+      }
+
+      const isCurrentValid = await slwVerifyPassword(currentPw, USERS[currentUser]?.password, currentUser);
+      if (!isCurrentValid) {
+        document.getElementById('change-pw-error-text').textContent = 'Current password is incorrect';
+        changePwError.classList.add('show');
+        return;
+      }
+
+      if (newPw.length < 4) {
+        document.getElementById('change-pw-error-text').textContent = 'New password must be at least 4 characters';
+        changePwError.classList.add('show');
+        return;
+      }
+
+      if (newPw !== confirmPw) {
+        document.getElementById('change-pw-error-text').textContent = 'New passwords do not match';
+        changePwError.classList.add('show');
+        return;
+      }
+
+      // Hash new password and update in Firestore
+      const hashedNewPw = await slwHashPassword(newPw, currentUser);
+      USERS[currentUser].password = hashedNewPw;
+      window.USERS = USERS;
+
+      if (typeof db !== 'undefined') {
+        db.collection('slw_credentials').doc(currentUser).update({
+          password: hashedNewPw
+        }).catch(e => console.error("Error updating password in cloud", e));
+      }
+
+      changePwError.classList.remove('show');
+      changePwFormSection.style.display = 'none';
+      changePwSuccess.classList.add('show');
+      showToast('Password updated successfully!', 'success');
+    }
+
+    // Close change password modal on outside click
+    changePwModal.addEventListener('click', (e) => {
+      if (e.target === changePwModal) {
+        closeChangePw();
+      }
+    });
+
+    /* ═══════════════════════════════════════════
+       NAVBAR SCROLL EFFECT
+       ═══════════════════════════════════════════ */
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 40) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ═══════════════════════════════════════════
+       CLOCK
+       ═══════════════════════════════════════════ */
+    function updateClock() {
+      const now = new Date();
+      const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+      const el = document.getElementById('nav-clock');
+      if (el) el.textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    /* ═══════════════════════════════════════════
+       TOAST NOTIFICATIONS
+       ═══════════════════════════════════════════ */
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+      toast.className = 'toast ' + type;
+      toast.innerHTML = '<i class="fas ' + icons[type] + '"></i> ' + message;
+
+      setTimeout(() => toast.classList.add('show'), 50);
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* ═══════════════════════════════════════════
+       TOOL CARD ANIMATIONS (Intersection Observer)
+       ═══════════════════════════════════════════ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s both`;
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.tool-card').forEach(card => observer.observe(card));
+
+    /* ═══════════════════════════════════════════
+       KEYBOARD SHORTCUTS
+       ═══════════════════════════════════════════ */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (recoveryModal.classList.contains('show')) closeRecovery();
+        if (changePwModal.classList.contains('show')) closeChangePw();
+        if (typeof profileModal !== 'undefined' && profileModal && profileModal.classList.contains('show')) closeProfileModal();
+      }
+    });
+
+    /* ═══════════════════════════════════════════
+       DYNAMIC AVATAR & DISPLAY PICTURE (DP) ENGINE
+       Ultra-optimized WebP (under 5 KB in Firestore)
+       ═══════════════════════════════════════════ */
+    function renderUserNavAvatar(user) {
+      const userData = (window.USERS && window.USERS[user]) || { name: user };
+      const displayNameEl = document.getElementById('display-username');
+      if (displayNameEl) displayNameEl.textContent = userData.name || user;
+
+      const avatarCircleEl = document.getElementById('user-avatar-circle');
+      if (!avatarCircleEl) return;
+
+      const userAvatar = (userData && userData.avatar) ||
+        localStorage.getItem('slw_avatar_' + user) ||
+        (user === 'admin' ? 'Dp/Image.png' : null);
+
+      if (userAvatar) {
+        avatarCircleEl.innerHTML = `<img src="${userAvatar}" alt="${userData.name || 'User'}">`;
+      } else {
+        const initial = (userData.name || user || 'U').charAt(0).toUpperCase();
+        avatarCircleEl.innerHTML = `<span id="user-avatar" style="font-weight:800; color:#1e7829; font-size:14px;">${initial}</span>`;
+      }
+    }
+
+    function updateLoginScreenAvatar() {
+      const usernameInputEl = document.getElementById('username');
+      const usernameVal = (usernameInputEl ? usernameInputEl.value : '').trim().toLowerCase();
+      const avatarCircle = document.getElementById('login-avatar-circle');
+      const subtitle = document.getElementById('login-portal-subtitle');
+      if (!avatarCircle) return;
+
+      const userData = window.USERS && window.USERS[usernameVal];
+      const userAvatar = (userData && userData.avatar) ||
+        localStorage.getItem('slw_avatar_' + usernameVal) ||
+        (usernameVal === 'admin' ? 'Dp/Image.png' : null);
+
+      if (userAvatar) {
+        avatarCircle.innerHTML = `<img src="${userAvatar}" alt="${userData ? userData.name : 'BP Tools'}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+        if (subtitle && userData) {
+          subtitle.textContent = `Welcome back, ${userData.name}!`;
+        }
+      } else if (userData) {
+        const initial = (userData.name || usernameVal).charAt(0).toUpperCase();
+        avatarCircle.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#74d852,#54b732);color:#fff;font-size:38px;font-weight:800;border-radius:50%;">${initial}</div>`;
+        if (subtitle) {
+          subtitle.textContent = `Welcome back, ${userData.name}!`;
+        }
+      } else {
+        // Default: BP Travel Tools brand avatar
+        avatarCircle.innerHTML = `<img src="Dp/Image.png" alt="BP Travel Tools" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+        if (subtitle) {
+          subtitle.textContent = `Travel Agent Portal • Buddhika Prabod`;
         }
       }
-    }
-  });
-}
 
-// Real-time tool visibility sync
-if (typeof db !== 'undefined') {
-  db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
-    if (doc.exists) {
-      latestVisibilityData = doc.data();
-      applyToolVisibility();
-  if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
-    }
-  });
-}
-
-/* ═══════════════════════════════════════════
-   STARS BACKGROUND
-   ═══════════════════════════════════════════ */
-function createStars() {
-  const container = document.getElementById('stars-container');
-  const count = 80;
-  for (let i = 0; i < count; i++) {
-    const star = document.createElement('div');
-    star.className = 'star';
-    star.style.left = Math.random() * 100 + '%';
-    star.style.top = Math.random() * 100 + '%';
-    star.style.animationDelay = Math.random() * 3 + 's';
-    star.style.animationDuration = (2 + Math.random() * 3) + 's';
-    star.style.width = (1 + Math.random() * 2) + 'px';
-    star.style.height = star.style.width;
-    container.appendChild(star);
-  }
-}
-createStars();
-
-/* ═══════════════════════════════════════════
-   LOGIN LOGIC
-   ═══════════════════════════════════════════ */
-const loginForm = document.getElementById('login-form');
-const loginOverlay = document.getElementById('login-overlay');
-const mainApp = document.getElementById('main-app');
-const loginError = document.getElementById('login-error');
-const usernameInput = document.getElementById('username');
-const passwordInput = document.getElementById('password');
-
-// Check if user was previously logged in
-window.addEventListener('DOMContentLoaded', () => {
-  const savedUser = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
-  if (savedUser) {
-    showMainApp(savedUser);
-  } else {
-    updateLoginScreenAvatar();
-    renderLoginQuickAccounts();
-  }
-  if (usernameInput) {
-    usernameInput.addEventListener('input', updateLoginScreenAvatar);
-    usernameInput.addEventListener('change', updateLoginScreenAvatar);
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
-});
-
-loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const user = usernameInput.value.trim().toLowerCase();
-  const pass = passwordInput.value;
-
-  const targetUser = USERS[user];
-  const isValid = targetUser && (await slwVerifyPassword(pass, targetUser.password, user));
-
-  if (isValid) {
-    loginError.classList.remove('show');
-
-    // Auto-upgrade legacy plaintext password to secure SHA-256 hash in Firestore
-    if (targetUser.password && !targetUser.password.startsWith('sha256:')) {
-      const hashedPw = await slwHashPassword(pass, user);
-      targetUser.password = hashedPw;
-      if (typeof db !== 'undefined') {
-        db.collection('slw_credentials').doc(user).update({ password: hashedPw }).catch(console.error);
-      }
+      // Synchronize active highlight on quick-account chips
+      document.querySelectorAll('.quick-account-chip').forEach(el => {
+        if (el.getAttribute('data-username') === usernameVal) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
     }
 
-    sessionStorage.setItem('slw_user_v3', user);
-    if (document.getElementById('remember-me').checked) {
-      localStorage.setItem('slw_user_v3', user);
-    } else {
-      localStorage.removeItem('slw_user_v3');
-    }
+    function renderLoginQuickAccounts() {
+      const container = document.getElementById('login-quick-accounts');
+      if (!container) return;
 
-    showMainApp(user);
-    showToast('Welcome back, ' + (targetUser.name || user) + '!', 'success');
-    window.slwLogActivity('Logged In');
-  } else {
-    loginError.classList.add('show');
-    passwordInput.value = '';
-    passwordInput.focus();
-  }
-});
+      const currentUsernameVal = (document.getElementById('username')?.value || '').trim().toLowerCase();
+      container.innerHTML = '';
 
-function showMainApp(user) {
-  currentUser = user;
-  loginOverlay.classList.add('hidden');
-  mainApp.classList.add('show');
+      const userKeys = Object.keys(window.USERS || {});
+      if (userKeys.length === 0) return;
 
-  const userData = USERS[user] || { name: user };
-  renderUserNavAvatar(user);
+      userKeys.forEach(userKey => {
+        const user = window.USERS[userKey] || {};
+        const displayName = user.name || (userKey.charAt(0).toUpperCase() + userKey.slice(1));
+        const avatarUrl = user.avatar || localStorage.getItem('slw_avatar_' + userKey) || (userKey === 'admin' ? 'Dp/Image.png' : null);
+        const isActive = (currentUsernameVal === userKey);
 
-  if (user === 'admin') {
-    document.getElementById('btn-admin').style.display = 'inline-flex';
-  } else {
-    document.getElementById('btn-admin').style.display = 'none';
-  }
-  
-  applyToolVisibility();
-  if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
-}
+        const chip = document.createElement('div');
+        chip.className = `quick-account-chip ${isActive ? 'active' : ''}`;
+        chip.setAttribute('data-username', userKey);
+        chip.title = `Click to log in as ${displayName}`;
+        chip.onclick = () => selectLoginAccount(userKey);
 
+        let avatarInner = '';
+        if (avatarUrl) {
+          avatarInner = `<img src="${avatarUrl}" alt="${displayName}">`;
+        } else {
+          const initial = displayName.charAt(0).toUpperCase();
+          avatarInner = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#74d852,#54b732);color:#fff;font-size:16px;font-weight:800;border-radius:50%;">${initial}</div>`;
+        }
 
-
-function handleLogout() {
-  const user = sessionStorage.getItem('slw_user_v3') || localStorage.getItem('slw_user_v3');
-  window.slwLogActivity('Logged Out');
-  
-  if (user && window.slwSetUserOffline) {
-      window.slwSetUserOffline(user);
-  }
-  
-  currentUser = null;
-  sessionStorage.removeItem('slw_user_v3');
-  localStorage.removeItem('slw_user_v3');
-  mainApp.classList.remove('show');
-  loginOverlay.classList.remove('hidden');
-  usernameInput.value = '';
-  passwordInput.value = '';
-  loginError.classList.remove('show');
-  showToast('You have been signed out', 'info');
-  updateLoginScreenAvatar();
-  applyToolVisibility();
-  if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
-}
-
-/* ═══════════════════════════════════════════
-   PASSWORD VISIBILITY TOGGLE
-   ═══════════════════════════════════════════ */
-function togglePasswordVisibility() {
-  const input = document.getElementById('password');
-  const icon = document.getElementById('eye-icon');
-  if (input.type === 'password') {
-    input.type = 'text';
-    icon.classList.remove('fa-eye');
-    icon.classList.add('fa-eye-slash');
-  } else {
-    input.type = 'password';
-    icon.classList.remove('fa-eye-slash');
-    icon.classList.add('fa-eye');
-  }
-}
-
-/* ═══════════════════════════════════════════
-   PASSWORD RECOVERY (PIN-based)
-   ═══════════════════════════════════════════ */
-const recoveryModal = document.getElementById('recovery-modal');
-const recoveryFormSection = document.getElementById('recovery-form-section');
-const recoverySuccess = document.getElementById('recovery-success');
-const recoveryError = document.getElementById('recovery-error');
-
-document.getElementById('forgot-link').addEventListener('click', (e) => {
-  e.preventDefault();
-  recoveryModal.classList.add('show');
-  recoveryFormSection.style.display = 'block';
-  recoverySuccess.classList.remove('show');
-  recoveryError.classList.remove('show');
-  document.getElementById('recovery-username').value = '';
-  document.getElementById('recovery-pin').value = '';
-  document.getElementById('recovery-new-password').value = '';
-  document.getElementById('recovery-confirm-password').value = '';
-});
-
-function closeRecovery() {
-  recoveryModal.classList.remove('show');
-}
-
-async function handleRecovery() {
-  const user = document.getElementById('recovery-username').value.trim().toLowerCase();
-  const pin = document.getElementById('recovery-pin').value.trim();
-  const newPw = document.getElementById('recovery-new-password').value;
-  const confirmPw = document.getElementById('recovery-confirm-password').value;
-
-  if (!user || !pin || !newPw || !confirmPw) {
-    document.getElementById('recovery-error-text').textContent = 'Please fill in all fields';
-    recoveryError.classList.add('show');
-    return;
-  }
-
-  if (!USERS[user]) {
-    document.getElementById('recovery-error-text').textContent = 'Username not found';
-    recoveryError.classList.add('show');
-    return;
-  }
-
-  const isPinValid = await slwVerifyPassword(pin, RECOVERY_PIN_HASH, 'recovery_pin');
-  if (!isPinValid) {
-    document.getElementById('recovery-error-text').textContent = 'Invalid recovery PIN';
-    recoveryError.classList.add('show');
-    return;
-  }
-
-  if (newPw.length < 4) {
-    document.getElementById('recovery-error-text').textContent = 'Password must be at least 4 characters';
-    recoveryError.classList.add('show');
-    return;
-  }
-
-  if (newPw !== confirmPw) {
-    document.getElementById('recovery-error-text').textContent = 'Passwords do not match';
-    recoveryError.classList.add('show');
-    return;
-  }
-
-  // Hash the new password before storing in Firestore
-  const hashedNewPw = await slwHashPassword(newPw, user);
-
-  if (typeof db !== 'undefined') {
-    db.collection('slw_credentials').doc(user).update({
-      password: hashedNewPw
-    }).catch(e => {
-       console.error("Error updating password in cloud", e);
-    });
-  }
-  USERS[user].password = hashedNewPw;
-  window.USERS = USERS;
-
-  recoveryError.classList.remove('show');
-  recoveryFormSection.style.display = 'none';
-  recoverySuccess.classList.add('show');
-  showToast('Password reset successfully for ' + USERS[user].name, 'success');
-}
-
-// Close recovery modal on outside click
-recoveryModal.addEventListener('click', (e) => {
-  if (e.target === recoveryModal) {
-    closeRecovery();
-  }
-});
-
-/* ═══════════════════════════════════════════
-   CHANGE PASSWORD (logged-in users)
-   ═══════════════════════════════════════════ */
-const changePwModal = document.getElementById('change-password-modal');
-const changePwFormSection = document.getElementById('change-pw-form-section');
-const changePwSuccess = document.getElementById('change-pw-success');
-const changePwError = document.getElementById('change-pw-error');
-
-function openChangePw() {
-  changePwModal.classList.add('show');
-  changePwFormSection.style.display = 'block';
-  changePwSuccess.classList.remove('show');
-  changePwError.classList.remove('show');
-  document.getElementById('change-current-password').value = '';
-  document.getElementById('change-new-password').value = '';
-  document.getElementById('change-confirm-password').value = '';
-}
-
-function closeChangePw() {
-  changePwModal.classList.remove('show');
-}
-
-async function handleChangePassword() {
-  const currentPw = document.getElementById('change-current-password').value;
-  const newPw = document.getElementById('change-new-password').value;
-  const confirmPw = document.getElementById('change-confirm-password').value;
-
-  if (!currentPw || !newPw || !confirmPw) {
-    document.getElementById('change-pw-error-text').textContent = 'Please fill in all fields';
-    changePwError.classList.add('show');
-    return;
-  }
-
-  const isCurrentValid = await slwVerifyPassword(currentPw, USERS[currentUser]?.password, currentUser);
-  if (!isCurrentValid) {
-    document.getElementById('change-pw-error-text').textContent = 'Current password is incorrect';
-    changePwError.classList.add('show');
-    return;
-  }
-
-  if (newPw.length < 4) {
-    document.getElementById('change-pw-error-text').textContent = 'New password must be at least 4 characters';
-    changePwError.classList.add('show');
-    return;
-  }
-
-  if (newPw !== confirmPw) {
-    document.getElementById('change-pw-error-text').textContent = 'New passwords do not match';
-    changePwError.classList.add('show');
-    return;
-  }
-
-  // Hash new password and update in Firestore
-  const hashedNewPw = await slwHashPassword(newPw, currentUser);
-  USERS[currentUser].password = hashedNewPw;
-  window.USERS = USERS;
-
-  if (typeof db !== 'undefined') {
-    db.collection('slw_credentials').doc(currentUser).update({
-      password: hashedNewPw
-    }).catch(e => console.error("Error updating password in cloud", e));
-  }
-
-  changePwError.classList.remove('show');
-  changePwFormSection.style.display = 'none';
-  changePwSuccess.classList.add('show');
-  showToast('Password updated successfully!', 'success');
-}
-
-// Close change password modal on outside click
-changePwModal.addEventListener('click', (e) => {
-  if (e.target === changePwModal) {
-    closeChangePw();
-  }
-});
-
-/* ═══════════════════════════════════════════
-   NAVBAR SCROLL EFFECT
-   ═══════════════════════════════════════════ */
-window.addEventListener('scroll', () => {
-  const navbar = document.getElementById('navbar');
-  if (window.scrollY > 40) {
-    navbar.classList.add('scrolled');
-  } else {
-    navbar.classList.remove('scrolled');
-  }
-});
-
-function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* ═══════════════════════════════════════════
-   CLOCK
-   ═══════════════════════════════════════════ */
-function updateClock() {
-  const now = new Date();
-  const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
-  const el = document.getElementById('nav-clock');
-  if (el) el.textContent = now.toLocaleDateString('en-US', options);
-}
-
-/* ═══════════════════════════════════════════
-   TOAST NOTIFICATIONS
-   ═══════════════════════════════════════════ */
-function showToast(message, type = 'info') {
-  const toast = document.getElementById('toast');
-  const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
-  toast.className = 'toast ' + type;
-  toast.innerHTML = '<i class="fas ' + icons[type] + '"></i> ' + message;
-  
-  setTimeout(() => toast.classList.add('show'), 50);
-  setTimeout(() => toast.classList.remove('show'), 3500);
-}
-
-/* ═══════════════════════════════════════════
-   TOOL CARD ANIMATIONS (Intersection Observer)
-   ═══════════════════════════════════════════ */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry, index) => {
-    if (entry.isIntersecting) {
-      entry.target.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s both`;
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.tool-card').forEach(card => observer.observe(card));
-
-/* ═══════════════════════════════════════════
-   KEYBOARD SHORTCUTS
-   ═══════════════════════════════════════════ */
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (recoveryModal.classList.contains('show')) closeRecovery();
-    if (changePwModal.classList.contains('show')) closeChangePw();
-    if (typeof profileModal !== 'undefined' && profileModal && profileModal.classList.contains('show')) closeProfileModal();
-  }
-});
-
-/* ═══════════════════════════════════════════
-   DYNAMIC AVATAR & DISPLAY PICTURE (DP) ENGINE
-   Ultra-optimized WebP (under 5 KB in Firestore)
-   ═══════════════════════════════════════════ */
-function renderUserNavAvatar(user) {
-  const userData = (window.USERS && window.USERS[user]) || { name: user };
-  const displayNameEl = document.getElementById('display-username');
-  if (displayNameEl) displayNameEl.textContent = userData.name || user;
-
-  const avatarCircleEl = document.getElementById('user-avatar-circle');
-  if (!avatarCircleEl) return;
-
-  const userAvatar = (userData && userData.avatar) || 
-                     localStorage.getItem('slw_avatar_' + user) || 
-                     (user === 'admin' ? 'Dp/Image.png' : null);
-
-  if (userAvatar) {
-    avatarCircleEl.innerHTML = `<img src="${userAvatar}" alt="${userData.name || 'User'}">`;
-  } else {
-    const initial = (userData.name || user || 'U').charAt(0).toUpperCase();
-    avatarCircleEl.innerHTML = `<span id="user-avatar" style="font-weight:800; color:#1e7829; font-size:14px;">${initial}</span>`;
-  }
-}
-
-function updateLoginScreenAvatar() {
-  const usernameInputEl = document.getElementById('username');
-  const usernameVal = (usernameInputEl ? usernameInputEl.value : '').trim().toLowerCase();
-  const avatarCircle = document.getElementById('login-avatar-circle');
-  const subtitle = document.getElementById('login-portal-subtitle');
-  if (!avatarCircle) return;
-
-  const userData = window.USERS && window.USERS[usernameVal];
-  const userAvatar = (userData && userData.avatar) || 
-                     localStorage.getItem('slw_avatar_' + usernameVal) || 
-                     (usernameVal === 'admin' ? 'Dp/Image.png' : null);
-
-  if (userAvatar) {
-    avatarCircle.innerHTML = `<img src="${userAvatar}" alt="${userData ? userData.name : 'BP Tools'}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
-    if (subtitle && userData) {
-      subtitle.textContent = `Welcome back, ${userData.name}!`;
-    }
-  } else if (userData) {
-    const initial = (userData.name || usernameVal).charAt(0).toUpperCase();
-    avatarCircle.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#74d852,#54b732);color:#fff;font-size:38px;font-weight:800;border-radius:50%;">${initial}</div>`;
-    if (subtitle) {
-      subtitle.textContent = `Welcome back, ${userData.name}!`;
-    }
-  } else {
-    // Default: BP Travel Tools brand avatar
-    avatarCircle.innerHTML = `<img src="Dp/Image.png" alt="BP Travel Tools" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
-    if (subtitle) {
-      subtitle.textContent = `Travel Agent Portal • Buddhika Prabod`;
-    }
-  }
-
-  // Synchronize active highlight on quick-account chips
-  document.querySelectorAll('.quick-account-chip').forEach(el => {
-    if (el.getAttribute('data-username') === usernameVal) {
-      el.classList.add('active');
-    } else {
-      el.classList.remove('active');
-    }
-  });
-}
-
-function renderLoginQuickAccounts() {
-  const container = document.getElementById('login-quick-accounts');
-  if (!container) return;
-
-  const currentUsernameVal = (document.getElementById('username')?.value || '').trim().toLowerCase();
-  container.innerHTML = '';
-
-  const userKeys = Object.keys(window.USERS || {});
-  if (userKeys.length === 0) return;
-
-  userKeys.forEach(userKey => {
-    const user = window.USERS[userKey] || {};
-    const displayName = user.name || (userKey.charAt(0).toUpperCase() + userKey.slice(1));
-    const avatarUrl = user.avatar || localStorage.getItem('slw_avatar_' + userKey) || (userKey === 'admin' ? 'Dp/Image.png' : null);
-    const isActive = (currentUsernameVal === userKey);
-
-    const chip = document.createElement('div');
-    chip.className = `quick-account-chip ${isActive ? 'active' : ''}`;
-    chip.setAttribute('data-username', userKey);
-    chip.title = `Click to log in as ${displayName}`;
-    chip.onclick = () => selectLoginAccount(userKey);
-
-    let avatarInner = '';
-    if (avatarUrl) {
-      avatarInner = `<img src="${avatarUrl}" alt="${displayName}">`;
-    } else {
-      const initial = displayName.charAt(0).toUpperCase();
-      avatarInner = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#74d852,#54b732);color:#fff;font-size:16px;font-weight:800;border-radius:50%;">${initial}</div>`;
-    }
-
-    chip.innerHTML = `
+        chip.innerHTML = `
       <div class="quick-account-avatar-wrapper">
         <div class="quick-account-ring"></div>
         <div class="quick-account-circle">
@@ -2800,260 +2974,261 @@ function renderLoginQuickAccounts() {
       <span class="quick-account-name">${displayName}</span>
     `;
 
-    container.appendChild(chip);
-  });
-}
-
-function selectLoginAccount(userKey) {
-  const usernameInputEl = document.getElementById('username');
-  const passwordInputEl = document.getElementById('password');
-  if (usernameInputEl) {
-    usernameInputEl.value = userKey;
-  }
-  updateLoginScreenAvatar();
-
-  if (passwordInputEl) {
-    passwordInputEl.focus();
-    passwordInputEl.select();
-  }
-}
-
-// Ultra-compressed WebP Avatar (180x180 px center crop -> ~4 KB)
-async function compressAvatarToWebP(fileOrBlob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const TARGET = 180;
-        const canvas = document.createElement('canvas');
-        canvas.width = TARGET;
-        canvas.height = TARGET;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        // 1:1 Center crop
-        const minDim = Math.min(img.width, img.height);
-        const sx = (img.width - minDim) / 2;
-        const sy = (img.height - minDim) / 2;
-        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, TARGET, TARGET);
-
-        let dataUrl = canvas.toDataURL('image/webp', 0.80);
-        if (!dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.80);
-        }
-        resolve(dataUrl);
-      };
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Could not read image file.'));
-    reader.readAsDataURL(fileOrBlob);
-  });
-}
-
-const profileModal = document.getElementById('profile-modal');
-const profileFileInput = document.getElementById('profile-file-input');
-const profileAvatarCircle = document.getElementById('profile-avatar-circle');
-const profileDisplayName = document.getElementById('profile-display-name');
-const profileBadgeRole = document.getElementById('profile-badge-role');
-const profileMsg = document.getElementById('profile-msg');
-const btnSaveProfile = document.getElementById('btn-save-profile');
-let draftAvatarBase64 = undefined;
-
-function openProfileModal() {
-  if (!currentUser) return;
-  const userData = (window.USERS && window.USERS[currentUser]) || { name: currentUser };
-  draftAvatarBase64 = undefined;
-
-  if (profileDisplayName) profileDisplayName.textContent = userData.name || currentUser;
-  if (profileBadgeRole) profileBadgeRole.textContent = (currentUser === 'admin') ? 'System Administrator' : 'Travel Agent';
-  if (profileMsg) profileMsg.style.display = 'none';
-
-  renderProfilePreview(userData.avatar || (currentUser === 'admin' ? 'Dp/Image.png' : null), userData.name);
-  if (profileModal) profileModal.classList.add('show');
-}
-
-function closeProfileModal() {
-  if (profileModal) profileModal.classList.remove('show');
-  draftAvatarBase64 = undefined;
-  if (profileFileInput) profileFileInput.value = '';
-}
-
-function renderProfilePreview(avatarUrl, name) {
-  if (!profileAvatarCircle) return;
-  if (avatarUrl) {
-    profileAvatarCircle.innerHTML = `<img src="${avatarUrl}" alt="${name || 'Avatar'}">`;
-  } else {
-    const initial = (name || currentUser || 'U').charAt(0).toUpperCase();
-    profileAvatarCircle.innerHTML = `<span style="font-size:32px; font-weight:800; color:#1e7829;">${initial}</span>`;
-  }
-}
-
-async function handleProfileFileSelected(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  await processAvatarFile(file);
-}
-
-async function processAvatarFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    alert('Please select a valid image file (PNG, JPG, WebP).');
-    return;
-  }
-  try {
-    if (profileAvatarCircle) {
-      profileAvatarCircle.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:24px; color:#1e7829;"></i>';
-    }
-    const compressed = await compressAvatarToWebP(file);
-    draftAvatarBase64 = compressed;
-
-    const sizeKb = Math.round((compressed.length * 3) / 4 / 1024 * 10) / 10;
-    renderProfilePreview(compressed, USERS[currentUser]?.name);
-
-    if (profileMsg) {
-      profileMsg.className = 'login-success';
-      profileMsg.style.display = 'block';
-      profileMsg.innerHTML = `<i class="fas fa-check-circle"></i> Photo optimized: <b>~${sizeKb} KB</b> (Minimum Firebase space!)`;
-    }
-  } catch (err) {
-    alert('Error processing image: ' + err.message);
-    const curr = USERS[currentUser]?.avatar || (currentUser === 'admin' ? 'Dp/Image.png' : null);
-    renderProfilePreview(curr, USERS[currentUser]?.name);
-  }
-}
-
-function handleRemoveProfileAvatar() {
-  draftAvatarBase64 = null;
-  renderProfilePreview(null, USERS[currentUser]?.name);
-  if (profileMsg) {
-    profileMsg.className = 'login-success';
-    profileMsg.style.display = 'block';
-    profileMsg.innerHTML = `<i class="fas fa-info-circle"></i> Photo removed. Click 'Save Profile DP' to apply.`;
-  }
-}
-
-async function handleSaveProfileAvatar() {
-  if (!currentUser) return;
-  if (draftAvatarBase64 === undefined) {
-    closeProfileModal();
-    return;
-  }
-
-  if (btnSaveProfile) {
-    btnSaveProfile.disabled = true;
-    btnSaveProfile.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-  }
-
-  try {
-    const userRef = db.collection('slw_credentials').doc(currentUser);
-    const existing = USERS[currentUser] || DEFAULT_USERS[currentUser] || { name: currentUser };
-
-    if (draftAvatarBase64 === null) {
-      await userRef.set({
-        name: existing.name || currentUser,
-        password: existing.password || (DEFAULT_USERS[currentUser]?.password || ''),
-        role: existing.role || (currentUser === 'admin' ? 'admin' : 'user'),
-        avatar: null
-      }, { merge: true });
-      if (USERS[currentUser]) delete USERS[currentUser].avatar;
-      localStorage.removeItem('slw_avatar_' + currentUser);
-      showToast('Profile picture removed successfully.', 'info');
-    } else {
-      await userRef.set({
-        name: existing.name || currentUser,
-        password: existing.password || (DEFAULT_USERS[currentUser]?.password || ''),
-        role: existing.role || (currentUser === 'admin' ? 'admin' : 'user'),
-        avatar: draftAvatarBase64,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      if (USERS[currentUser]) USERS[currentUser].avatar = draftAvatarBase64;
-      localStorage.setItem('slw_avatar_' + currentUser, draftAvatarBase64);
-      showToast('Profile picture updated successfully!', 'success');
+        container.appendChild(chip);
+      });
     }
 
-    renderUserNavAvatar(currentUser);
-    closeProfileModal();
+    function selectLoginAccount(userKey) {
+      const usernameInputEl = document.getElementById('username');
+      const passwordInputEl = document.getElementById('password');
+      if (usernameInputEl) {
+        usernameInputEl.value = userKey;
+      }
+      updateLoginScreenAvatar();
 
-    if (typeof updateLoginScreenAvatar === 'function') updateLoginScreenAvatar();
-    if (typeof renderLoginQuickAccounts === 'function') renderLoginQuickAccounts();
-    if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
-  } catch (err) {
-    console.error('Save DP error:', err);
-    if (draftAvatarBase64) {
-      if (USERS[currentUser]) USERS[currentUser].avatar = draftAvatarBase64;
-      localStorage.setItem('slw_avatar_' + currentUser, draftAvatarBase64);
-      renderUserNavAvatar(currentUser);
-      closeProfileModal();
-      showToast('Profile picture saved locally (Sync pending)', 'info');
-    } else {
-      alert('Failed to save profile picture: ' + err.message);
-    }
-  } finally {
-    if (btnSaveProfile) {
-      btnSaveProfile.disabled = false;
-      btnSaveProfile.innerHTML = '<i class="fas fa-check-circle"></i> &nbsp;Save Profile DP';
-    }
-  }
-}
-
-// Drag & drop on profile modal
-const dropZone = document.getElementById('profile-drop-zone');
-if (dropZone) {
-  ['dragenter', 'dragover'].forEach(ev => {
-    dropZone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dropZone.style.borderColor = '#1e7829';
-      dropZone.style.background = 'rgba(84, 183, 50, 0.15)';
-    });
-  });
-  ['dragleave', 'drop'].forEach(ev => {
-    dropZone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dropZone.style.borderColor = 'rgba(84, 183, 50, 0.3)';
-      dropZone.style.background = 'rgba(84, 183, 50, 0.06)';
-    });
-  });
-  dropZone.addEventListener('drop', (e) => {
-    const files = e.dataTransfer?.files;
-    if (files && files[0]) {
-      processAvatarFile(files[0]);
-    }
-  });
-}
-
-// Paste image with Ctrl+V when profile modal is open
-window.addEventListener('paste', (e) => {
-  if (!profileModal || !profileModal.classList.contains('show')) return;
-  const items = e.clipboardData?.items;
-  if (!items) return;
-  for (let i = 0; i < items.length; i++) {
-    if (items[i].type.indexOf('image') !== -1) {
-      const blob = items[i].getAsFile();
-      if (blob) {
-        processAvatarFile(blob);
-        e.preventDefault();
-        break;
+      if (passwordInputEl) {
+        passwordInputEl.focus();
+        passwordInputEl.select();
       }
     }
-  }
-});
 
-</script>
-<!-- Register Service Worker -->
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js')
-        .then(registration => {
-          console.log('ServiceWorker registration successful');
-        })
-        .catch(err => {
-          console.log('ServiceWorker registration failed: ', err);
+    // Ultra-compressed WebP Avatar (180x180 px center crop -> ~4 KB)
+    async function compressAvatarToWebP(fileOrBlob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const TARGET = 180;
+            const canvas = document.createElement('canvas');
+            canvas.width = TARGET;
+            canvas.height = TARGET;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // 1:1 Center crop
+            const minDim = Math.min(img.width, img.height);
+            const sx = (img.width - minDim) / 2;
+            const sy = (img.height - minDim) / 2;
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, TARGET, TARGET);
+
+            let dataUrl = canvas.toDataURL('image/webp', 0.80);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Could not read image file.'));
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+    const profileModal = document.getElementById('profile-modal');
+    const profileFileInput = document.getElementById('profile-file-input');
+    const profileAvatarCircle = document.getElementById('profile-avatar-circle');
+    const profileDisplayName = document.getElementById('profile-display-name');
+    const profileBadgeRole = document.getElementById('profile-badge-role');
+    const profileMsg = document.getElementById('profile-msg');
+    const btnSaveProfile = document.getElementById('btn-save-profile');
+    let draftAvatarBase64 = undefined;
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      const userData = (window.USERS && window.USERS[currentUser]) || { name: currentUser };
+      draftAvatarBase64 = undefined;
+
+      if (profileDisplayName) profileDisplayName.textContent = userData.name || currentUser;
+      if (profileBadgeRole) profileBadgeRole.textContent = (currentUser === 'admin') ? 'System Administrator' : 'Travel Agent';
+      if (profileMsg) profileMsg.style.display = 'none';
+
+      renderProfilePreview(userData.avatar || (currentUser === 'admin' ? 'Dp/Image.png' : null), userData.name);
+      if (profileModal) profileModal.classList.add('show');
+    }
+
+    function closeProfileModal() {
+      if (profileModal) profileModal.classList.remove('show');
+      draftAvatarBase64 = undefined;
+      if (profileFileInput) profileFileInput.value = '';
+    }
+
+    function renderProfilePreview(avatarUrl, name) {
+      if (!profileAvatarCircle) return;
+      if (avatarUrl) {
+        profileAvatarCircle.innerHTML = `<img src="${avatarUrl}" alt="${name || 'Avatar'}">`;
+      } else {
+        const initial = (name || currentUser || 'U').charAt(0).toUpperCase();
+        profileAvatarCircle.innerHTML = `<span style="font-size:32px; font-weight:800; color:#1e7829;">${initial}</span>`;
+      }
+    }
+
+    async function handleProfileFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      await processAvatarFile(file);
+    }
+
+    async function processAvatarFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        alert('Please select a valid image file (PNG, JPG, WebP).');
+        return;
+      }
+      try {
+        if (profileAvatarCircle) {
+          profileAvatarCircle.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:24px; color:#1e7829;"></i>';
+        }
+        const compressed = await compressAvatarToWebP(file);
+        draftAvatarBase64 = compressed;
+
+        const sizeKb = Math.round((compressed.length * 3) / 4 / 1024 * 10) / 10;
+        renderProfilePreview(compressed, USERS[currentUser]?.name);
+
+        if (profileMsg) {
+          profileMsg.className = 'login-success';
+          profileMsg.style.display = 'block';
+          profileMsg.innerHTML = `<i class="fas fa-check-circle"></i> Photo optimized: <b>~${sizeKb} KB</b> (Minimum Firebase space!)`;
+        }
+      } catch (err) {
+        alert('Error processing image: ' + err.message);
+        const curr = USERS[currentUser]?.avatar || (currentUser === 'admin' ? 'Dp/Image.png' : null);
+        renderProfilePreview(curr, USERS[currentUser]?.name);
+      }
+    }
+
+    function handleRemoveProfileAvatar() {
+      draftAvatarBase64 = null;
+      renderProfilePreview(null, USERS[currentUser]?.name);
+      if (profileMsg) {
+        profileMsg.className = 'login-success';
+        profileMsg.style.display = 'block';
+        profileMsg.innerHTML = `<i class="fas fa-info-circle"></i> Photo removed. Click 'Save Profile DP' to apply.`;
+      }
+    }
+
+    async function handleSaveProfileAvatar() {
+      if (!currentUser) return;
+      if (draftAvatarBase64 === undefined) {
+        closeProfileModal();
+        return;
+      }
+
+      if (btnSaveProfile) {
+        btnSaveProfile.disabled = true;
+        btnSaveProfile.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      }
+
+      try {
+        const userRef = db.collection('slw_credentials').doc(currentUser);
+        const existing = USERS[currentUser] || DEFAULT_USERS[currentUser] || { name: currentUser };
+
+        if (draftAvatarBase64 === null) {
+          await userRef.set({
+            name: existing.name || currentUser,
+            password: existing.password || (DEFAULT_USERS[currentUser]?.password || ''),
+            role: existing.role || (currentUser === 'admin' ? 'admin' : 'user'),
+            avatar: null
+          }, { merge: true });
+          if (USERS[currentUser]) delete USERS[currentUser].avatar;
+          localStorage.removeItem('slw_avatar_' + currentUser);
+          showToast('Profile picture removed successfully.', 'info');
+        } else {
+          await userRef.set({
+            name: existing.name || currentUser,
+            password: existing.password || (DEFAULT_USERS[currentUser]?.password || ''),
+            role: existing.role || (currentUser === 'admin' ? 'admin' : 'user'),
+            avatar: draftAvatarBase64,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          if (USERS[currentUser]) USERS[currentUser].avatar = draftAvatarBase64;
+          localStorage.setItem('slw_avatar_' + currentUser, draftAvatarBase64);
+          showToast('Profile picture updated successfully!', 'success');
+        }
+
+        renderUserNavAvatar(currentUser);
+        closeProfileModal();
+
+        if (typeof updateLoginScreenAvatar === 'function') updateLoginScreenAvatar();
+        if (typeof renderLoginQuickAccounts === 'function') renderLoginQuickAccounts();
+        if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
+      } catch (err) {
+        console.error('Save DP error:', err);
+        if (draftAvatarBase64) {
+          if (USERS[currentUser]) USERS[currentUser].avatar = draftAvatarBase64;
+          localStorage.setItem('slw_avatar_' + currentUser, draftAvatarBase64);
+          renderUserNavAvatar(currentUser);
+          closeProfileModal();
+          showToast('Profile picture saved locally (Sync pending)', 'info');
+        } else {
+          alert('Failed to save profile picture: ' + err.message);
+        }
+      } finally {
+        if (btnSaveProfile) {
+          btnSaveProfile.disabled = false;
+          btnSaveProfile.innerHTML = '<i class="fas fa-check-circle"></i> &nbsp;Save Profile DP';
+        }
+      }
+    }
+
+    // Drag & drop on profile modal
+    const dropZone = document.getElementById('profile-drop-zone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = '#1e7829';
+          dropZone.style.background = 'rgba(84, 183, 50, 0.15)';
         });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = 'rgba(84, 183, 50, 0.3)';
+          dropZone.style.background = 'rgba(84, 183, 50, 0.06)';
+        });
+      });
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files[0]) {
+          processAvatarFile(files[0]);
+        }
+      });
+    }
+
+    // Paste image with Ctrl+V when profile modal is open
+    window.addEventListener('paste', (e) => {
+      if (!profileModal || !profileModal.classList.contains('show')) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            processAvatarFile(blob);
+            e.preventDefault();
+            break;
+          }
+        }
+      }
     });
-  }
-</script>
+
+  </script>
+  <!-- Register Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(registration => {
+            console.log('ServiceWorker registration successful');
+          })
+          .catch(err => {
+            console.log('ServiceWorker registration failed: ', err);
+          });
+      });
+    }
+  </script>
 </body>
+
 </html>

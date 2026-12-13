@@ -13,12 +13,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const db = firebase.firestore();
     const USERS_COL_REF = db.collection('users');
 
+    const SCANNER_SALT_PREFIX = 'slw_salt_v1_';
+
+    async function hashScannerPassword(password, username) {
+        if (!password) return '';
+        const u = (username || '').toLowerCase().trim();
+        const msgBuffer = new TextEncoder().encode(`${SCANNER_SALT_PREFIX}${u}_${password}`);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return 'sha256:' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function verifyScannerPassword(inputPassword, storedCredential, username) {
+        if (!inputPassword || !storedCredential) return false;
+        if (storedCredential.startsWith('sha256:')) {
+            const computed = await hashScannerPassword(inputPassword, username);
+            return computed === storedCredential;
+        }
+        return inputPassword === storedCredential;
+    }
+
     // ---- State Management ----
-    // Default Users
+    // Default Users (passwords stored as salted SHA-256 hashes)
     const defaultUsers = [
         {
             username: 'BPsanju',
-            password: 'Sanju@2027',
+            password: 'sha256:9d7a79297d8bae060bd441f222e77b9b6d4f5ffffbfd47ac653c5351dbc473b2',
             role: 'admin',
             type: 'pro',
             trialDays: 0,
@@ -32,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             username: 'Kamesh',
-            password: 'K@2027',
+            password: 'sha256:846de8ffaeba63493c511ed0acc10f16d55eb6c9093478f441fe0bfe3052b19b',
             role: 'user',
             type: 'trial',
             trialDays: 14,
@@ -45,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             username: 'Piumal',
-            password: 'P@2027',
+            password: 'sha256:c680da280efe0f7457f5cbc47573cc0632b23eb7cf55f0f4097c9ff9f069a3d5',
             role: 'user',
             type: 'trial',
             trialDays: 14,
@@ -58,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             username: 'Piyumi',
-            password: 'Piyumi@2027',
+            password: 'sha256:0eedf71806d49563b48d909df67f50de885c5180dcd955cb520d615fe382c19e',
             role: 'user',
             type: 'trial',
             trialDays: 30,
@@ -154,16 +174,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return user.trialDays - diffDays;
     }
 
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const usernameInput = document.getElementById('username').value.trim();
         const passwordInput = document.getElementById('password').value;
 
         loginError.classList.add('hidden');
         
-        const user = users.find(u => u.username === usernameInput && u.password === passwordInput);
+        const user = users.find(u => u.username === usernameInput);
+        const isValid = user && (await verifyScannerPassword(passwordInput, user.password, user.username));
 
-        if (user) {
+        if (isValid) {
+            if (user.password && !user.password.startsWith('sha256:')) {
+                const upgradedHash = await hashScannerPassword(passwordInput, user.username);
+                user.password = upgradedHash;
+                USERS_COL_REF.doc(user.username).update({ password: upgradedHash }).catch(console.error);
+            }
             if (user.type === 'trial') {
                 const daysLeft = getDaysRemaining(user);
                 if (daysLeft <= 0) {
@@ -407,16 +433,21 @@ document.addEventListener('DOMContentLoaded', () => {
         userForm.reset();
         const modalTitle = document.getElementById('modal-title');
         
+        const passwordEl = document.getElementById('add-password');
         if (index === -1) {
             modalTitle.textContent = 'Add New User';
             document.getElementById('edit-original-username').value = '';
+            passwordEl.required = true;
+            passwordEl.placeholder = 'Enter password';
             document.getElementById('trial-days-group').classList.remove('hidden');
         } else {
             modalTitle.textContent = 'Edit User';
             const user = users[index];
             document.getElementById('edit-original-username').value = user.username;
             document.getElementById('add-username').value = user.username;
-            document.getElementById('add-password').value = user.password;
+            passwordEl.value = '';
+            passwordEl.required = false;
+            passwordEl.placeholder = 'Leave blank to keep unchanged';
             document.getElementById('add-role').value = user.role;
             document.getElementById('add-type').value = user.type;
             document.getElementById('add-trial-days').value = user.trialDays || 14;
@@ -458,9 +489,24 @@ document.addEventListener('DOMContentLoaded', () => {
             picBase64 = await resizeImage(fileInput.files[0], 200);
         }
 
+        let hashedPassword = '';
+        if (password) {
+            hashedPassword = await hashScannerPassword(password, newUsername);
+        } else if (originalUsername) {
+            const existing = users.find(u => u.username === originalUsername);
+            hashedPassword = existing ? existing.password : '';
+        }
+
+        if (!hashedPassword) {
+            alert('Password is required for new users!');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Save User';
+            return;
+        }
+
         const newUserObj = {
             username: newUsername,
-            password: password,
+            password: hashedPassword,
             role: role,
             type: type,
             trialDays: type === 'pro' ? 0 : trialDays,
