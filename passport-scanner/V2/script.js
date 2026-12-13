@@ -766,7 +766,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Process selected pages
                 for (const pageNum of Array.from(selectedPages).sort((a,b)=>a-b)) {
                     const page = await pdf.getPage(pageNum);
-                    const hrViewport = page.getViewport({ scale: 2.0 });
+                    let pdfTextLayer = '';
+                    try {
+                        const tc = await page.getTextContent();
+                        pdfTextLayer = tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('').trim();
+                    } catch (e) {}
+
+                    const hrViewport = page.getViewport({ scale: 2.2 });
                     const hrCanvas = document.createElement('canvas');
                     const hrCtx = hrCanvas.getContext('2d');
                     hrCanvas.width = hrViewport.width;
@@ -776,6 +782,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                     const blob = await new Promise(resolve => hrCanvas.toBlob(resolve, 'image/jpeg', 0.95));
                     const imgFile = new File([blob], `passport_page_${pageNum}.jpg`, { type: 'image/jpeg' });
+                    imgFile._pdfTextLayer = pdfTextLayer;
                     
                     uploadSection.classList.add('hidden');
                     globalActions.classList.remove('hidden');
@@ -917,6 +924,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        // Real-time validity listener on Expiry input
+        if (card.ui.inputs.expiry) {
+            card.ui.inputs.expiry.addEventListener('input', () => updatePassportValidityBadge(card));
+            card.ui.inputs.expiry.addEventListener('change', () => updatePassportValidityBadge(card));
+        }
+
         // Copy all details
         cardElement.querySelector('.btn-copy-card').addEventListener('click', (e) => {
             const text = getCardDataText(card);
@@ -931,6 +944,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             rescanCard(card);
         });
+
+        // Save PNG for Windows Photos Text Scanner
+        const btnSavePng = cardElement.querySelector('.btn-save-card-png');
+        if (btnSavePng) {
+            btnSavePng.addEventListener('click', () => {
+                if (!card.originalImageSrc) return;
+                const a = document.createElement('a');
+                a.href = card.originalImageSrc;
+                const pp = (card.ui.inputs.passportNo && card.ui.inputs.passportNo.value.trim()) || 'passport';
+                a.download = `${pp}_scan.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+
+        // Paste Windows Photos Text / MRZ into this card
+        const btnPasteCard = cardElement.querySelector('.btn-paste-to-card');
+        if (btnPasteCard) {
+            btnPasteCard.addEventListener('click', () => openSmartPasteModal(card));
+        }
 
         // Remove card logic
         cardElement.querySelector('.btn-remove-card').addEventListener('click', () => {
@@ -950,7 +984,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Load Image
+        // Load Image (or apply digital PDF text layer if available)
+        if (!file) {
+            card.originalImageSrc = '';
+            card.ui.imagePreview.style.display = 'none';
+            cardsData.push(card);
+            cardsContainer.appendChild(cardElement);
+            return card;
+        }
         const reader = new FileReader();
         reader.onload = (e) => {
             card.originalImageSrc = e.target.result;
@@ -958,11 +999,21 @@ document.addEventListener('DOMContentLoaded', () => {
             
             cardsData.push(card);
             cardsContainer.appendChild(cardElement);
+
+            if (file._pdfTextLayer && file._pdfTextLayer.length > 40) {
+                const pdfParsed = parseSmartPassportText(file._pdfTextLayer);
+                if (pdfParsed && (pdfParsed.passportNo || pdfParsed.firstName || pdfParsed.lastName)) {
+                    applyParsedToCard(pdfParsed, card);
+                    return;
+                }
+            }
+
             scanQueue.push(card);
             
             // Check if queue needs to start
             processQueue();
         };
+        return card;
         reader.readAsDataURL(file);
     }
 
@@ -1042,15 +1093,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function enhanceCanvasContrast(ctx, w, h) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        let minL = 255, maxL = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum < minL) minL = lum;
+            if (lum > maxL) maxL = lum;
+        }
+        const range = Math.max(20, maxL - minL);
+        for (let i = 0; i < d.length; i += 4) {
+            let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            let norm = ((lum - minL) / range) * 255;
+            // Gentle S-curve contrast boost for crisp black text on white paper
+            norm = norm < 128
+                ? Math.max(0, norm * 0.82)
+                : Math.min(255, 255 - (255 - norm) * 0.72);
+            d[i] = d[i + 1] = d[i + 2] = norm;
+        }
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    function preparePassportOcrImages(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                // 1. Full contrast-enhanced image (upscaled if small)
+                const scale = img.width < 1200 ? Math.min(2.0, 1400 / img.width) : 1.0;
+                const fw = Math.round(img.width * scale);
+                const fh = Math.round(img.height * scale);
+                const fullCanvas = document.createElement('canvas');
+                fullCanvas.width = fw;
+                fullCanvas.height = fh;
+                const fCtx = fullCanvas.getContext('2d');
+                fCtx.drawImage(img, 0, 0, fw, fh);
+                enhanceCanvasContrast(fCtx, fw, fh);
+
+                // 2. Bottom 28% MRZ strip upscaled for sharp character recognition
+                const mrzStartY = Math.round(img.height * 0.72);
+                const mrzSrcH = img.height - mrzStartY;
+                const mrzScale = Math.max(1.5, Math.min(2.6, 1800 / img.width));
+                const mw = Math.round(img.width * mrzScale);
+                const mh = Math.round(mrzSrcH * mrzScale);
+                const mrzCanvas = document.createElement('canvas');
+                mrzCanvas.width = mw;
+                mrzCanvas.height = mh;
+                const mCtx = mrzCanvas.getContext('2d');
+                mCtx.drawImage(img, 0, mrzStartY, img.width, mrzSrcH, 0, 0, mw, mh);
+                enhanceCanvasContrast(mCtx, mw, mh);
+
+                resolve({
+                    fullEnhanced: fullCanvas.toDataURL('image/png'),
+                    mrzEnhanced: mrzCanvas.toDataURL('image/png')
+                });
+            };
+            img.onerror = () => resolve({ fullEnhanced: src, mrzEnhanced: null });
+            img.src = src;
+        });
+    }
+
+    function hasValidMrzPair(rawText) {
+        if (!rawText) return false;
+        const cleaned = rawText.replace(/[\(\[\{\©\«\<]/g, '<').toUpperCase();
+        const lines = cleaned.split('\n').map(l => l.trim().replace(/\s+/g, '')).filter(l => l.length > 20);
+        for (let i = 0; i < lines.length - 1; i++) {
+            const l1 = cleanString(lines[i]);
+            const l2 = cleanString(lines[i + 1]);
+            if (l1.startsWith('P') && l1.length >= 38 && l2.length >= 38 && l1.includes('<') && l2.includes('<')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     async function runOCR(queueItem, defaultSrc) {
         const card = queueItem.isRescan ? queueItem.originalCardRef : queueItem;
         const targetSrc = queueItem.isRescan ? queueItem.targetSrc : defaultSrc;
 
         card.status = 'scanning';
         card.ui.scanningOverlay.classList.remove('hidden');
-        card.ui.scanStatus.innerText = "Initializing OCR Engine...";
+        card.ui.scanStatus.innerText = "Enhancing Image & Initializing OCR...";
 
         try {
+            const { fullEnhanced, mrzEnhanced } = await preparePassportOcrImages(targetSrc);
             const worker = await Tesseract.createWorker('eng', 1, {
                 logger: m => {
                     if(m.status === 'recognizing text') {
@@ -1059,12 +1185,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
             
-            card.ui.scanStatus.innerText = "Reading Passport MRZ Data...";
-            const { data: { text } } = await worker.recognize(targetSrc);
+            let bestText = '';
+            if (mrzEnhanced) {
+                card.ui.scanStatus.innerText = "Reading High-Contrast MRZ Strip...";
+                const mrzRes = await worker.recognize(mrzEnhanced);
+                if (hasValidMrzPair(mrzRes.data.text)) {
+                    bestText = mrzRes.data.text;
+                }
+            }
+
+            // Always read full enhanced page if MRZ strip wasn't conclusive (or to recover truncated long names)
+            let fullText = '';
+            if (!bestText) {
+                card.ui.scanStatus.innerText = "Reading Full Enhanced Passport Page...";
+                const fullRes = await worker.recognize(fullEnhanced);
+                fullText = fullRes.data.text || '';
+                bestText = fullText;
+            }
+
             await worker.terminate();
-            
-            console.log(`Raw OCR Text (Card ID: ${card.id}):\n`, text);
-            parseMRZ(text, card);
+            console.log(`Raw OCR Text (Card ID: ${card.id}):\n`, bestText);
+            parseMRZ(bestText, card);
 
         } catch (error) {
             console.error("OCR Error:", error);
@@ -1113,6 +1254,10 @@ document.addEventListener('DOMContentLoaded', () => {
             let firstName = (nameParts[1] || '').replace(/</g, ' ').trim();
 
             let passportNo = mrzLine2.substring(0, 9).replace(/</g, '');
+            if (passportNo.length > 1) {
+                // Sri Lankan & ICAO standard passport numbers: letter + 7 numeric digits. Fix OCR 'O' -> '0'
+                passportNo = passportNo.charAt(0) + passportNo.slice(1).replace(/O/g, '0');
+            }
             let nationality = mrzLine2.substring(10, 13).replace(/</g, '');
             
             let dobRaw = mrzLine2.substring(13, 19);
@@ -1146,12 +1291,13 @@ document.addEventListener('DOMContentLoaded', () => {
             card.ui.inputs.dob.value = formatDob(dobRaw) || "";
             card.ui.inputs.passportNo.value = passportNo || "";
             card.ui.inputs.expiry.value = formatExpiry(expiryRaw) || "";
+            updatePassportValidityBadge(card);
 
             card.ui.resultsSection.classList.remove('hidden');
             card.status = 'success';
             
             // Increment Scan Count
-            if(currentUser) {
+            if (currentUser && currentUser.username) {
                 USERS_COL_REF.doc(currentUser.username).update({
                     scanCount: firebase.firestore.FieldValue.increment(1),
                     lastScanTime: new Date().toISOString()
@@ -1160,6 +1306,242 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error("Parsing error:", err);
             showError(card, "Failed to parse passport details. The image might be blurry.");
+        }
+    }
+
+    // ═══════════ SMART PASTE (WINDOWS PHOTOS TEXT SCANNER / PDF TEXT / MRZ) ═══════════
+    function parseVisualZoneLinesScanner(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const out = {};
+        const isLabelLine = (l) => /surname|other names|given names|date of birth|date of issue|date of expiry|place of birth|profession|national status|nationality|passport no|type\b|country code|holder.?s sign|authority|id no/i.test(l);
+        const isMrzLine = (l) => /^[A-Z0-9<]{25,}$/.test(l.replace(/\s+/g, '')) && l.includes('<');
+
+        function nextValueAfter(idx) {
+            for (let j = idx + 1; j < Math.min(lines.length, idx + 4); j++) {
+                const cand = lines[j].trim();
+                if (!cand || isLabelLine(cand) || isMrzLine(cand)) continue;
+                return cand;
+            }
+            return '';
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const l = lines[i];
+            if (/\bsurname\b/i.test(l)) {
+                const inline = l.replace(/.*surname[^:\/]*[:\/]?\s*/i, '').trim();
+                const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+                if (val) out.lastName = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+            }
+            if (/\b(other names|given names|forename)\b/i.test(l)) {
+                const inline = l.replace(/.*(other names|given names|forename)[^:\/]*[:\/]?\s*/i, '').trim();
+                const val = (inline && !isLabelLine(inline) && inline.length > 1) ? inline : nextValueAfter(i);
+                if (val) out.firstName = val.replace(/[^A-Za-z \-']/g, '').trim().toUpperCase();
+            }
+            if (/date of birth/i.test(l)) {
+                const dm = (l + ' ' + (lines[i + 1] || '')).match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+                if (dm) out.dob = `${dm[1].padStart(2, '0')}/${dm[2].padStart(2, '0')}/${dm[3]}`;
+            }
+            if (/date of expiry|expiry date/i.test(l)) {
+                const em = (l + ' ' + (lines[i + 1] || '')).match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+                if (em) out.expiry = `${em[1].padStart(2, '0')}/${em[2].padStart(2, '0')}/${em[3]}`;
+            }
+            if (/national status|nationality/i.test(l)) {
+                const seg = l + ' ' + (lines[i + 1] || '');
+                if (/sri\s*lankan|lka/i.test(seg)) out.nationality = 'LKA';
+            }
+            if (/^(sex|gender)\b/i.test(l)) {
+                const seg = (l + ' ' + (lines[i + 1] || '')).toUpperCase();
+                if (/\bFEMALE\b|\bF\b/.test(seg)) out.sex = 'Female';
+                else if (/\bMALE\b|\bM\b/.test(seg)) out.sex = 'Male';
+            }
+        }
+        if (!out.passportNo) {
+            for (const l of lines) {
+                if (isMrzLine(l)) continue;
+                const pm = l.match(/\b([A-Z]{1,2}\d{6,8})\b/);
+                if (pm && !/^19\d{6}|20\d{6}$/.test(pm[1])) {
+                    out.passportNo = pm[1].toUpperCase();
+                    break;
+                }
+            }
+        }
+        if (!out.sex) {
+            for (const l of lines) {
+                if (l === 'M') { out.sex = 'Male'; break; }
+                if (l === 'F') { out.sex = 'Female'; break; }
+            }
+        }
+        return out;
+    }
+
+    function parseSmartPassportText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        const result = {};
+
+        const cleanedLines = text
+            .replace(/[\(\[\{\©\«]/g, '<')
+            .toUpperCase()
+            .split(/\r?\n/)
+            .map(l => l.trim().replace(/\s+/g, ''))
+            .filter(l => l.length >= 28);
+
+        let l1 = null, l2 = null;
+        for (let i = 0; i < cleanedLines.length - 1; i++) {
+            const a = cleanString(cleanedLines[i]);
+            const b = cleanString(cleanedLines[i + 1]);
+            if (a.startsWith('P') && a.length >= 38 && b.length >= 38 && a.includes('<') && b.includes('<')) {
+                l1 = a.padEnd(44, '<').substring(0, 44);
+                l2 = b.padEnd(44, '<').substring(0, 44);
+                break;
+            }
+        }
+
+        if (l1 && l2) {
+            const nameParts = l1.substring(5).split('<<');
+            result.lastName = nameParts[0].replace(/</g, ' ').trim();
+            result.firstName = (nameParts[1] || '').replace(/</g, ' ').trim();
+            let pp = l2.substring(0, 9).replace(/</g, '');
+            if (pp.length > 1) pp = pp.charAt(0) + pp.slice(1).replace(/O/g, '0');
+            result.passportNo = pp;
+            result.nationality = l2.substring(10, 13).replace(/</g, '') || l1.substring(2, 5).replace(/</g, '');
+            const dobRaw = l2.substring(13, 19);
+            if (/^\d{6}$/.test(dobRaw)) {
+                let y = parseInt(dobRaw.substring(0, 2), 10);
+                y = y > new Date().getFullYear() % 100 ? 1900 + y : 2000 + y;
+                result.dob = `${dobRaw.substring(4, 6)}/${dobRaw.substring(2, 4)}/${y}`;
+            }
+            const sx = l2.substring(20, 21);
+            if (sx === 'M') result.sex = 'Male';
+            else if (sx === 'F') result.sex = 'Female';
+            const expRaw = l2.substring(21, 27);
+            if (/^\d{6}$/.test(expRaw)) {
+                const ey = 2000 + parseInt(expRaw.substring(0, 2), 10);
+                result.expiry = `${expRaw.substring(4, 6)}/${expRaw.substring(2, 4)}/${ey}`;
+            }
+        }
+
+        const vz = parseVisualZoneLinesScanner(text);
+        if (vz.firstName) result.firstName = vz.firstName;
+        if (vz.lastName) result.lastName = vz.lastName;
+        if (!result.passportNo && vz.passportNo) result.passportNo = vz.passportNo;
+        if (!result.sex && vz.sex) result.sex = vz.sex;
+        if (!result.nationality && vz.nationality) result.nationality = vz.nationality;
+        if (!result.dob && vz.dob) result.dob = vz.dob;
+        if (!result.expiry && vz.expiry) result.expiry = vz.expiry;
+
+        return Object.keys(result).length ? result : null;
+    }
+
+    function applyParsedToCard(parsed, card) {
+        if (parsed.firstName !== undefined) card.ui.inputs.firstName.value = parsed.firstName;
+        if (parsed.lastName !== undefined) card.ui.inputs.lastName.value = parsed.lastName;
+        if (parsed.sex !== undefined) card.ui.inputs.sex.value = parsed.sex;
+        if (parsed.nationality !== undefined) card.ui.inputs.nationality.value = parsed.nationality;
+        if (parsed.dob !== undefined) card.ui.inputs.dob.value = parsed.dob;
+        if (parsed.passportNo !== undefined) card.ui.inputs.passportNo.value = parsed.passportNo;
+        if (parsed.expiry !== undefined) card.ui.inputs.expiry.value = parsed.expiry;
+        updatePassportValidityBadge(card);
+        if (card.ui.errorBanner) card.ui.errorBanner.classList.add('hidden');
+        card.ui.scanningOverlay.classList.add('hidden');
+        card.ui.resultsSection.classList.remove('hidden');
+        card.status = 'success';
+    }
+
+    let pasteTargetCard = null;
+    const smartPasteModal = document.getElementById('smart-paste-modal');
+    const smartPasteTextarea = document.getElementById('smart-paste-textarea');
+
+    function openSmartPasteModal(targetCard) {
+        pasteTargetCard = targetCard || null;
+        if (smartPasteTextarea) smartPasteTextarea.value = '';
+        if (smartPasteModal) smartPasteModal.classList.remove('hidden');
+        setTimeout(() => smartPasteTextarea && smartPasteTextarea.focus(), 50);
+    }
+
+    function closeSmartPasteModal() {
+        pasteTargetCard = null;
+        if (smartPasteModal) smartPasteModal.classList.add('hidden');
+    }
+
+    const btnOpenPaste = document.getElementById('btn-open-paste-modal');
+    if (btnOpenPaste) btnOpenPaste.addEventListener('click', () => openSmartPasteModal(null));
+    const btnOpenPasteGlobal = document.getElementById('btn-open-paste-modal-global');
+    if (btnOpenPasteGlobal) btnOpenPasteGlobal.addEventListener('click', () => openSmartPasteModal(null));
+    const btnClosePaste = document.getElementById('close-smart-paste-modal');
+    if (btnClosePaste) btnClosePaste.addEventListener('click', closeSmartPasteModal);
+    const btnCancelPaste = document.getElementById('btn-cancel-smart-paste');
+    if (btnCancelPaste) btnCancelPaste.addEventListener('click', closeSmartPasteModal);
+
+    const btnApplySmartPaste = document.getElementById('btn-apply-smart-paste');
+    if (btnApplySmartPaste) {
+        btnApplySmartPaste.addEventListener('click', () => {
+            const raw = smartPasteTextarea ? smartPasteTextarea.value : '';
+            const parsed = parseSmartPassportText(raw);
+            if (!parsed) {
+                alert('Could not detect Windows Photos passport text or MRZ lines. Please check the pasted text.');
+                return;
+            }
+            let target = pasteTargetCard;
+            if (!target) {
+                uploadSection.classList.add('hidden');
+                globalActions.classList.remove('hidden');
+                target = createPassportCard(null);
+            }
+            applyParsedToCard(parsed, target);
+            closeSmartPasteModal();
+        });
+    }
+
+    function updatePassportValidityBadge(card) {
+        const expiryInput = card.ui.inputs.expiry;
+        const badgeEl = card.ui.cardElement.querySelector('.res-validity-badge');
+        if (!badgeEl || !expiryInput) return;
+
+        const expiryVal = expiryInput.value.trim();
+        if (!expiryVal) {
+            badgeEl.className = 'passport-validity-badge unknown';
+            badgeEl.innerHTML = `<span class="material-icons" style="font-size:16px;">help_outline</span> <span>No Expiry Date</span>`;
+            return;
+        }
+
+        let day, month, year;
+        const match = expiryVal.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+        if (match) {
+            day = parseInt(match[1], 10);
+            month = parseInt(match[2], 10);
+            year = parseInt(match[3], 10);
+        } else {
+            const isoMatch = expiryVal.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+            if (isoMatch) {
+                day = parseInt(isoMatch[3], 10);
+                month = parseInt(isoMatch[2], 10);
+                year = parseInt(isoMatch[1], 10);
+            }
+        }
+
+        if (!day || !month || !year) {
+            badgeEl.className = 'passport-validity-badge unknown';
+            badgeEl.innerHTML = `<span class="material-icons" style="font-size:16px;">help_outline</span> <span>Unrecognized Date</span>`;
+            return;
+        }
+
+        const expDate = new Date(year, month - 1, day);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const diffDays = Math.round((expDate - today) / (1000 * 60 * 60 * 24));
+        const months = (diffDays / 30.4375).toFixed(1);
+
+        if (diffDays <= 0) {
+            badgeEl.className = 'passport-validity-badge expired';
+            badgeEl.innerHTML = `<span class="material-icons" style="font-size:16px;">cancel</span> <span>✕ EXPIRED (${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year})</span>`;
+        } else if (diffDays < 180) {
+            badgeEl.className = 'passport-validity-badge warning';
+            badgeEl.innerHTML = `<span class="material-icons" style="font-size:16px;">warning</span> <span>⚠ Less than 6 Months! (~${months} mo / ${diffDays} d left)</span>`;
+        } else {
+            badgeEl.className = 'passport-validity-badge valid';
+            badgeEl.innerHTML = `<span class="material-icons" style="font-size:16px;">check_circle</span> <span>✓ 6+ Months Valid (~${months} mo / ${diffDays} d left)</span>`;
         }
     }
 
@@ -1193,4 +1575,56 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }).catch(err => console.error("Failed to copy:", err));
     }
+
+    // ==== Listen for Visa Check Verification Results ====
+    window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'VERIFICATION_RESULT') {
+            const allMatched = event.data.allMatched;
+            const cards = document.querySelectorAll('.passport-card');
+            cards.forEach(card => {
+                if (allMatched) {
+                    card.style.border = '3px solid #28a745';
+                    card.style.boxShadow = '0 0 15px rgba(40, 167, 69, 0.5)';
+                } else {
+                    card.style.border = '3px solid #dc3545';
+                    card.style.boxShadow = '0 0 15px rgba(220, 53, 69, 0.5)';
+                }
+            });
+        }
+    });
+
+    // Handle Visa Check Done Button
+    const btnVisaDone = document.getElementById('btn-visa-done');
+    if (btnVisaDone) {
+        btnVisaDone.addEventListener('click', () => {
+            const passportsData = [];
+            const cards = document.querySelectorAll('.passport-card');
+            
+            cards.forEach(card => {
+                const getVal = (cls, id) => {
+                    const el = card.querySelector(cls) || (id ? card.querySelector(`input[id^="${id}"]`) : null);
+                    return el ? el.value.trim() : '';
+                };
+                passportsData.push({
+                    passportNumber: getVal('.res-passport-no', 'passport-number'),
+                    names: getVal('.res-first-name', 'names'),
+                    surname: getVal('.res-last-name', 'surname'),
+                    nationality: getVal('.res-nationality', 'nationality'),
+                    dateOfBirth: getVal('.res-dob', 'dob'),
+                    sex: getVal('.res-sex', 'sex'),
+                    dateOfExpiry: getVal('.res-expiry', 'expiry'),
+                    personalNumber: getVal('.res-personal-number', 'personal-number')
+                });
+            });
+
+            console.log("Sending passport data to TH VISA checker:", passportsData);
+
+            // Send to parent window
+            window.parent.postMessage({
+                type: 'PASSPORT_SCANNED',
+                data: passportsData
+            }, '*');
+        });
+    }
+
 });
