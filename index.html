@@ -2448,7 +2448,7 @@
 
         <!-- Project Card 3: FlowBot Desktop Automator -->
         <div class="tool-card card-gold" id="tool-flowbot"
-          onclick="launchLocalProject('FlowBot Automator', 'http://127.0.0.1:7788', 'g:\\01 My Projects\\04_Automate_FlowBot\\FlowBot.bat', 'hub-status-flowbot')">
+          onclick="launchLocalProject('FlowBot Automator', 'flowbot', 'g:\\01 My Projects\\04_Automate_FlowBot\\START_FLOWBOT_ONLINE.bat', 'hub-status-flowbot')">
           <div style="display:flex; justify-content:space-between; align-items:flex-start;">
             <div class="tool-icon">
               <i class="fas fa-bolt"></i>
@@ -2465,9 +2465,9 @@
             <div class="tool-action" style="margin:0;">Launch UI <i class="fas fa-play"></i></div>
             <div class="admin-only-action" style="display:flex; gap:6px;" onclick="event.stopPropagation()">
               <button type="button" class="feature-tag"
-                onclick="copyHubCommand('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\FlowBot.bat', 'FlowBot.bat path copied!')"
+                onclick="copyHubCommand('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\START_FLOWBOT_ONLINE.bat', 'START_FLOWBOT_ONLINE.bat path copied!')"
                 style="border:none; cursor:pointer; background:rgba(245,158,11,0.15); color:#b45309; font-weight:600;">
-                <i class="fas fa-terminal"></i> Copy .bat
+                <i class="fas fa-terminal"></i> Copy Online .bat
               </button>
               <a href="https://github.com/Prabdsanju/Automate" target="_blank" class="feature-tag"
                 style="text-decoration:none; background:rgba(15,23,42,0.08); color:#0f172a; font-weight:600;">
@@ -2479,7 +2479,7 @@
 
         <!-- Project Card 4: Auto Video Editor Studio -->
         <div class="tool-card card-orange" id="tool-video-editor"
-          onclick="launchLocalProject('Auto Video Editor', 'http://localhost:4173', 'cd /d &quot;g:\\01 My Projects\\05_Auto_Video_Editor&quot; && npm run studio-ui', 'hub-status-video')">
+          onclick="launchLocalProject('Auto Video Editor', 'video', 'g:\\01 My Projects\\05_Auto_Video_Editor\\START_STUDIO_ONLINE.bat', 'hub-status-video')">
           <div style="display:flex; justify-content:space-between; align-items:flex-start;">
             <div class="tool-icon">
               <i class="fas fa-film"></i>
@@ -2496,9 +2496,9 @@
             <div class="tool-action" style="margin:0;">Launch Studio <i class="fas fa-play"></i></div>
             <div class="admin-only-action" style="display:flex; gap:6px;" onclick="event.stopPropagation()">
               <button type="button" class="feature-tag"
-                onclick="copyHubCommand('cd /d &quot;g:\\\\01 My Projects\\\\05_Auto_Video_Editor&quot; && npm run studio-ui', 'Studio start command copied!')"
+                onclick="copyHubCommand('g:\\\\01 My Projects\\\\05_Auto_Video_Editor\\\\START_STUDIO_ONLINE.bat', 'START_STUDIO_ONLINE.bat path copied!')"
                 style="border:none; cursor:pointer; background:rgba(249,115,22,0.15); color:#c2410c; font-weight:600;">
-                <i class="fas fa-terminal"></i> Copy Cmd
+                <i class="fas fa-terminal"></i> Copy Online .bat
               </button>
               <a href="https://github.com/Prabdsanju/Auto-Video-Editor" target="_blank" class="feature-tag"
                 style="text-decoration:none; background:rgba(15,23,42,0.08); color:#0f172a; font-weight:600;">
@@ -2544,6 +2544,8 @@
     let currentUser = null;
     let unsubCredentials = null;
     let unsubVisibility = null;
+    let unsubHubUrls = null;
+    let hubCustomUrls = { flowbotUrl: '', videoEditorUrl: '' };
 
     // Read any locally cached avatars into USERS initially
     Object.keys(USERS).forEach(username => {
@@ -2556,6 +2558,7 @@
     function stopPortalRealtimeSync() {
       if (typeof unsubCredentials === 'function') { unsubCredentials(); unsubCredentials = null; }
       if (typeof unsubVisibility === 'function') { unsubVisibility(); unsubVisibility = null; }
+      if (typeof unsubHubUrls === 'function') { unsubHubUrls(); unsubHubUrls = null; }
     }
 
     function startPortalRealtimeSync() {
@@ -2600,6 +2603,17 @@
             if (window.bpRefreshChatAuth) window.bpRefreshChatAuth();
           }
         }, err => console.warn('tool_visibility sync:', err));
+      }
+
+      if (!unsubHubUrls) {
+        unsubHubUrls = db.collection('slw_settings').doc('hub_urls').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          hubCustomUrls = {
+            flowbotUrl: (d.flowbotUrl || '').trim(),
+            videoEditorUrl: (d.videoEditorUrl || '').trim()
+          };
+          checkHubEcosystemStatus();
+        }, err => console.warn('hub_urls sync:', err));
       }
     }
 
@@ -3354,10 +3368,12 @@
     function checkHubEcosystemStatus() {
       const icon = document.getElementById('hub-refresh-icon');
       if (icon) icon.classList.add('fa-spin');
+      const fbUrl = hubCustomUrls.flowbotUrl || 'http://127.0.0.1:7788/';
+      const vidUrl = hubCustomUrls.videoEditorUrl || 'http://localhost:4173/';
       Promise.all([
         pingHubTarget('https://www.travanoratravel.com/favicon.ico', 'hub-status-travanora', 'Live Online', 'Check Failed'),
-        pingHubTarget('http://127.0.0.1:7788/', 'hub-status-flowbot', 'Running :7788', 'Offline (Local)'),
-        pingHubTarget('http://localhost:4173/', 'hub-status-video', 'Running :4173', 'Offline (Local)')
+        pingHubTarget(fbUrl, 'hub-status-flowbot', hubCustomUrls.flowbotUrl ? 'Online (Tunnel)' : 'Running :7788', hubCustomUrls.flowbotUrl ? 'Tunnel Offline' : 'Offline (Local)'),
+        pingHubTarget(vidUrl, 'hub-status-video', hubCustomUrls.videoEditorUrl ? 'Online (Tunnel)' : 'Running :4173', hubCustomUrls.videoEditorUrl ? 'Tunnel Offline' : 'Offline (Local)')
       ]).finally(() => {
         if (icon) setTimeout(() => icon.classList.remove('fa-spin'), 400);
       });
@@ -3375,23 +3391,27 @@
       }
     }
 
-    async function launchLocalProject(name, localUrl, fallbackCmd, badgeId) {
+    async function launchLocalProject(name, targetKey, fallbackCmd, badgeId) {
       window.slwLogActivity('Launched ' + name);
+      const targetUrl = targetKey === 'flowbot'
+        ? (hubCustomUrls.flowbotUrl || 'http://127.0.0.1:7788')
+        : (targetKey === 'video' ? (hubCustomUrls.videoEditorUrl || 'http://localhost:4173') : targetKey);
+
       if (hubReachableState[badgeId]) {
-        window.open(localUrl, '_blank');
+        window.open(targetUrl, '_blank');
         return;
       }
       // Re-check quickly before giving fallback instructions
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1200);
+      const timer = setTimeout(() => controller.abort(), 1400);
       try {
-        await fetch(localUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        await fetch(targetUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
         clearTimeout(timer);
         hubReachableState[badgeId] = true;
-        window.open(localUrl, '_blank');
+        window.open(targetUrl, '_blank');
       } catch (e) {
         clearTimeout(timer);
-        copyHubCommand(fallbackCmd, name + ' is offline on this PC. Start command copied — run it locally first!');
+        copyHubCommand(fallbackCmd, name + ' is offline. Start script path copied — run it on your PC first!');
       }
     }
 

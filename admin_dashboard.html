@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta name="viewport" content="width=1280">
+  <meta name="viewport" content="width=1280">
   <meta charset="UTF-8">
   <title>Admin Dashboard — BP Travel Tools</title>
   <link rel="icon" type="image/png" href="Dp/Image.png">
@@ -9,10 +10,17 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="team_chat.css?v=3.6">
   <style>
-    .bp-chat-trigger { right: 105px !important; }
-    .bp-chat-window { right: 105px !important; }
+    .bp-chat-trigger {
+      right: 105px !important;
+    }
+
+    .bp-chat-window {
+      right: 105px !important;
+    }
   </style>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --primary: #f09819;
@@ -45,9 +53,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     }
-    
+
     .nav-brand {
       display: flex;
       align-items: center;
@@ -73,15 +81,13 @@
       position: absolute;
       inset: -3px;
       border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0%,
-        transparent 55%,
-        rgba(84, 183, 50, 0.4) 75%,
-        #54b732 88%,
-        #ffb800 96%,
-        #ffffff 100%
-      );
+      background: conic-gradient(from 0deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(84, 183, 50, 0.4) 75%,
+          #54b732 88%,
+          #ffb800 96%,
+          #ffffff 100%);
       animation: ringRotate 2.2s linear infinite;
       filter: drop-shadow(0 0 6px rgba(84, 183, 50, 0.8));
       z-index: 1;
@@ -109,10 +115,15 @@
     }
 
     @keyframes ringRotate {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
     }
-    
+
     .btn-back {
       background: var(--surface2);
       color: var(--text);
@@ -123,7 +134,10 @@
       font-weight: 600;
       transition: all 0.2s;
     }
-    .btn-back:hover { background: var(--border); }
+
+    .btn-back:hover {
+      background: var(--border);
+    }
 
     .dashboard-container {
       max-width: 1200px;
@@ -132,34 +146,146 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 30px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     }
 
     .admin-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
-      border-bottom: 1px solid var(--border); padding-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 15px;
     }
-    .admin-header h2 { font-size: 1.5rem; color: var(--text); display: flex; align-items: center; gap: 10px; margin: 0; }
-    .admin-header h2 i { color: var(--primary); }
-    .admin-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
-    @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
-    
-    .admin-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
-    .admin-card h3 { font-size: 1.1rem; margin-bottom: 15px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0; }
-    
-    .user-status-list { display: flex; flex-direction: column; gap: 15px; }
-    .user-status-item { display: flex; align-items: center; gap: 15px; padding: 10px; background: var(--surface); border-radius: var(--radius-sm); border: 1px solid var(--border); }
-    .user-status-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
-    .user-status-info { flex: 1; }
-    .user-status-name { font-weight: 600; color: var(--text); margin-bottom: 3px; display: block; text-transform: capitalize; }
-    .user-status-time { font-size: 0.8rem; color: var(--text2); }
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
-    .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
-    
-    .activity-feed { max-height: 500px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 10px; }
-    .activity-item { padding: 12px; background: var(--surface); border-left: 3px solid var(--primary); border-radius: 4px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.9rem; line-height: 1.4; }
-    .activity-time { font-size: 0.75rem; color: var(--text2); margin-top: 5px; display: block; }
-    
+
+    .admin-header h2 {
+      font-size: 1.5rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .admin-header h2 i {
+      color: var(--primary);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .admin-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-top: 0;
+    }
+
+    .user-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .user-status-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 10px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .user-status-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .user-status-info {
+      flex: 1;
+    }
+
+    .user-status-name {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+      display: block;
+      text-transform: capitalize;
+    }
+
+    .user-status-time {
+      font-size: 0.8rem;
+      color: var(--text2);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+
+    .status-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .activity-feed {
+      max-height: 500px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .activity-item {
+      padding: 12px;
+      background: var(--surface);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: var(--text2);
+      margin-top: 5px;
+      display: block;
+    }
+
     .activity-date-header {
       font-size: 0.85rem;
       font-weight: 700;
@@ -169,9 +295,23 @@
       border-bottom: 1px dashed var(--border);
       padding-bottom: 3px;
     }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
   </style>
 </head>
+
 <body>
 
   <nav class="navbar">
@@ -184,7 +324,7 @@
       </div>
       <span>BP TRAVEL TOOLS</span>
     </a>
-    
+
   </nav>
 
   <div class="dashboard-container">
@@ -200,9 +340,12 @@
         </div>
       </div>
       <div class="admin-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
           <h3 style="margin:0; border:none; padding:0;">Live Activity Feed</h3>
-          <button onclick="clearLogs()" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:600;"><i class="fas fa-trash"></i> Clear</button>
+          <button onclick="clearLogs()"
+            style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:600;"><i
+              class="fas fa-trash"></i> Clear</button>
         </div>
         <div class="activity-feed" id="admin-activity-feed">
           <!-- Populated by JS -->
@@ -211,11 +354,13 @@
     </div>
 
     <div class="admin-card" style="margin-top: 30px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
         <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
           <i class="fas fa-network-wired" style="color:var(--primary);"></i> All Projects Ecosystem Monitor
         </h3>
-        <button onclick="refreshEcosystemMonitor()" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.82rem; font-weight:600;">
+        <button onclick="refreshEcosystemMonitor()"
+          style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.82rem; font-weight:600;">
           <i class="fas fa-sync-alt" id="eco-refresh-icon"></i> Check All Statuses
         </button>
       </div>
@@ -234,27 +379,45 @@
             <tr style="border-bottom:1px solid var(--border);">
               <td style="padding:10px; font-weight:600;">01 TravaNora Website</td>
               <td style="padding:10px;">Next.js 16 + Postgres</td>
-              <td style="padding:10px;"><span id="eco-status-travanora" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;"><span id="eco-status-travanora"
+                  style="font-weight:600; color:#64748b;">Checking...</span></td>
               <td style="padding:10px;">
-                <a href="https://www.travanoratravel.com" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-globe"></i> Live Site</a>
-                <a href="https://www.travanoratravel.com/admin" target="_blank" style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-user-shield"></i> Web Admin</a>
+                <a href="https://www.travanoratravel.com" target="_blank"
+                  style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i
+                    class="fas fa-globe"></i> Live Site</a>
+                <a href="https://www.travanoratravel.com/admin" target="_blank"
+                  style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-user-shield"></i> Web
+                  Admin</a>
               </td>
               <td style="padding:10px; text-align:right;">
-                <a href="https://github.com/Prabdsanju/TravaNoraTravel" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+                <a href="https://github.com/Prabdsanju/TravaNoraTravel" target="_blank"
+                  style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i>
+                  GitHub</a>
               </td>
             </tr>
             <tr style="border-bottom:1px solid var(--border);">
               <td style="padding:10px; font-weight:600;">02 BP Travel Tools Hub</td>
               <td style="padding:10px;">GitHub Pages + Firebase</td>
-              <td style="padding:10px;"><span id="eco-status-tools" style="font-weight:600; color:#15803d;">● Active Hub</span></td>
+              <td style="padding:10px;"><span id="eco-status-tools" style="font-weight:600; color:#15803d;">● Active
+                  Hub</span></td>
               <td style="padding:10px;">
-                <a href="index.html" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-home"></i> Portal</a>
-                <a href="TravaNora/index.html" target="_blank" style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-palette"></i> TravaNora Studio</a>
+                <a href="index.html"
+                  style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i
+                    class="fas fa-home"></i> Portal</a>
+                <a href="TravaNora/index.html" target="_blank"
+                  style="color:#7e22ce; font-weight:600; text-decoration:none;"><i class="fas fa-palette"></i> TravaNora
+                  Studio</a>
               </td>
               <td style="padding:10px; text-align:right; white-space:nowrap;">
-                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/authentication/users" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i class="fas fa-fire"></i> Auth</a>
-                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/firestore/rules" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;">Rules</a>
-                <a href="https://github.com/BPTravelAgent/Tools" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/authentication/users"
+                  target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i
+                    class="fas fa-fire"></i> Auth</a>
+                <a href="https://console.firebase.google.com/project/sun-leisure-world-portal/firestore/rules"
+                  target="_blank"
+                  style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;">Rules</a>
+                <a href="https://github.com/BPTravelAgent/Tools" target="_blank"
+                  style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i>
+                  GitHub</a>
               </td>
             </tr>
             <tr style="border-bottom:1px solid var(--border);">
@@ -262,55 +425,94 @@
               <td style="padding:10px;">Standalone Firebase App</td>
               <td style="padding:10px;"><span style="font-weight:600; color:#15803d;">● Live (Auth Locked)</span></td>
               <td style="padding:10px;">
-                <a href="passport-scanner/V2/index.html" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;"><i class="fas fa-id-card"></i> Open V2 Scanner</a>
+                <a href="passport-scanner/V2/index.html" target="_blank"
+                  style="color:var(--primary); font-weight:600; text-decoration:none;"><i class="fas fa-id-card"></i>
+                  Open V2 Scanner</a>
               </td>
               <td style="padding:10px; text-align:right; white-space:nowrap;">
-                <a href="https://console.firebase.google.com/project/bptravel-passport/authentication/users" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i class="fas fa-fire"></i> Auth</a>
-                <a href="https://console.firebase.google.com/project/bptravel-passport/firestore/rules" target="_blank" style="color:#d97706; text-decoration:none; font-weight:600;">Rules</a>
+                <a href="https://console.firebase.google.com/project/bptravel-passport/authentication/users"
+                  target="_blank" style="color:#d97706; text-decoration:none; font-weight:600; margin-right:10px;"><i
+                    class="fas fa-fire"></i> Auth</a>
+                <a href="https://console.firebase.google.com/project/bptravel-passport/firestore/rules" target="_blank"
+                  style="color:#d97706; text-decoration:none; font-weight:600;">Rules</a>
               </td>
             </tr>
             <tr style="border-bottom:1px solid var(--border);">
               <td style="padding:10px; font-weight:600;">04 FlowBot Automator</td>
               <td style="padding:10px;">Local Desktop (Port 7788)</td>
-              <td style="padding:10px;"><span id="eco-status-flowbot" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;"><span id="eco-status-flowbot"
+                  style="font-weight:600; color:#64748b;">Checking...</span></td>
               <td style="padding:10px;">
-                <a href="http://127.0.0.1:7788" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-play"></i> Open :7788</a>
-                <button onclick="copyEcoCmd('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\FlowBot.bat')" style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy .bat</button>
+                <a id="eco-link-flowbot" href="http://127.0.0.1:7788" target="_blank"
+                  style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i
+                    class="fas fa-play"></i> Open FlowBot</a>
+                <button onclick="copyEcoCmd('g:\\\\01 My Projects\\\\04_Automate_FlowBot\\\\START_FLOWBOT_ONLINE.bat')"
+                  style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy
+                  Online .bat</button>
               </td>
               <td style="padding:10px; text-align:right;">
-                <a href="https://github.com/Prabdsanju/Automate" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> GitHub</a>
+                <a href="https://github.com/Prabdsanju/Automate" target="_blank"
+                  style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i>
+                  GitHub</a>
               </td>
             </tr>
             <tr>
               <td style="padding:10px; font-weight:600;">05 Auto Video Editor</td>
               <td style="padding:10px;">Local Studio (Port 4173)</td>
-              <td style="padding:10px;"><span id="eco-status-video" style="font-weight:600; color:#64748b;">Checking...</span></td>
+              <td style="padding:10px;"><span id="eco-status-video"
+                  style="font-weight:600; color:#64748b;">Checking...</span></td>
               <td style="padding:10px;">
-                <a href="http://localhost:4173" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i class="fas fa-film"></i> Open :4173</a>
-                <button onclick="copyEcoCmd('cd /d &quot;g:\\\\01 My Projects\\\\05_Auto_Video_Editor&quot; && npm run studio-ui')" style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy Cmd</button>
+                <a id="eco-link-video" href="http://localhost:4173" target="_blank"
+                  style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:10px;"><i
+                    class="fas fa-film"></i> Open Studio</a>
+                <button
+                  onclick="copyEcoCmd('g:\\\\01 My Projects\\\\05_Auto_Video_Editor\\\\START_STUDIO_ONLINE.bat')"
+                  style="background:var(--surface2); border:1px solid var(--border); padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">Copy
+                  Online .bat</button>
               </td>
               <td style="padding:10px; text-align:right;">
-                <a href="https://github.com/Prabdsanju/Auto-Video-Editor" target="_blank" style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i> Private Repo</a>
+                <a href="https://github.com/Prabdsanju/Auto-Video-Editor" target="_blank"
+                  style="color:var(--text); text-decoration:none; font-weight:600;"><i class="fab fa-github"></i>
+                  Private Repo</a>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; align-items:end;">
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--text2); margin-bottom:4px;">FlowBot Cloudflare Tunnel URL (leave blank for Local :7788)</label>
+          <input type="url" id="eco-flowbot-url" placeholder="https://xxxx.trycloudflare.com" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--text2); margin-bottom:4px;">Auto Video Editor Cloudflare Tunnel URL (leave blank for Local :4173)</label>
+          <input type="url" id="eco-video-url" placeholder="https://yyyy.trycloudflare.com" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="saveHubTunnelUrls()" style="background:var(--green); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;"><i class="fas fa-save"></i> Save Online URLs</button>
+          <button onclick="clearHubTunnelUrls()" style="background:var(--surface2); border:1px solid var(--border); padding:8px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;">Use Localhost</button>
+        </div>
+      </div>
     </div>
 
     <div class="admin-card" style="margin-top: 30px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
         <h3 style="margin:0; border:none; padding:0;">Home Page Tools Visibility</h3>
       </div>
-      <div id="tools-visibility-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+      <div id="tools-visibility-container"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
         <!-- Checkboxes -->
       </div>
     </div>
 
     <div class="admin-card" style="margin-top: 30px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
         <h3 style="margin:0; border:none; padding:0;">User Management</h3>
-        <button onclick="openAddUserModal()" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:600;"><i class="fas fa-plus"></i> Add User</button>
+        <button onclick="openAddUserModal()"
+          style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:600;"><i
+            class="fas fa-plus"></i> Add User</button>
       </div>
       <table style="width:100%; border-collapse:collapse; text-align:left;">
         <thead>
@@ -329,12 +531,17 @@
 
     <!-- TH VISA Verification Logs Section -->
     <div class="admin-card" style="margin-top: 30px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
         <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
           <i class="fas fa-passport" style="color:var(--primary);"></i> TH VISA Verification Logs
-          <span id="visa-log-count" style="font-size:0.8rem; background:var(--surface); border:1px solid var(--border); padding:2px 8px; border-radius:12px; color:var(--text2); font-weight:normal;">0 logs</span>
+          <span id="visa-log-count"
+            style="font-size:0.8rem; background:var(--surface); border:1px solid var(--border); padding:2px 8px; border-radius:12px; color:var(--text2); font-weight:normal;">0
+            logs</span>
         </h3>
-        <button onclick="clearVisaLogs()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.82rem; font-weight:600;"><i class="fas fa-trash"></i> Clear Visa Logs</button>
+        <button onclick="clearVisaLogs()"
+          style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.82rem; font-weight:600;"><i
+            class="fas fa-trash"></i> Clear Visa Logs</button>
       </div>
       <div style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem;">
@@ -352,28 +559,53 @@
             </tr>
           </thead>
           <tbody id="admin-visa-logs-body">
-            <tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text2);">Loading visa verification logs...</td></tr>
+            <tr>
+              <td colspan="9" style="text-align:center; padding:20px; color:var(--text2);">Loading visa verification
+                logs...</td>
+            </tr>
           </tbody>
         </table>
+      </div>
+      <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; align-items:end;">
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--text2); margin-bottom:4px;">FlowBot Cloudflare Tunnel URL (leave blank for Local :7788)</label>
+          <input type="url" id="eco-flowbot-url" placeholder="https://xxxx.trycloudflare.com" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--text2); margin-bottom:4px;">Auto Video Editor Cloudflare Tunnel URL (leave blank for Local :4173)</label>
+          <input type="url" id="eco-video-url" placeholder="https://yyyy.trycloudflare.com" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="saveHubTunnelUrls()" style="background:var(--green); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;"><i class="fas fa-save"></i> Save Online URLs</button>
+          <button onclick="clearHubTunnelUrls()" style="background:var(--surface2); border:1px solid var(--border); padding:8px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;">Use Localhost</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="user-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
-    <div style="background:var(--surface); width:400px; padding:25px; border-radius:var(--radius-md); box-shadow:0 10px 25px rgba(0,0,0,0.1);">
-      <h3 id="user-modal-title" style="margin-top:0; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">Add User</h3>
+  <div id="user-modal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+    <div
+      style="background:var(--surface); width:400px; padding:25px; border-radius:var(--radius-md); box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+      <h3 id="user-modal-title"
+        style="margin-top:0; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">Add User
+      </h3>
       <input type="hidden" id="user-original-username">
       <div style="margin-bottom:15px;">
         <label style="display:block; margin-bottom:5px; font-weight:500; font-size:0.9rem;">Username</label>
-        <input type="text" id="user-username" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;">
+        <input type="text" id="user-username"
+          style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;">
       </div>
       <div style="margin-bottom:15px;">
         <label style="display:block; margin-bottom:5px; font-weight:500; font-size:0.9rem;">Full Name</label>
-        <input type="text" id="user-name" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;">
+        <input type="text" id="user-name"
+          style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;">
       </div>
       <div style="margin-bottom:15px;">
         <label style="display:block; margin-bottom:5px; font-weight:500; font-size:0.9rem;">Password</label>
-        <input type="text" id="user-password" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;" placeholder="Leave empty to keep unchanged">
+        <input type="text" id="user-password"
+          style="width:100%; padding:8px; border:1px solid var(--border); border-radius:4px; box-sizing:border-box;"
+          placeholder="Leave empty to keep unchanged">
       </div>
       <div style="margin-bottom:20px;">
         <label style="display:block; margin-bottom:5px; font-weight:500; font-size:0.9rem;">Role</label>
@@ -383,8 +615,10 @@
         </select>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button onclick="closeUserModal()" style="background:var(--surface2); border:1px solid var(--border); padding:8px 15px; border-radius:4px; cursor:pointer;">Cancel</button>
-        <button onclick="saveUser()" style="background:var(--green); color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer; font-weight:600;">Save</button>
+        <button onclick="closeUserModal()"
+          style="background:var(--surface2); border:1px solid var(--border); padding:8px 15px; border-radius:4px; cursor:pointer;">Cancel</button>
+        <button onclick="saveUser()"
+          style="background:var(--green); color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer; font-weight:600;">Save</button>
       </div>
     </div>
   </div>
@@ -394,7 +628,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase_init.js?v=3.0"></script>
   <script src="auth_security.js?v=1.0"></script>
-<script src="team_chat.js?v=3.6"></script>
+  <script src="team_chat.js?v=3.6"></script>
 
   <script>
     // Security check: Only allow authenticated admin
@@ -412,13 +646,13 @@
       const statusContainer = document.getElementById('admin-user-status');
       if (!statusContainer) return;
       statusContainer.innerHTML = '';
-      
+
       const now = new Date();
       Object.keys(USERS).forEach(u => {
         const statusData = latestStatuses[u];
         let isOnline = false;
         let timeText = 'Never logged in';
-        
+
         if (statusData && statusData.lastActive) {
           const lastActiveDate = statusData.lastActive.toDate ? statusData.lastActive.toDate() : new Date(statusData.lastActive);
           const diffMin = (now - lastActiveDate) / 1000 / 60;
@@ -429,10 +663,10 @@
             timeText = 'Last active: ' + lastActiveDate.toLocaleString();
           }
         }
-        
-        const avatarUrl = (USERS[u] && USERS[u].avatar) || 
-                          localStorage.getItem('slw_avatar_' + u) || 
-                          (u === 'admin' ? 'Dp/Image.png' : null);
+
+        const avatarUrl = (USERS[u] && USERS[u].avatar) ||
+          localStorage.getItem('slw_avatar_' + u) ||
+          (u === 'admin' ? 'Dp/Image.png' : null);
         const div = document.createElement('div');
         div.className = 'user-status-item';
         div.innerHTML = `
@@ -455,7 +689,7 @@
     function renderLogs() {
       const feedContainer = document.getElementById('admin-activity-feed');
       feedContainer.innerHTML = '';
-      
+
       if (latestLogs.length === 0) {
         feedContainer.innerHTML = '<div style="color:var(--text2); padding:20px; text-align:center;">No recent activity to display.</div>';
       } else {
@@ -465,17 +699,17 @@
           if (!groupedLogs[logDate]) groupedLogs[logDate] = [];
           groupedLogs[logDate].push(log);
         });
-        
+
         for (const [date, dateLogs] of Object.entries(groupedLogs)) {
           const dateHeader = document.createElement('div');
           dateHeader.className = 'activity-date-header';
           dateHeader.textContent = date === new Date().toLocaleDateString() ? 'Today' : date;
           feedContainer.appendChild(dateHeader);
-          
+
           dateLogs.forEach(log => {
             const div = document.createElement('div');
             div.className = 'activity-item';
-            const timeStr = log.time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const timeStr = log.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             div.innerHTML = `
               <strong>${(USERS[log.user] ? USERS[log.user].name : log.user)}</strong> ${log.action}
               <span class="activity-time">${timeStr}</span>
@@ -492,7 +726,7 @@
       if (btn) {
         const originalText = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Clearing...';
-        
+
         // Delete logs from Firestore
         db.collection('slw_activity_logs').get().then(snapshot => {
           const batch = db.batch();
@@ -541,10 +775,10 @@
       const container = document.getElementById('tools-visibility-container');
       if (!container) return;
       container.innerHTML = '';
-      
+
       TOOLS_LIST.forEach(tool => {
         const isVisible = visibilityData[tool.id] !== false; // default true
-        
+
         const div = document.createElement('div');
         div.style = "display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;";
         div.innerHTML = `
@@ -565,7 +799,7 @@
       const tbody = document.getElementById('admin-user-table-body');
       if (!tbody) return;
       tbody.innerHTML = '';
-      
+
       Object.entries(portalUsers).forEach(([username, u]) => {
         const avatarUrl = u.avatar || localStorage.getItem('slw_avatar_' + username) || (username === 'admin' ? 'Dp/Image.png' : null);
         const tr = document.createElement('tr');
@@ -597,7 +831,7 @@
 
     function editUser(username) {
       const u = portalUsers[username];
-      if(!u) return;
+      if (!u) return;
       document.getElementById('user-modal-title').textContent = 'Edit User';
       document.getElementById('user-original-username').value = username;
       document.getElementById('user-username').value = username;
@@ -619,7 +853,7 @@
       const name = document.getElementById('user-name').value.trim();
       const password = document.getElementById('user-password').value;
       const role = document.getElementById('user-role').value;
-      
+
       if (!username || !name) {
         alert('Username and Name are required.');
         return;
@@ -629,9 +863,9 @@
         alert('Password is required for new users.');
         return;
       }
-      
+
       const payload = { name, role };
-      
+
       if (origUser) {
         if (password) {
           alert('To change another user\'s password in Firebase Auth, please update it in Firebase Console -> Authentication -> Users.');
@@ -641,8 +875,8 @@
           .catch(e => alert('Error updating user: ' + e));
       } else {
         if (portalUsers[username]) {
-            alert('Username already exists!');
-            return;
+          alert('Username already exists!');
+          return;
         }
         if (password.length < 6) {
           alert('Firebase Auth requires passwords to be at least 6 characters.');
@@ -661,8 +895,8 @@
     }
 
     function deleteUser(username) {
-      if(username === 'admin') return;
-      if(confirm(`Are you sure you want to delete ${username}?`)) {
+      if (username === 'admin') return;
+      if (confirm(`Are you sure you want to delete ${username}?`)) {
         db.collection('slw_credentials').doc(username).delete()
           .then(() => {
             localStorage.removeItem('slw_avatar_' + username);
@@ -685,11 +919,11 @@
       }
       currentUser = verifiedUser;
       if (typeof db !== 'undefined') {
-      // Listen for user credentials
-      db.collection('slw_credentials').onSnapshot(snapshot => {
-        portalUsers = {};
-        USERS = {}; // clear and rebuild
-        snapshot.forEach(doc => {
+        // Listen for user credentials
+        db.collection('slw_credentials').onSnapshot(snapshot => {
+          portalUsers = {};
+          USERS = {}; // clear and rebuild
+          snapshot.forEach(doc => {
             const data = doc.data();
             if (data.avatar) {
               localStorage.setItem('slw_avatar_' + doc.id, data.avatar);
@@ -699,74 +933,74 @@
             }
             portalUsers[doc.id] = data;
             USERS[doc.id] = data;
+          });
+          if (!USERS['admin']) {
+            const cached = localStorage.getItem('slw_avatar_admin');
+            USERS['admin'] = { name: 'Admin', role: 'admin', avatar: cached || 'Dp/Image.png' };
+            portalUsers['admin'] = USERS['admin'];
+          }
+          window.USERS = USERS;
+          renderUserManagementTable();
+          renderStatuses();
         });
-        if (!USERS['admin']) {
-          const cached = localStorage.getItem('slw_avatar_admin');
-          USERS['admin'] = { name: 'Admin', role: 'admin', avatar: cached || 'Dp/Image.png' };
-          portalUsers['admin'] = USERS['admin'];
-        }
-        window.USERS = USERS;
-        renderUserManagementTable();
-        renderStatuses();
-      });
 
-      // Listen for user status updates
-      db.collection('slw_user_status').onSnapshot(snapshot => {
-        snapshot.forEach(doc => {
-           latestStatuses[doc.id] = doc.data();
+        // Listen for user status updates
+        db.collection('slw_user_status').onSnapshot(snapshot => {
+          snapshot.forEach(doc => {
+            latestStatuses[doc.id] = doc.data();
+          });
+          renderStatuses();
         });
-        renderStatuses();
-      });
 
-      // Listen for tool visibility
-      db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
-        renderToolsVisibility(doc.exists ? doc.data() : {});
-      });
-
-      // Listen for activity log updates
-      db.collection('slw_activity_logs').orderBy('time', 'desc').limit(100).onSnapshot(snapshot => {
-        latestLogs = [];
-        snapshot.forEach(doc => {
-           let data = doc.data();
-           if (data.time) {
-             latestLogs.push({ ...data, time: data.time.toDate(), id: doc.id });
-           }
+        // Listen for tool visibility
+        db.collection('slw_settings').doc('tool_visibility').onSnapshot(doc => {
+          renderToolsVisibility(doc.exists ? doc.data() : {});
         });
-        renderLogs();
-      });
 
-      // Listen for TH VISA Verification Logs
-      db.collection('slw_visa_verification_logs').orderBy('timestamp', 'desc').limit(100).onSnapshot(snapshot => {
-        const tbody = document.getElementById('admin-visa-logs-body');
-        const countSpan = document.getElementById('visa-log-count');
-        if (!tbody) return;
-        tbody.innerHTML = '';
+        // Listen for activity log updates
+        db.collection('slw_activity_logs').orderBy('time', 'desc').limit(100).onSnapshot(snapshot => {
+          latestLogs = [];
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.time) {
+              latestLogs.push({ ...data, time: data.time.toDate(), id: doc.id });
+            }
+          });
+          renderLogs();
+        });
 
-        if (countSpan) countSpan.textContent = `${snapshot.size} log(s)`;
+        // Listen for TH VISA Verification Logs
+        db.collection('slw_visa_verification_logs').orderBy('timestamp', 'desc').limit(100).onSnapshot(snapshot => {
+          const tbody = document.getElementById('admin-visa-logs-body');
+          const countSpan = document.getElementById('visa-log-count');
+          if (!tbody) return;
+          tbody.innerHTML = '';
 
-        if (snapshot.empty) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:25px; color:var(--text2);">No TH Visa verification records found.</td></tr>';
-          return;
-        }
+          if (countSpan) countSpan.textContent = `${snapshot.size} log(s)`;
 
-        snapshot.forEach(doc => {
-          const data = doc.data();
-          const timeStr = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toLocaleString() : 'Just now';
-          const isMatched = data.status === 'MATCHED';
-          const valStatus = data.validityStatus || 'UNKNOWN';
-
-          let valBadge = `<span style="background:#64748b; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">N/A</span>`;
-          if (valStatus === 'VALID') {
-            valBadge = `<span style="background:#10b981; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">✓ Pass (${data.validityRemaining || '6+ mo'})</span>`;
-          } else if (valStatus === 'WARNING') {
-            valBadge = `<span style="background:#f59e0b; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">⚠ &lt;6 mo (${data.validityRemaining || ''})</span>`;
-          } else if (valStatus === 'EXPIRED') {
-            valBadge = `<span style="background:#ef4444; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">✕ Expired</span>`;
+          if (snapshot.empty) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:25px; color:var(--text2);">No TH Visa verification records found.</td></tr>';
+            return;
           }
 
-          const tr = document.createElement('tr');
-          tr.style.borderBottom = '1px solid var(--border)';
-          tr.innerHTML = `
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            const timeStr = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toLocaleString() : 'Just now';
+            const isMatched = data.status === 'MATCHED';
+            const valStatus = data.validityStatus || 'UNKNOWN';
+
+            let valBadge = `<span style="background:#64748b; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">N/A</span>`;
+            if (valStatus === 'VALID') {
+              valBadge = `<span style="background:#10b981; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">✓ Pass (${data.validityRemaining || '6+ mo'})</span>`;
+            } else if (valStatus === 'WARNING') {
+              valBadge = `<span style="background:#f59e0b; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">⚠ &lt;6 mo (${data.validityRemaining || ''})</span>`;
+            } else if (valStatus === 'EXPIRED') {
+              valBadge = `<span style="background:#ef4444; color:white; padding:3px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">✕ Expired</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid var(--border)';
+            tr.innerHTML = `
             <td style="padding:10px; white-space:nowrap; font-size:0.8rem; color:var(--text2);">${timeStr}</td>
             <td style="padding:10px; font-weight:600; text-transform:capitalize;">${escapeHtml(data.officer || 'Agent')}</td>
             <td style="padding:10px; font-weight:600; color:var(--text);">${escapeHtml(data.passengerName || '—')}</td>
@@ -785,15 +1019,53 @@
               <button onclick="deleteSingleVisaLog('${doc.id}')" style="background:transparent; border:none; color:#ef4444; cursor:pointer; font-size:0.9rem;" title="Delete this log"><i class="fas fa-trash-can"></i></button>
             </td>
           `;
-          tbody.appendChild(tr);
+            tbody.appendChild(tr);
+          });
         });
-      });
 
-      // Refresh timestamps every minute
-      setInterval(renderStatuses, 60000);
-      refreshEcosystemMonitor();
+        // Listen for online tunnel URL overrides
+        db.collection('slw_settings').doc('hub_urls').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          ecoTunnelUrls = {
+            flowbotUrl: (d.flowbotUrl || '').trim(),
+            videoEditorUrl: (d.videoEditorUrl || '').trim()
+          };
+          const fbInput = document.getElementById('eco-flowbot-url');
+          const vidInput = document.getElementById('eco-video-url');
+          if (fbInput) fbInput.value = ecoTunnelUrls.flowbotUrl;
+          if (vidInput) vidInput.value = ecoTunnelUrls.videoEditorUrl;
+          const fbLink = document.getElementById('eco-link-flowbot');
+          const vidLink = document.getElementById('eco-link-video');
+          if (fbLink) fbLink.href = ecoTunnelUrls.flowbotUrl || 'http://127.0.0.1:7788';
+          if (vidLink) vidLink.href = ecoTunnelUrls.videoEditorUrl || 'http://localhost:4173';
+          refreshEcosystemMonitor();
+        });
+
+        // Refresh timestamps every minute
+        setInterval(renderStatuses, 60000);
+        refreshEcosystemMonitor();
       }
     });
+
+    let ecoTunnelUrls = { flowbotUrl: '', videoEditorUrl: '' };
+
+    function saveHubTunnelUrls() {
+      const flowbotUrl = (document.getElementById('eco-flowbot-url')?.value || '').trim().replace(/\/+$/, '');
+      const videoEditorUrl = (document.getElementById('eco-video-url')?.value || '').trim().replace(/\/+$/, '');
+      db.collection('slw_settings').doc('hub_urls').set({
+        flowbotUrl,
+        videoEditorUrl,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).then(() => {
+        alert('Saved! Main Hub cards now point to your updated URLs.');
+      }).catch(e => alert('Error saving URLs: ' + e.message));
+    }
+
+    function clearHubTunnelUrls() {
+      if (document.getElementById('eco-flowbot-url')) document.getElementById('eco-flowbot-url').value = '';
+      if (document.getElementById('eco-video-url')) document.getElementById('eco-video-url').value = '';
+      saveHubTunnelUrls();
+    }
 
     async function pingEcoTarget(url, elId, onlineText, offlineText) {
       const el = document.getElementById(elId);
@@ -813,10 +1085,12 @@
     function refreshEcosystemMonitor() {
       const icon = document.getElementById('eco-refresh-icon');
       if (icon) icon.classList.add('fa-spin');
+      const fbTarget = ecoTunnelUrls.flowbotUrl || 'http://127.0.0.1:7788/';
+      const vidTarget = ecoTunnelUrls.videoEditorUrl || 'http://localhost:4173/';
       Promise.all([
         pingEcoTarget('https://www.travanoratravel.com/favicon.ico', 'eco-status-travanora', 'Live Online', 'Unreachable'),
-        pingEcoTarget('http://127.0.0.1:7788/', 'eco-status-flowbot', 'Running Locally', 'Offline on PC'),
-        pingEcoTarget('http://localhost:4173/', 'eco-status-video', 'Running Locally', 'Offline on PC')
+        pingEcoTarget(fbTarget, 'eco-status-flowbot', ecoTunnelUrls.flowbotUrl ? 'Online (Tunnel)' : 'Running Locally', ecoTunnelUrls.flowbotUrl ? 'Tunnel Offline' : 'Offline on PC'),
+        pingEcoTarget(vidTarget, 'eco-status-video', ecoTunnelUrls.videoEditorUrl ? 'Online (Tunnel)' : 'Running Locally', ecoTunnelUrls.videoEditorUrl ? 'Tunnel Offline' : 'Offline on PC')
       ]).finally(() => {
         if (icon) setTimeout(() => icon.classList.remove('fa-spin'), 400);
       });
@@ -870,18 +1144,20 @@
 
 <!-- Mobile Friendly Home Button v4 -->
 <style>
-.slw-home-btn-container {
+  .slw-home-btn-container {
     position: fixed;
     bottom: 25px;
     right: 25px;
-    z-index: 2147483647 !important; /* Max z-index */
+    z-index: 2147483647 !important;
+    /* Max z-index */
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     animation: slwFadeInUp 0.5s ease;
-}
-.slw-home-btn {
+  }
+
+  .slw-home-btn {
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: white !important;
     width: 65px;
@@ -890,19 +1166,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.4), 0 0 0 4px rgba(255,255,255,0.7);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(255, 255, 255, 0.7);
     text-decoration: none;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     border: none;
     outline: none;
     cursor: pointer;
-}
-.slw-home-btn svg {
+  }
+
+  .slw-home-btn svg {
     width: 30px;
     height: 30px;
     fill: white;
-}
-.slw-home-text {
+  }
+
+  .slw-home-text {
     background: rgba(0, 0, 0, 0.7);
     color: white;
     font-size: 14px;
@@ -911,56 +1189,76 @@
     border-radius: 12px;
     font-family: sans-serif;
     letter-spacing: 0.5px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-.slw-home-btn:hover, .slw-home-btn:active {
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+
+  .slw-home-btn:hover,
+  .slw-home-btn:active {
     transform: scale(1.1) translateY(-2px);
-    box-shadow: 0 8px 25px rgba(37,99,235,0.6), 0 0 0 4px rgba(255,255,255,0.9);
-}
-@keyframes slwFadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@media print {
-    .slw-home-btn-container { display: none !important; }
-}
-@media (max-width: 768px) {
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6), 0 0 0 4px rgba(255, 255, 255, 0.9);
+  }
+
+  @keyframes slwFadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media print {
     .slw-home-btn-container {
-        bottom: 20px;
-        right: 20px;
+      display: none !important;
     }
+  }
+
+  @media (max-width: 768px) {
+    .slw-home-btn-container {
+      bottom: 20px;
+      right: 20px;
+    }
+
     .slw-home-btn {
-        width: 75px; 
-        height: 75px;
+      width: 75px;
+      height: 75px;
     }
+
     .slw-home-btn svg {
-        width: 35px;
-        height: 35px;
+      width: 35px;
+      height: 35px;
     }
+
     .slw-home-text {
-        font-size: 16px;
+      font-size: 16px;
     }
-}
+  }
 </style>
 <script>
-function slwGoHome() {
+  function slwGoHome() {
     const p = window.location.pathname;
     const isSub = p.includes('/archives/') || p.includes('/Oct%20Thailand%20Group%202026/') || p.includes('/JSON/');
     window.location.href = isSub ? '../index.html' : 'index.html';
-}
+  }
 </script>
 <div class="slw-home-btn-container no-print">
-    <a href="javascript:void(0)" onclick="slwGoHome()" class="slw-home-btn" title="Back to Home">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-    </a>
-    <span class="slw-home-text">HOME</span>
+  <a href="javascript:void(0)" onclick="slwGoHome()" class="slw-home-btn" title="Back to Home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+    </svg>
+  </a>
+  <span class="slw-home-text">HOME</span>
 </div>
 <!-- End Mobile Friendly Home Button -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').catch(() => { });
     });
   }
 </script>
+
 </html>
