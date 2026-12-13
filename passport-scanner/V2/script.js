@@ -25,9 +25,39 @@ document.addEventListener('DOMContentLoaded', () => {
         return e.endsWith('@bptravelagent.local') ? e.slice(0, -'@bptravelagent.local'.length) : e;
     }
 
+    const V2_DOC_ID_MAP = {
+        bpsanju: 'BPsanju',
+        kamesh: 'Kamesh',
+        piumal: 'Piumal',
+        piyumi: 'Piyumi'
+    };
+
+    async function resolveV2UserDoc(rawInput, signedEmail) {
+        const lower = v2EmailToUsername(signedEmail);
+        const candidates = [rawInput, V2_DOC_ID_MAP[lower], lower].filter(Boolean);
+        for (const docId of [...new Set(candidates)]) {
+            const snap = await USERS_COL_REF.doc(docId).get();
+            if (snap.exists) return snap.data();
+        }
+        return {
+            username: V2_DOC_ID_MAP[lower] || rawInput || lower,
+            role: lower === 'bpsanju' ? 'admin' : 'user',
+            type: 'pro',
+            trialDays: 0,
+            trialStartDate: null,
+            pic: null,
+            scanCount: 0,
+            lastLogin: null,
+            isOnline: true,
+            lastScanTime: null,
+            location: 'Unknown'
+        };
+    }
+
     // ---- State Management (Authenticated via Firebase Auth) ----
     let users = [];
     let unsubUsers = null;
+    let isSubmittingLogin = false;
     const loginBtn = document.querySelector('#login-form button[type="submit"]');
 
     function stopUsersListener() {
@@ -71,12 +101,42 @@ document.addEventListener('DOMContentLoaded', () => {
         return user.trialDays - diffDays;
     }
 
+    async function completeV2Login(user) {
+        if (user.type === 'trial') {
+            const daysLeft = getDaysRemaining(user);
+            if (daysLeft <= 0) {
+                await auth.signOut();
+                loginError.textContent = 'Your trial has expired. Please contact support.';
+                loginError.classList.remove('hidden');
+                return false;
+            }
+        }
+        currentUser = user;
+        if (user.role === 'admin') {
+            startAdminUsersListener();
+        }
+        loginSuccess();
+        return true;
+    }
+
+    // Auto-restore persisted Firebase Auth session (sign in once, stay signed in across visits)
+    auth.onAuthStateChanged(async (authUser) => {
+        if (isSubmittingLogin || currentUser || !authUser) return;
+        try {
+            const user = await resolveV2UserDoc('', authUser.email);
+            await completeV2Login(user);
+        } catch (err) {
+            console.warn('V2 session restore failed:', err);
+        }
+    });
+
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const usernameInput = document.getElementById('username').value.trim();
         const passwordInput = document.getElementById('password').value;
 
         loginError.classList.add('hidden');
+        isSubmittingLogin = true;
         if (loginBtn) {
             loginBtn.disabled = true;
             loginBtn.textContent = 'Signing in...';
@@ -85,52 +145,14 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const email = v2UsernameToEmail(usernameInput);
             const cred = await auth.signInWithEmailAndPassword(email, passwordInput);
-            const signedUname = v2EmailToUsername(cred.user.email);
-
-            // Try exact doc ID first, then case-insensitive match
-            let userDoc = await USERS_COL_REF.doc(usernameInput).get();
-            if (!userDoc.exists && signedUname !== usernameInput) {
-                userDoc = await USERS_COL_REF.doc(signedUname).get();
-            }
-
-            let user = userDoc.exists ? userDoc.data() : {
-                username: usernameInput || signedUname,
-                role: signedUname === 'bpsanju' ? 'admin' : 'user',
-                type: 'pro',
-                trialDays: 0,
-                trialStartDate: null,
-                pic: null,
-                scanCount: 0,
-                lastLogin: null,
-                isOnline: true,
-                lastScanTime: null,
-                location: 'Unknown'
-            };
-
-            if (!userDoc.exists) {
-                await USERS_COL_REF.doc(user.username).set(user);
-            }
-
-            if (user.type === 'trial') {
-                const daysLeft = getDaysRemaining(user);
-                if (daysLeft <= 0) {
-                    await auth.signOut();
-                    loginError.textContent = 'Your trial has expired. Please contact support.';
-                    loginError.classList.remove('hidden');
-                    return;
-                }
-            }
-
-            currentUser = user;
-            if (user.role === 'admin') {
-                startAdminUsersListener();
-            }
-            loginSuccess();
+            const user = await resolveV2UserDoc(usernameInput, cred.user.email);
+            await completeV2Login(user);
         } catch (err) {
             console.warn('V2 Firebase Auth login failed:', err && err.code);
             loginError.textContent = 'Invalid username or password.';
             loginError.classList.remove('hidden');
         } finally {
+            isSubmittingLogin = false;
             if (loginBtn) {
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'Login';
