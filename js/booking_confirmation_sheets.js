@@ -9,7 +9,9 @@
   'use strict';
 
   const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxt1wGx6SaS8a3fDKjO6eP05KOd3XeNHmGqraCXh2TBkKwEaWHdxsd7DpyxRqHGkKaoog/exec';
-  const SHEETS_FOLDER_NAME = 'BP Booking Confirmations';
+  // Uses the already-shared "BP Travel Costings" folder so team accounts (e.g. sunleisuretravels@gmail.com)
+  // automatically inherit Editor access with zero "You need access" prompts!
+  const SHEETS_FOLDER_NAME = 'BP Travel Costings';
 
   function getWebhookUrl() {
     return (localStorage.getItem('bp_sheets_webhook_url') || '').trim() || DEFAULT_WEBHOOK_URL;
@@ -88,7 +90,8 @@
     const lead = (state.customerNames?.find(n => n && n.trim()) || 'Booking')
       .replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 32);
     const dest = (state.destinations || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
-    return ['Booking Confirmation', inv, dest, lead].filter(Boolean).join(' - ');
+    // Ends with "Voucher" so Apps Script's trailing-digit INQ matcher never collides with Tour Costing sheets in the same shared folder
+    return ['Booking Confirmation', inv, dest, lead, 'Voucher'].filter(Boolean).join(' - ');
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -600,14 +603,18 @@
     const fileName = buildSheetFileName(state);
     const webhookUrl = getWebhookUrl();
 
+    // If the previously linked sheet was created in the old unshared folder, create a fresh shared one
+    const isOldUnsharedFolder = Boolean(state.googleSheetId && state.googleSheetFolder !== SHEETS_FOLDER_NAME);
+    const shouldCreateFresh = Boolean(opts.forceNew || isOldUnsharedFolder);
+
     const payload = {
       action: 'sync',
       base64: base64,
       fileName: fileName,
       folderName: SHEETS_FOLDER_NAME,
-      inq: state.invoiceNumber || state.fileNumber || null,
-      sheetId: opts.forceNew ? null : (state.googleSheetId || null),
-      sheetUrl: opts.forceNew ? null : (state.googleSheetUrl || null),
+      inq: null,
+      sheetId: shouldCreateFresh ? null : (state.googleSheetId || null),
+      sheetUrl: shouldCreateFresh ? null : (state.googleSheetUrl || null),
       updateMode: 'replace_all',
       sheetDirectives: [{ desiredTabName: 'Booking Confirmation', mode: 'modified' }]
     };
@@ -627,6 +634,7 @@
       sheetUrl: String(result.sheetUrl || result.tabUrl || '').split('#')[0],
       tabUrl: result.tabUrl || result.sheetUrl,
       folderUrl: result.folderUrl || '',
+      folderName: SHEETS_FOLDER_NAME,
       fileName: result.fileName || fileName,
       isUpdated: Boolean(result.isUpdated)
     };
@@ -961,7 +969,7 @@
         action: 'read_sheet_data',
         sheetId: targetId,
         sheetUrl: targetUrl ? String(targetUrl).split('#')[0] : null,
-        inq: state.invoiceNumber || state.fileNumber || null,
+        inq: null,
         fileName: fileName,
         folderName: SHEETS_FOLDER_NAME
       })

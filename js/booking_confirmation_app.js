@@ -3405,6 +3405,7 @@
       voucherState.googleSheetId = res.fileId || voucherState.googleSheetId;
       voucherState.googleSheetUrl = res.sheetUrl || voucherState.googleSheetUrl;
       voucherState.googleSheetFileName = res.fileName || voucherState.googleSheetFileName;
+      voucherState.googleSheetFolder = res.folderName || 'BP Travel Costings';
       voucherState.lastSheetSyncAt = currentClockLabel();
 
       scheduleDraftSave();
@@ -3455,6 +3456,7 @@
       voucherState.googleSheetId = res.fileId || voucherState.googleSheetId;
       voucherState.googleSheetUrl = res.sheetUrl || voucherState.googleSheetUrl;
       voucherState.googleSheetFileName = res.fileName || voucherState.googleSheetFileName;
+      voucherState.googleSheetFolder = res.folderName || 'BP Travel Costings';
       voucherState.lastSheetSyncAt = currentClockLabel();
 
       if (res.diff && res.diff.length > 0) {
@@ -3562,6 +3564,7 @@
     voucherState.googleSheetId = '';
     voucherState.googleSheetUrl = '';
     voucherState.googleSheetFileName = '';
+    voucherState.googleSheetFolder = '';
     voucherState.lastSheetSyncAt = '';
     stopSheetAutoSyncLoop();
     scheduleDraftSave();
