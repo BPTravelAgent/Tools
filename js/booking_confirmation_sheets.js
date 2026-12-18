@@ -9,13 +9,57 @@
   'use strict';
 
   const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxt1wGx6SaS8a3fDKjO6eP05KOd3XeNHmGqraCXh2TBkKwEaWHdxsd7DpyxRqHGkKaoog/exec';
+  const VOUCHER_WEBHOOK_STORAGE_KEY = 'slw_voucher_sheets_webhook_url';
   // Uses the already-shared "BP Travel Costings" folder so team accounts (e.g. sunleisuretravels@gmail.com)
   // automatically inherit Editor access with zero "You need access" prompts!
   const SHEETS_FOLDER_NAME = 'BP Travel Costings';
 
   function getWebhookUrl() {
-    return (localStorage.getItem('bp_sheets_webhook_url') || '').trim() || DEFAULT_WEBHOOK_URL;
+    // Prefer dedicated Booking Confirmation webhook if configured (100% isolated from Tour Costing!),
+    // otherwise fall back seamlessly to the shared BP Travel Sheets webhook.
+    return (localStorage.getItem(VOUCHER_WEBHOOK_STORAGE_KEY) || '').trim()
+      || (localStorage.getItem('bp_sheets_webhook_url') || '').trim()
+      || DEFAULT_WEBHOOK_URL;
   }
+
+  window.copyCleanAppsScriptCode = async function () {
+    try {
+      const resp = await fetch('./google_apps_script_engine.js?t=' + Date.now());
+      if (!resp.ok) throw new Error('Could not fetch script file');
+      const code = await resp.text();
+      await navigator.clipboard.writeText(code);
+      if (typeof window.slwShowToast === 'function') {
+        window.slwShowToast('Copied 100% clean Apps Script code! Paste (Ctrl+V) in script.google.com');
+      }
+    } catch (err) {
+      if (typeof window.slwShowToast === 'function') {
+        window.slwShowToast('Copy failed: ' + err.message, 'error');
+      }
+    }
+  };
+
+  window.configureVoucherWebhookUrl = function () {
+    const currentDedicated = (localStorage.getItem(VOUCHER_WEBHOOK_STORAGE_KEY) || '').trim();
+    const input = prompt(
+      'Optional Dedicated Apps Script URL (100% separate from Tour Costing):\n\n' +
+      '• Paste a new Web App "/exec" URL here so Booking Confirmation uses its own separate Apps Script project without touching Tour Costing at all.\n' +
+      '• Or leave blank to use the default shared BP Travel Sheets API.',
+      currentDedicated
+    );
+    if (input === null) return;
+    const clean = input.trim();
+    if (!clean) {
+      localStorage.removeItem(VOUCHER_WEBHOOK_STORAGE_KEY);
+      if (typeof window.slwShowToast === 'function') window.slwShowToast('Using default BP Travel Sheets API');
+      return;
+    }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(clean)) {
+      if (typeof window.slwShowToast === 'function') window.slwShowToast('URL must be a Google Apps Script /exec Web App link', 'error');
+      return;
+    }
+    localStorage.setItem(VOUCHER_WEBHOOK_STORAGE_KEY, clean);
+    if (typeof window.slwShowToast === 'function') window.slwShowToast('Saved dedicated Booking Confirmation Apps Script URL!');
+  };
 
   function stripDataUriPrefix(dataUrl) {
     if (!dataUrl) return '';

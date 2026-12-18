@@ -606,7 +606,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
     message: "BP Travel Google Sheets API is running!",
-    version: "5.1-two-way-sheet-sync-and-delete"
+    version: "5.0-two-way-sheet-sync-and-learning"
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

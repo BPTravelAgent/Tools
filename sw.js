@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v76';
+const CACHE_NAME = 'bp-tools-v77';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -6,7 +6,7 @@ const ASSETS_TO_CACHE = [
   './tour_costing.html',
   './booking_confirmation.html',
   './js/booking_confirmation_assets.js?v=1.0',
-  './js/booking_confirmation_sheets.js?v=1.2',
+  './js/booking_confirmation_sheets.js?v=1.3',
   './js/booking_confirmation_pdf_studio.js?v=1.0',
   './js/booking_confirmation_app.js?v=3.2',
   './slw_learning_engine.js?v=1.2',
