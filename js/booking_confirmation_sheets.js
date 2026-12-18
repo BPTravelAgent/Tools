@@ -998,6 +998,49 @@
     };
   }
 
+  async function trashVoucherGoogleSheet(sheetInfo) {
+    const targetUrl = (sheetInfo && sheetInfo.googleSheetUrl) || '';
+    const targetId = extractSpreadsheetIdFromUrl(targetUrl) || (sheetInfo && sheetInfo.googleSheetId) || '';
+    const fileName = (sheetInfo && sheetInfo.googleSheetFileName) || '';
+    const folderName = (sheetInfo && sheetInfo.googleSheetFolder) || SHEETS_FOLDER_NAME;
+
+    if (!targetId && !fileName) {
+      return { trashed: false, skipped: true, reason: 'No linked Google Sheet' };
+    }
+
+    const webhookUrl = getWebhookUrl();
+    const resp = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'delete_sheet',
+        sheetId: targetId || null,
+        sheetUrl: targetUrl ? String(targetUrl).split('#')[0] : null,
+        fileName: fileName || null,
+        folderName: folderName
+      })
+    });
+    if (!resp.ok) {
+      return { trashed: false, needsScriptRedeploy: true, error: `HTTP ${resp.status}`, sheetUrl: targetUrl };
+    }
+    const result = await resp.json();
+    if (result && result.success && (result.trashed || result.alreadyGone)) {
+      return {
+        trashed: Boolean(result.trashed),
+        alreadyGone: Boolean(result.alreadyGone),
+        fileId: result.fileId || targetId,
+        fileName: result.fileName || fileName
+      };
+    }
+    // Older deployed Apps Script (v5.0) doesn't know action === 'delete_sheet' yet
+    return {
+      trashed: false,
+      needsScriptRedeploy: true,
+      error: (result && result.error) || 'Apps Script needs v5.1 deploy for auto-trash',
+      sheetUrl: targetUrl || (targetId ? `https://docs.google.com/spreadsheets/d/${targetId}/edit` : '')
+    };
+  }
+
   async function downloadVoucherExcelFile(state) {
     const buffer = await buildVoucherExcelBuffer(state);
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1019,6 +1062,7 @@
     pullVoucherFromGoogleSheet,
     parseSheetRowsIntoVoucherPatch,
     summarizeVoucherDiff,
+    trashVoucherGoogleSheet,
     downloadVoucherExcelFile
   };
 })();

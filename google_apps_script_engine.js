@@ -152,6 +152,60 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // Safe 1-Click Voucher Sheet Deletion: moves ONLY explicitly matched spreadsheet to Google Drive Trash
+    if (action === "delete_sheet") {
+      var delFile = null;
+      var matchedDelBy = null;
+      if (existingSheetId) {
+        try {
+          var byIdFile = DriveApp.getFileById(existingSheetId);
+          if (byIdFile) {
+            delFile = byIdFile;
+            matchedDelBy = "sheetId";
+          }
+        } catch (errDelId) {
+          delFile = null;
+        }
+      }
+      if (!delFile && fileName) {
+        var delFolders = DriveApp.getFoldersByName(folderName);
+        var delFolder = delFolders.hasNext() ? delFolders.next() : null;
+        if (delFolder) {
+          var targetDelNorm = String(fileName).trim().toLowerCase();
+          var delFiles = delFolder.getFilesByType(MimeType.GOOGLE_SHEETS);
+          while (delFiles.hasNext()) {
+            var candidateDel = delFiles.next();
+            if (candidateDel.isTrashed()) continue;
+            if (String(candidateDel.getName() || "").trim().toLowerCase() === targetDelNorm) {
+              delFile = candidateDel;
+              matchedDelBy = "exactFileName";
+              break;
+            }
+          }
+        }
+      }
+      if (!delFile) {
+        return ContentService.createTextOutput(JSON.stringify({
+          success: true,
+          trashed: false,
+          alreadyGone: true,
+          message: "Google Sheet was already deleted or not found."
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var delName = delFile.getName();
+      var delId = delFile.getId();
+      if (!delFile.isTrashed()) {
+        delFile.setTrashed(true);
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        trashed: true,
+        fileId: delId,
+        fileName: delName,
+        matchedBy: matchedDelBy
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var base64 = payload.base64;
     var updateMode = payload.updateMode || "append_new_tab";
     var sheetDirectives = Array.isArray(payload.sheetDirectives) ? payload.sheetDirectives : null;
@@ -552,7 +606,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
     message: "BP Travel Google Sheets API is running!",
-    version: "5.0-two-way-sheet-sync-and-learning"
+    version: "5.1-two-way-sheet-sync-and-delete"
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

@@ -2984,18 +2984,210 @@
     showToast(asClone ? 'Cloned voucher as a new booking!' : `Loaded ${found.invoiceNumber}`);
   };
 
-  window.deleteHistoryEntry = async function (id) {
-    if (!confirm('Delete this saved Booking Confirmation from history?')) return;
-    savedHistoryList = savedHistoryList.filter(x => x.id !== id);
-    try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(savedHistoryList)); } catch (e) {}
+  window.deleteHistoryEntry = function (id) {
+    openDeleteEverywhereModal(id);
+  };
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // DELETE VOUCHER EVERYWHERE (DRAFT + LOCAL + FIREBASE CLOUD + GOOGLE DRIVE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  let pendingDeleteTarget = null;
+
+  window.openDeleteEverywhereModal = function (historyId) {
+    let targetEntry = null;
+    let isCurrentActive = false;
+
+    if (historyId) {
+      targetEntry = savedHistoryList.find(x => x.id === historyId) || null;
+      if (!targetEntry) return;
+      isCurrentActive = Boolean(
+        (voucherState.id && voucherState.id === targetEntry.id) ||
+        (targetEntry.data && targetEntry.data.googleSheetId && voucherState.googleSheetId && targetEntry.data.googleSheetId === voucherState.googleSheetId)
+      );
+    } else {
+      isCurrentActive = true;
+      // Match existing saved history record if currently open voucher was saved
+      targetEntry = savedHistoryList.find(x =>
+        (voucherState.id && x.id === voucherState.id) ||
+        (voucherState.googleSheetId && x.data && x.data.googleSheetId === voucherState.googleSheetId)
+      ) || null;
+    }
+
+    const dataObj = (targetEntry && targetEntry.data) || voucherState;
+    const inv = (targetEntry && targetEntry.invoiceNumber) || dataObj.invoiceNumber || 'Unsaved Voucher';
+    const lead = (targetEntry && targetEntry.leadGuest) || (dataObj.customerNames?.find(n => n && n.trim()) || 'No Guest Name');
+    const dest = (targetEntry && targetEntry.destinations) || dataObj.destinations || '';
+    const sheetId = dataObj.googleSheetId || '';
+    const sheetUrl = dataObj.googleSheetUrl || (sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '');
+    const sheetFileName = dataObj.googleSheetFileName || '';
+    const sheetFolder = dataObj.googleSheetFolder || '';
+    const hasSheet = Boolean(sheetId || sheetUrl);
+    const hasSavedRecord = Boolean(targetEntry || voucherState.id);
+
+    pendingDeleteTarget = {
+      historyId: targetEntry ? targetEntry.id : (voucherState.id || ''),
+      invoiceNumber: inv,
+      leadGuest: lead,
+      isCurrentActive,
+      hasSavedRecord,
+      hasSheet,
+      googleSheetId: sheetId,
+      googleSheetUrl: sheetUrl,
+      googleSheetFileName: sheetFileName,
+      googleSheetFolder: sheetFolder
+    };
+
+    const titleEl = document.getElementById('del-target-title');
+    const subEl = document.getElementById('del-target-sub');
+    if (titleEl) titleEl.textContent = `${inv} — ${lead}`;
+    if (subEl) subEl.textContent = [dest, hasSheet ? 'Google Sheet Linked' : 'No Google Sheet linked'].filter(Boolean).join(' • ');
+
+    const draftWrap = document.getElementById('del-opt-draft-wrap');
+    const localWrap = document.getElementById('del-opt-local-wrap');
+    const cloudWrap = document.getElementById('del-opt-cloud-wrap');
+    const sheetWrap = document.getElementById('del-opt-sheet-wrap');
+    const sheetNameTxt = document.getElementById('del-sheet-name-txt');
+
+    if (draftWrap) draftWrap.classList.toggle('hidden', !isCurrentActive);
+    if (localWrap) localWrap.classList.toggle('hidden', !hasSavedRecord);
+    if (cloudWrap) cloudWrap.classList.toggle('hidden', !hasSavedRecord);
+    if (sheetWrap) sheetWrap.classList.toggle('hidden', !hasSheet);
+    if (sheetNameTxt) sheetNameTxt.textContent = sheetFileName || sheetUrl || 'Linked Google Sheet will be moved to Drive Trash';
+
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+    setChk('del-chk-draft', isCurrentActive);
+    setChk('del-chk-local', hasSavedRecord);
+    setChk('del-chk-cloud', hasSavedRecord);
+    setChk('del-chk-sheet', hasSheet);
+
+    document.getElementById('del-options-box')?.classList.remove('hidden');
+    document.getElementById('del-result-box')?.classList.add('hidden');
+    document.getElementById('del-actions-confirm')?.classList.remove('hidden');
+    document.getElementById('del-actions-done')?.classList.add('hidden');
+
+    openModal('modal-delete-everywhere');
+  };
+
+  window.executeDeleteEverywhere = async function () {
+    const tgt = pendingDeleteTarget;
+    if (!tgt) return;
+
+    const doDraft = tgt.isCurrentActive && Boolean(document.getElementById('del-chk-draft')?.checked);
+    const doLocal = tgt.hasSavedRecord && Boolean(document.getElementById('del-chk-local')?.checked);
+    const doCloud = tgt.hasSavedRecord && Boolean(document.getElementById('del-chk-cloud')?.checked);
+    const doSheet = tgt.hasSheet && Boolean(document.getElementById('del-chk-sheet')?.checked);
+
+    if (!doDraft && !doLocal && !doCloud && !doSheet) {
+      showToast('Select at least one item to delete', 'warn');
+      return;
+    }
+
+    const btn = document.getElementById('btn-confirm-del-everywhere');
+    const oldHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Deleting...';
+    }
+
+    const reportLines = [];
+    let needsScriptWarning = false;
+
     try {
-      if (window.db && (!window.auth || window.auth.currentUser)) {
-        await window.db.collection('slw_confirmations').doc(id).delete();
+      // 1. Move Linked Google Sheet to Google Drive Trash
+      if (doSheet) {
+        if (window.SLW_VOUCHER_SHEETS && typeof window.SLW_VOUCHER_SHEETS.trashVoucherGoogleSheet === 'function') {
+          try {
+            const gsRes = await window.SLW_VOUCHER_SHEETS.trashVoucherGoogleSheet({
+              googleSheetId: tgt.googleSheetId,
+              googleSheetUrl: tgt.googleSheetUrl,
+              googleSheetFileName: tgt.googleSheetFileName,
+              googleSheetFolder: tgt.googleSheetFolder
+            });
+            if (gsRes.trashed) {
+              reportLines.push(`<div class="text-emerald-700 font-bold"><i class="fas fa-check-circle mr-1.5"></i>Google Sheet moved to Google Drive Trash</div>`);
+            } else if (gsRes.alreadyGone) {
+              reportLines.push(`<div class="text-slate-600 font-semibold"><i class="fas fa-info-circle mr-1.5"></i>Google Sheet was already deleted in Drive</div>`);
+            } else if (gsRes.needsScriptRedeploy) {
+              needsScriptWarning = true;
+              reportLines.push(`
+                <div class="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 space-y-1.5">
+                  <div class="font-bold"><i class="fas fa-triangle-exclamation mr-1"></i>Google Drive auto-trash needs Apps Script v5.1 deploy</div>
+                  <div class="text-[10.5px] text-amber-900">Your Draft, Local &amp; Cloud records were deleted! To trash this Sheet right now, open it and click <strong>File → Move to trash</strong> (or paste updated <code>google_apps_script_engine.js</code> in script.google.com once for automatic trash).</div>
+                  ${gsRes.sheetUrl ? `<a href="${escHtml(gsRes.sheetUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold"><i class="fas fa-external-link-alt"></i> Open Sheet to Trash</a>` : ''}
+                </div>
+              `);
+            }
+          } catch (errGs) {
+            reportLines.push(`<div class="text-amber-700 font-semibold"><i class="fas fa-triangle-exclamation mr-1.5"></i>Google Sheet trash skipped: ${escHtml(errGs.message || errGs)}</div>`);
+          }
+        }
       }
-    } catch (e) {}
-    updateSavedCountBadge();
-    renderHistoryList();
-    showToast('Deleted from history');
+
+      // 2. Delete from Local Saved History
+      if (doLocal && tgt.historyId) {
+        savedHistoryList = savedHistoryList.filter(x => x.id !== tgt.historyId);
+        try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(savedHistoryList)); } catch (e) {}
+        updateSavedCountBadge();
+        renderHistoryList();
+        reportLines.push(`<div class="text-emerald-700 font-bold"><i class="fas fa-check-circle mr-1.5"></i>Deleted from Local Saved History</div>`);
+      }
+
+      // 3. Delete from Firebase Cloud Firestore
+      if (doCloud && tgt.historyId) {
+        let cloudOk = false;
+        try {
+          if (window.db && (!window.auth || window.auth.currentUser)) {
+            await window.db.collection('slw_confirmations').doc(tgt.historyId).delete();
+            cloudOk = true;
+          }
+        } catch (errFb) {
+          console.warn('Firestore delete confirmation error:', errFb);
+        }
+        reportLines.push(cloudOk
+          ? `<div class="text-emerald-700 font-bold"><i class="fas fa-check-circle mr-1.5"></i>Deleted from Firebase Cloud (slw_confirmations)</div>`
+          : `<div class="text-slate-500 font-semibold"><i class="fas fa-info-circle mr-1.5"></i>Firebase Cloud not connected (local removed)</div>`
+        );
+      }
+
+      // 4. Clear Current Active Screen & Working Draft
+      if (doDraft) {
+        stopSheetAutoSyncLoop();
+        try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
+        clearVoucherAction('all');
+        // clearVoucherAction closes modal-clear-voucher; keep modal-delete-everywhere open for summary!
+        reportLines.push(`<div class="text-emerald-700 font-bold"><i class="fas fa-check-circle mr-1.5"></i>Cleared Current Screen &amp; Working Draft</div>`);
+      } else if (tgt.isCurrentActive && doSheet) {
+        // Even if draft wasn't wiped, unlink the trashed Google Sheet
+        voucherState.googleSheetId = '';
+        voucherState.googleSheetUrl = '';
+        voucherState.googleSheetFileName = '';
+        voucherState.googleSheetFolder = '';
+        voucherState.lastSheetSyncAt = '';
+        stopSheetAutoSyncLoop();
+        updateGoogleSheetBar();
+        scheduleDraftSave();
+      }
+
+      if (window.slwLogActivity) {
+        window.slwLogActivity(`Deleted Booking Confirmation Everywhere (${tgt.invoiceNumber} - ${tgt.leadGuest})`);
+      }
+
+      const resBox = document.getElementById('del-result-box');
+      if (resBox) {
+        resBox.innerHTML = reportLines.join('');
+        resBox.classList.remove('hidden');
+      }
+      document.getElementById('del-options-box')?.classList.add('hidden');
+      document.getElementById('del-actions-confirm')?.classList.add('hidden');
+      document.getElementById('del-actions-done')?.classList.remove('hidden');
+
+      showToast(needsScriptWarning ? 'Deleted from Studio & Cloud! (See Drive note)' : `Deleted ${tgt.invoiceNumber} everywhere!`);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
   };
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -28,7 +28,7 @@
 
   <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets + 2-Way Google Sheets + PDF Studio -->
   <script src="js/booking_confirmation_assets.js?v=1.0"></script>
-  <script src="js/booking_confirmation_sheets.js?v=1.1"></script>
+  <script src="js/booking_confirmation_sheets.js?v=1.2"></script>
   <script src="js/booking_confirmation_pdf_studio.js?v=1.0"></script>
 
   <style>
@@ -811,6 +811,10 @@
           <button onclick="syncMasterDbFromCloud(true); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <i class="fas fa-sync-alt text-blue-600 w-4"></i> Force Sync Master DB
           </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button onclick="openDeleteEverywhereModal(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-700 font-bold flex items-center gap-2">
+            <i class="fas fa-trash-can text-rose-600 w-4"></i> Delete Voucher Everywhere...
+          </button>
         </div>
         <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importVoucherJSON(event)">
       </div>
@@ -840,8 +844,12 @@
         <input type="checkbox" id="chk-gsheet-autosync" class="rounded accent-emerald-400" checked onchange="toggleSheetAutoSync(this.checked)">
         <span>Auto-Sync</span>
       </label>
-      <button onclick="unlinkGoogleSheet()" class="px-2 py-1 rounded-md bg-white/10 hover:bg-rose-600/80 text-emerald-200 hover:text-white text-[11px] font-semibold transition" title="Unlink this Google Sheet">
+      <button onclick="unlinkGoogleSheet()" class="px-2 py-1 rounded-md bg-white/10 hover:bg-amber-600/80 text-emerald-200 hover:text-white text-[11px] font-semibold transition" title="Unlink this Google Sheet (keeps Drive file)">
         <i class="fas fa-unlink"></i>
+      </button>
+      <button onclick="openDeleteEverywhereModal()" class="px-2 py-1 rounded-md bg-rose-600/85 hover:bg-rose-500 text-white text-[11px] font-bold inline-flex items-center gap-1 transition" title="Delete this voucher from Draft, Local, Firebase Cloud &amp; Google Drive Trash">
+        <i class="fas fa-trash-can"></i>
+        <span class="hidden md:inline">Delete All</span>
       </button>
     </div>
   </div>
@@ -1462,13 +1470,23 @@
           </div>
         </button>
 
-        <button onclick="clearVoucherAction('all')" class="w-full text-left p-3 rounded-xl border-2 border-rose-200 hover:border-rose-500 hover:bg-rose-50/60 transition flex items-start gap-3">
-          <span class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-trash-can"></i></span>
+        <button onclick="clearVoucherAction('all')" class="w-full text-left p-3 rounded-xl border border-amber-300 hover:border-amber-500 hover:bg-amber-50/60 transition flex items-start gap-3">
+          <span class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-eraser"></i></span>
           <div>
-            <div class="text-xs font-extrabold text-rose-800">Clear Everything (Fresh Blank Voucher)</div>
-            <div class="text-[11px] text-rose-700/80 mt-0.5">Wipes all filled details cleanly and starts fresh with today's date, official SLW logos &amp; default inclusions/exclusions.</div>
+            <div class="text-xs font-extrabold text-slate-900">Clear Screen Only (Fresh Blank Voucher)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Clears current form fields cleanly — keeps your Saved History &amp; Google Sheet intact.</div>
           </div>
         </button>
+
+        <div class="border-t border-slate-200 pt-2">
+          <button onclick="closeModal('modal-clear-voucher'); openDeleteEverywhereModal();" class="w-full text-left p-3 rounded-xl border-2 border-rose-300 bg-rose-50/40 hover:border-rose-600 hover:bg-rose-50 transition flex items-start gap-3">
+            <span class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm"><i class="fas fa-trash-can"></i></span>
+            <div>
+              <div class="text-xs font-extrabold text-rose-800">Delete Voucher Everywhere (Permanent Cleanup)</div>
+              <div class="text-[11px] text-rose-700/85 mt-0.5">Deletes from <strong>Current Draft + Local History + Firebase Cloud + Google Drive Sheet (Trash)</strong> all in 1 click!</div>
+            </div>
+          </button>
+        </div>
 
         <div class="pt-1 flex justify-end">
           <button onclick="closeModal('modal-clear-voucher')" class="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
@@ -1675,9 +1693,87 @@
     </div>
   </div>
 
+  <!-- 10. Delete Voucher Everywhere Confirmation & Live Status Modal -->
+  <div id="modal-delete-everywhere" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-delete-everywhere')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-rose-700 to-red-700 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fas fa-trash-can"></i></span>
+          <div>
+            <h2 class="font-extrabold text-sm">Delete Voucher Everywhere</h2>
+            <p class="text-[11px] text-rose-100">Remove this voucher from every connected place in 1 click</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-delete-everywhere')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <!-- Target Summary -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Selected Voucher</div>
+          <div id="del-target-title" class="text-xs font-extrabold text-slate-900 mt-0.5">SLW9891095 — Guest</div>
+          <div id="del-target-sub" class="text-[11px] text-slate-600 mt-0.5">Bangkok/ Phuket</div>
+        </div>
+
+        <!-- Checkboxes for all 4 layers -->
+        <div id="del-options-box" class="space-y-2 text-xs">
+          <label id="del-opt-draft-wrap" class="flex items-start gap-2.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" id="del-chk-draft" class="mt-0.5 rounded accent-rose-600" checked>
+            <div>
+              <div class="font-bold text-slate-800">Clear Current Editor Screen &amp; Local Draft</div>
+              <div class="text-[10.5px] text-slate-500">Resets the editor to a clean blank voucher</div>
+            </div>
+          </label>
+
+          <label id="del-opt-local-wrap" class="flex items-start gap-2.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" id="del-chk-local" class="mt-0.5 rounded accent-rose-600" checked>
+            <div>
+              <div class="font-bold text-slate-800">Delete from Local Saved History</div>
+              <div class="text-[10.5px] text-slate-500">Removes from this browser's Saved list</div>
+            </div>
+          </label>
+
+          <label id="del-opt-cloud-wrap" class="flex items-start gap-2.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" id="del-chk-cloud" class="mt-0.5 rounded accent-rose-600" checked>
+            <div>
+              <div class="font-bold text-slate-800">Delete from Firebase Cloud</div>
+              <div class="text-[10.5px] text-slate-500">Removes permanently from Firestore (<code class="text-[10px]">slw_confirmations</code>)</div>
+            </div>
+          </label>
+
+          <label id="del-opt-sheet-wrap" class="flex items-start gap-2.5 p-2 rounded-lg border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 cursor-pointer">
+            <input type="checkbox" id="del-chk-sheet" class="mt-0.5 rounded accent-rose-600" checked>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fas fa-table text-emerald-700"></i>
+                <span>Move Linked Google Sheet to Trash (Google Drive)</span>
+              </div>
+              <div id="del-sheet-name-txt" class="text-[10.5px] text-slate-600 truncate">Linked Google Sheet will be moved to Drive Trash (recoverable 30 days)</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Live Execution Report -->
+        <div id="del-result-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs"></div>
+
+        <!-- Footer Buttons -->
+        <div id="del-actions-confirm" class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-delete-everywhere')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button id="btn-confirm-del-everywhere" type="button" onclick="executeDeleteEverywhere()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow">
+            <i class="fas fa-trash-can"></i>
+            <span>Delete Everywhere</span>
+          </button>
+        </div>
+        <div id="del-actions-done" class="hidden flex items-center justify-end pt-1">
+          <button type="button" onclick="closeModal('modal-delete-everywhere')" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="no-print"></div>
 
   <!-- Main Application Engine -->
-  <script src="js/booking_confirmation_app.js?v=3.1"></script>
+  <script src="js/booking_confirmation_app.js?v=3.2"></script>
 </body>
 </html>
