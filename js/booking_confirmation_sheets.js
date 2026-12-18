@@ -716,10 +716,36 @@
 
     let section = 'top'; // top | pax | meta | hotels | exp | incexc | footer
     let curHotel = null;
+    // Dynamic column maps (auto-adapts to BOTH 9-col Studio sheets AND older 15-25 col manual Google Sheets!)
+    let hotelCols = { ci: 1, co: 2, name: 3, cat: 4, plan: 5, adult: 6, child: 7, rem: 8 };
+    let expCols = { date: 1, part: 2, type: 6, time: 7, rem: 8 };
+    let excStartCol = 5;
+    let rightMetaSplitCol = 5;
 
     const getCell = (row, col) => {
       const d = row.d && row.d[col] !== undefined ? String(row.d[col]) : '';
       return d.trim();
+    };
+    const getPopulatedEntries = (row) => {
+      if (!row.d) return [];
+      return Object.keys(row.d)
+        .map(k => ({ col: Number(k), val: String(row.d[k] || '').trim() }))
+        .filter(e => e.val !== '')
+        .sort((a, b) => a.col - b.col);
+    };
+    const rangeText = (row, cStart, cEnd) => {
+      const out = [];
+      for (let c = cStart; c <= cEnd; c++) {
+        const v = getCell(row, c);
+        if (v) out.push(v);
+      }
+      return out.join(' ').trim();
+    };
+    const valueAfterCol = (entries, minColExclusive, maxColInclusive) => {
+      for (const e of entries) {
+        if (e.col > minColExclusive && e.col <= maxColInclusive) return e.val;
+      }
+      return '';
     };
     const firstNonEmpty = (row, cols) => {
       for (let i = 0; i < cols.length; i++) {
@@ -729,8 +755,7 @@
       return '';
     };
     const joinAllText = (row) => {
-      if (!row.d) return '';
-      return Object.keys(row.d).sort((a, b) => Number(a) - Number(b)).map(k => String(row.d[k] || '').trim()).filter(Boolean).join(' ');
+      return getPopulatedEntries(row).map(e => e.val).join(' ');
     };
 
     const sortedRows = (rows || []).slice().sort((a, b) => (a.r || 0) - (b.r || 0));
@@ -739,6 +764,7 @@
       const row = sortedRows[i];
       const meta = row.m || null;
       const mk = meta && meta.k ? String(meta.k) : '';
+      const entries = getPopulatedEntries(row);
       const c1 = getCell(row, 1);
       const c2 = getCell(row, 2);
       const c3 = getCell(row, 3);
@@ -750,138 +776,181 @@
       const c9 = getCell(row, 9);
       const allTxt = joinAllText(row);
 
-      // ── Detect structural section headers (works even without Col Z tags!) ──
+      // ── Detect structural section headers (works across ANY column layout!) ──
       if (mk === 'nominated') {
         if (c1) patch.template.nominatedText = c1;
         continue;
       }
-      if (mk === 'banner' || /^booking\s+confirmation$/i.test(c3)) {
-        if (c3) patch.template.bannerTitle = c3;
+      if (mk === 'banner' || entries.some(e => /^booking\s+confirmation$/i.test(e.val))) {
+        const bEntry = entries.find(e => /^booking\s+confirmation$/i.test(e.val));
+        if (bEntry) patch.template.bannerTitle = bEntry.val;
         section = 'pax';
         continue;
       }
-      if (/^customer\s*name/i.test(c1) || mk === 'pax') {
+
+      // Check right-side metadata labels anywhere in the row (Issued Date / Issued By / File Number / Payment Type / Due Date)
+      const rightLabelEntry = entries.find(e => /^(issued\s*date|issued\s*by|file\s*number|payment\s*type|due\s*date)\s*[:-]/i.test(e.val));
+      if (rightLabelEntry) rightMetaSplitCol = rightLabelEntry.col;
+
+      if (rightLabelEntry) {
+        const rl = rightLabelEntry.val;
+        const rv = valueAfterCol(entries, rightLabelEntry.col, 25);
+        if (/^issued\s*date/i.test(rl) && rv) patch.issuedDate = dispToIso(rv);
+        else if (/^issued\s*by/i.test(rl)) patch.issuedBy = rv;
+        else if (/^file\s*number/i.test(rl)) patch.fileNumber = rv;
+        else if (/^payment\s*type/i.test(rl)) patch.paymentType = rv || '-';
+        else if (/^due\s*date/i.test(rl)) patch.dueDate = rv || '-';
+      }
+
+      const custLblEntry = entries.find(e => /^customer\s*name/i.test(e.val));
+      if (custLblEntry || mk === 'pax') {
         section = 'pax';
-        const gName = firstNonEmpty(row, [2, 3, 4]);
+        const minC = custLblEntry ? custLblEntry.col : 1;
+        const gName = valueAfterCol(entries, minC, rightMetaSplitCol - 1);
         if (gName) patch.customerNames.push(gName);
-        if (/issued\s*date/i.test(c5) || (mk === 'pax' && meta.i === 0)) {
+        if (!rightLabelEntry && mk === 'pax' && meta.i === 0) {
           const idt = firstNonEmpty(row, [6, 7]);
           if (idt) patch.issuedDate = dispToIso(idt);
         }
         continue;
       }
-      if (/^address\s*[:-]/i.test(c1) || mk === 'meta_address_issuedby') {
+
+      const addrLbl = entries.find(e => /^address\s*[:-]/i.test(e.val) && e.col < rightMetaSplitCol);
+      if (addrLbl || mk === 'meta_address_issuedby') {
         section = 'meta';
-        patch.address = firstNonEmpty(row, [2, 3, 4]);
-        const ib = firstNonEmpty(row, [6, 7]);
-        if (ib || /issued\s*by/i.test(c5)) patch.issuedBy = ib;
+        patch.address = valueAfterCol(entries, addrLbl ? addrLbl.col : 1, rightMetaSplitCol - 1);
+        if (!rightLabelEntry) {
+          const ib = firstNonEmpty(row, [6, 7]);
+          if (ib) patch.issuedBy = ib;
+        }
         continue;
       }
-      if (/^source\s*[:-]/i.test(c1) || mk === 'meta_source_fileno') {
+
+      const srcLbl = entries.find(e => /^source\s*[:-]/i.test(e.val) && e.col < rightMetaSplitCol);
+      if (srcLbl || mk === 'meta_source_fileno') {
         section = 'meta';
-        patch.source = firstNonEmpty(row, [2, 3, 4]);
-        patch.fileNumber = firstNonEmpty(row, [6, 7]);
+        patch.source = valueAfterCol(entries, srcLbl ? srcLbl.col : 1, rightMetaSplitCol - 1);
+        if (!rightLabelEntry) patch.fileNumber = firstNonEmpty(row, [6, 7]);
         continue;
       }
-      if (/^tel\s*[:-]/i.test(c1) || mk === 'meta_tel_payment') {
+
+      const telLbl = entries.find(e => /^tel\s*[:-]/i.test(e.val) && e.col < rightMetaSplitCol);
+      if (telLbl || mk === 'meta_tel_payment') {
         section = 'meta';
-        patch.tel = firstNonEmpty(row, [2, 3, 4]) || '-';
-        patch.paymentType = firstNonEmpty(row, [6, 7]) || '-';
+        patch.tel = valueAfterCol(entries, telLbl ? telLbl.col : 1, rightMetaSplitCol - 1) || '-';
+        if (!rightLabelEntry) patch.paymentType = firstNonEmpty(row, [6, 7]) || '-';
         continue;
       }
-      if (/^email\s*[:-]/i.test(c1) || mk === 'meta_email_duedate') {
+
+      const emLbl = entries.find(e => /^email\s*[:-]/i.test(e.val) && e.col < rightMetaSplitCol && !/@sunleisureworld/i.test(e.val));
+      if (emLbl || mk === 'meta_email_duedate') {
         section = 'meta';
-        patch.email = firstNonEmpty(row, [2, 3, 4]) || '-';
-        patch.dueDate = firstNonEmpty(row, [6, 7]) || '-';
+        patch.email = valueAfterCol(entries, emLbl ? emLbl.col : 1, rightMetaSplitCol - 1) || '-';
+        if (!rightLabelEntry) patch.dueDate = firstNonEmpty(row, [6, 7]) || '-';
         continue;
       }
+
+      if (rightLabelEntry && section !== 'pax') continue;
+
       if (/invoice\s*number/i.test(allTxt) || mk === 'invoice') {
-        const mInv = allTxt.match(/invoice\s*number\s*[-:]\s*(.+)$/i);
+        const mInv = allTxt.match(/invoice\s*number\s*[-:]+\s*(.+)$/i);
         if (mInv) patch.invoiceNumber = mInv[1].trim();
         continue;
       }
-      if (/^no\s+of\s+person/i.test(c1) || mk === 'summary') {
-        if (c2) patch.noOfPerson = c2;
-        const destVal = firstNonEmpty(row, [4, 5]);
+
+      const nopEntry = entries.find(e => /^no\s+of\s+person/i.test(e.val));
+      if (nopEntry || mk === 'summary') {
+        const destLbl = entries.find(e => /^destinations$/i.test(e.val));
+        const durLbl = entries.find(e => /^duration\s+of\s+package$/i.test(e.val));
+        const paxVal = valueAfterCol(entries, nopEntry ? nopEntry.col : 1, destLbl ? destLbl.col - 1 : 2);
+        if (paxVal) patch.noOfPerson = paxVal;
+        const destVal = destLbl ? valueAfterCol(entries, destLbl.col, durLbl ? durLbl.col - 1 : 25) : firstNonEmpty(row, [4, 5]);
         if (destVal) patch.destinations = destVal;
-        const durVal = firstNonEmpty(row, [8, 9]);
+        const durVal = durLbl ? valueAfterCol(entries, durLbl.col, 25) : firstNonEmpty(row, [8, 9]);
         if (durVal) patch.duration = durVal;
         section = 'hotels';
         continue;
       }
 
       // Experience section start
-      if (/day\s*wise\s*experience/i.test(c1) || mk === 'exp_section') {
+      if (/day\s*wise\s*experience/i.test(allTxt) || mk === 'exp_section') {
         section = 'exp';
         curHotel = null;
         continue;
       }
-      if (mk === 'exp_hdr' || (section === 'exp' && /^date$/i.test(c1) && /par?t?icular/i.test(c2))) {
+      if (mk === 'exp_hdr' || (section === 'exp' && entries.some(e => /^date$/i.test(e.val)) && entries.some(e => /^par?t?icular$/i.test(e.val)))) {
         section = 'exp';
+        // Dynamically learn Experience column numbers from this sheet's actual header row!
+        const dCol = entries.find(e => /^date$/i.test(e.val));
+        const pCol = entries.find(e => /^par?t?icular$/i.test(e.val));
+        const tyCol = entries.find(e => /^type$/i.test(e.val));
+        const tmCol = entries.find(e => /^time$/i.test(e.val));
+        const rmCol = entries.find(e => /^remarks$/i.test(e.val));
+        expCols = {
+          date: dCol ? dCol.col : 1,
+          part: pCol ? pCol.col : 2,
+          type: tyCol ? tyCol.col : 6,
+          time: tmCol ? tmCol.col : 7,
+          rem: rmCol ? rmCol.col : 8
+        };
         continue;
       }
 
       // Inclusion / Exclusion section start
-      if (/^inclusion\s*[:-]/i.test(c1) || mk === 'incexc_hdr') {
+      const incHdr = entries.find(e => /^inclusion\s*[:-]/i.test(e.val));
+      const excHdr = entries.find(e => /^exclusion\s*[:-]/i.test(e.val));
+      if (incHdr || mk === 'incexc_hdr') {
         section = 'incexc';
+        if (excHdr) excStartCol = excHdr.col;
         continue;
       }
 
       // Footer & Special Note
-      if (/^customer\s*service/i.test(c1) || mk === 'footer_cs') {
+      if (/^customer\s*service/i.test(allTxt) || mk === 'footer_cs') {
         section = 'footer';
-        const mCs = c1.match(/customer\s*service\s*[:-]+\s*(.+)$/i);
+        const mCs = allTxt.match(/customer\s*service\s*[:-]+\s*(.+)$/i);
         if (mCs) patch.template.customerService = mCs[1].trim();
         continue;
       }
-      if (mk === 'footer_assist' || /for\s+any\s+assistance/i.test(c1)) {
+      if (mk === 'footer_assist' || /for\s+any\s+assistance/i.test(allTxt)) {
         section = 'footer';
-        if (c1) patch.template.assistanceText = c1;
+        if (entries[0]) patch.template.assistanceText = entries[0].val;
         continue;
       }
-      if (mk === 'footer_company' || /sun\s+leisure\s+world.*co\.?,?\s*ltd/i.test(c1)) {
+      if (mk === 'footer_company' || /sun\s+leisure\s+world.*co\.?,?\s*ltd/i.test(allTxt)) {
         section = 'footer';
-        if (c1) patch.template.footerCompany = c1;
+        if (entries[0]) patch.template.footerCompany = entries[0].val;
         continue;
       }
       if (mk === 'footer_sig' || /^authorize\s+signature$/i.test(allTxt)) {
         section = 'footer';
         continue;
       }
-      if (mk === 'special_note_title' || /^special\s*note\s*[:-]/i.test(c1)) {
+      if (mk === 'special_note_title' || /^special\s*note\s*[:-]/i.test(allTxt)) {
         section = 'footer';
-        if (c1) patch.template.specialNoteTitle = c1;
+        if (entries[0]) patch.template.specialNoteTitle = entries[0].val;
         continue;
       }
-      if (mk === 'special_note_body' || (section === 'footer' && /^\*/.test(c1))) {
+      if (mk === 'special_note_body' || (section === 'footer' && /^\*/.test(allTxt))) {
         section = 'footer';
-        if (c1) patch.template.specialNote = c1;
+        if (allTxt) patch.template.specialNote = allTxt;
         continue;
       }
 
-      // ── SECTION-SPECIFIC ROW PARSING (HANDLES USER-INSERTED ROWS TOO!) ──
+      // ── SECTION-SPECIFIC ROW PARSING (WORKS FOR BOTH 9-COL & LEGACY MULTI-COL SHEETS!) ──
       if (section === 'pax') {
-        // User manually inserted an extra guest name row inside Google Sheets!
-        const extraGuest = firstNonEmpty(row, [2, 3, 4]);
-        if (extraGuest && !c1) {
+        const extraGuest = valueAfterCol(entries, 1, rightMetaSplitCol - 1);
+        if (extraGuest && !/^customer\s*name/i.test(c1)) {
           patch.customerNames.push(extraGuest);
         }
         continue;
       }
 
       if (section === 'hotels') {
-        if (mk === 'hotel_city' || (!/^hotel\s*name/i.test(c1) && !/^c\/i\s*date/i.test(c1) && !/^adult$/i.test(c6) && c1 && !c2 && !c3 && !c4 && !c5 && !/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(c1))) {
-          curHotel = {
-            id: 'h_gs_' + patch.hotels.length + '_' + Date.now().toString(36).slice(-3),
-            city: c1,
-            hotelName: '',
-            rooms: []
-          };
-          patch.hotels.push(curHotel);
-          continue;
-        }
-        if (mk === 'hotel_name' || /^hotel\s*name\s*:/i.test(c1)) {
-          const hn = c1.replace(/^hotel\s*name\s*:\s*/i, '').trim();
+        const hNameEntry = entries.find(e => /^hotel\s*name\s*:/i.test(e.val));
+        if (mk === 'hotel_name' || hNameEntry) {
+          const rawHn = hNameEntry ? hNameEntry.val : c1;
+          const hn = rawHn.replace(/^hotel\s*name\s*:\s*/i, '').trim() || valueAfterCol(entries, hNameEntry ? hNameEntry.col : 1, 25);
           if (!curHotel) {
             curHotel = { id: 'h_gs_' + patch.hotels.length, city: '', hotelName: hn, rooms: [] };
             patch.hotels.push(curHotel);
@@ -890,42 +959,85 @@
           }
           continue;
         }
-        if (mk === 'hotel_hdr' || /^c\/i\s*date/i.test(c1) || (/^adult$/i.test(c6) && /^child$/i.test(c7))) {
+        // Learn Hotel table columns dynamically from header row ("C/I Date ... Room Category ... Remarks" + subrow "Adult | Child")
+        if (mk === 'hotel_hdr' || entries.some(e => /^c\/i\s*date$/i.test(e.val))) {
+          const fCol = (re, def) => { const x = entries.find(e => re.test(e.val)); return x ? x.col : def; };
+          hotelCols.ci = fCol(/^c\/i\s*date$/i, 1);
+          hotelCols.co = fCol(/^c\/o\s*date$/i, 2);
+          hotelCols.name = fCol(/^hotel\s*name$/i, 3);
+          hotelCols.cat = fCol(/^room\s*category$/i, 4);
+          hotelCols.plan = fCol(/sgl\/dbl/i, 5);
+          const rtCol = fCol(/^room\s*type$/i, 6);
+          hotelCols.adult = rtCol;
+          hotelCols.child = rtCol + 1;
+          hotelCols.rem = fCol(/^remarks$/i, 8);
           continue;
         }
-        // Hotel Room Data Row (with or without Col Z tag!)
-        if (mk === 'hotel_room' || (curHotel && (c1 || c2 || c3 || c4 || c5 || c8 || c9))) {
+        if (entries.some(e => /^adult$/i.test(e.val)) && entries.some(e => /^child$/i.test(e.val))) {
+          const adC = entries.find(e => /^adult$/i.test(e.val));
+          const chC = entries.find(e => /^child$/i.test(e.val));
+          if (adC) hotelCols.adult = adC.col;
+          if (chC) hotelCols.child = chC.col;
+          continue;
+        }
+        // Standalone City row (1 single non-date text entry right before Hotel Name:)
+        if (mk === 'hotel_city' || (entries.length === 1 && !/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(entries[0].val))) {
+          curHotel = {
+            id: 'h_gs_' + patch.hotels.length + '_' + Date.now().toString(36).slice(-3),
+            city: entries[0] ? entries[0].val : c1,
+            hotelName: '',
+            rooms: []
+          };
+          patch.hotels.push(curHotel);
+          continue;
+        }
+        // Hotel Room Data Row
+        if (mk === 'hotel_room' || (curHotel && entries.length >= 2)) {
+          const vCi = rangeText(row, hotelCols.ci, hotelCols.co - 1) || getCell(row, hotelCols.ci);
+          const vCo = rangeText(row, hotelCols.co, hotelCols.name - 1) || getCell(row, hotelCols.co);
+          const vName = rangeText(row, hotelCols.name, hotelCols.cat - 1) || getCell(row, hotelCols.name);
+          const vCat = rangeText(row, hotelCols.cat, hotelCols.plan - 1) || getCell(row, hotelCols.cat);
+          const vPlan = rangeText(row, hotelCols.plan, hotelCols.adult - 1) || getCell(row, hotelCols.plan);
+          const vAdult = rangeText(row, hotelCols.adult, hotelCols.child - 1) || getCell(row, hotelCols.adult);
+          const vChild = rangeText(row, hotelCols.child, hotelCols.rem - 1) || getCell(row, hotelCols.child);
+          const fullRem = rangeText(row, hotelCols.rem, 25);
+
           if (!curHotel) {
-            curHotel = { id: 'h_gs_' + patch.hotels.length, city: '', hotelName: c3, rooms: [] };
+            curHotel = { id: 'h_gs_' + patch.hotels.length, city: '', hotelName: vName, rooms: [] };
             patch.hotels.push(curHotel);
           }
-          if (c3 && !curHotel.hotelName) curHotel.hotelName = c3;
-          // If user edited Hotel Name directly inside the room row (Col C) and it differs from green bar, sync it!
-          if (c3 && curHotel.rooms.length === 0 && c3 !== curHotel.hotelName) {
-            // Prefer Col C if Col C was edited while header wasn't, OR keep header if identical
+          if (vName && !curHotel.hotelName) curHotel.hotelName = vName;
+          if (vName && curHotel.rooms.length === 0 && vName !== curHotel.hotelName) {
             const prevH = baseState.hotels && baseState.hotels[patch.hotels.length - 1];
-            if (prevH && curHotel.hotelName === prevH.hotelName && c3 !== prevH.hotelName) {
-              curHotel.hotelName = c3;
+            if (prevH && curHotel.hotelName === prevH.hotelName && vName !== prevH.hotelName) {
+              curHotel.hotelName = vName;
             }
           }
-          // Parse Status (Col H) & Confirmation No. (Col I) cleanly
-          let status = c8;
-          let confNo = c9;
-          if (!confNo && /confirmation\s*no/i.test(status)) {
-            const parts = status.split(/(?=confirmation\s*no)/i);
-            status = (parts[0] || '').trim();
-            confNo = (parts[1] || '').trim();
+
+          let status = '';
+          let confNo = '';
+          if (hotelCols.rem === 8 && c8 && c9) {
+            status = c8;
+            confNo = c9;
+          } else if (fullRem) {
+            const cm = fullRem.match(/^(.*?)\bConfirmation\s*No\.?\s*[-:]?\s*(.+)$/i);
+            if (cm) {
+              status = cm[1].trim();
+              confNo = cm[2].trim();
+            } else {
+              status = fullRem;
+            }
           }
           confNo = confNo.replace(/^confirmation\s*no\.?\s*[-:]?\s*/i, '').trim();
 
           curHotel.rooms.push({
             id: 'r_gs_' + patch.hotels.length + '_' + curHotel.rooms.length,
-            ciDate: dispToIso(c1),
-            coDate: dispToIso(c2),
-            roomCategory: c4,
-            roomPlan: c5,
-            adult: c6 || '0',
-            child: c7 || '0',
+            ciDate: dispToIso(vCi),
+            coDate: dispToIso(vCo),
+            roomCategory: vCat,
+            roomPlan: vPlan,
+            adult: vAdult || '0',
+            child: vChild || '0',
             status: status || 'Confirmed',
             confirmationNo: confNo,
             customRemarks: ''
@@ -935,26 +1047,28 @@
       }
 
       if (section === 'exp') {
-        const part = firstNonEmpty(row, [2, 3, 4, 5]);
-        const rem = firstNonEmpty(row, [8, 9]);
-        if (mk === 'exp_row' || c1 || part) {
+        const vDate = rangeText(row, 1, Math.max(1, expCols.part - 1)) || getCell(row, expCols.date);
+        const vPart = rangeText(row, expCols.part, Math.max(expCols.part, expCols.type - 1));
+        const vType = rangeText(row, expCols.type, Math.max(expCols.type, expCols.time - 1)) || getCell(row, expCols.type);
+        const vTime = rangeText(row, expCols.time, Math.max(expCols.time, expCols.rem - 1)) || getCell(row, expCols.time);
+        const vRem = rangeText(row, expCols.rem, 25);
+        if (mk === 'exp_row' || vDate || vPart) {
           patch.experiences.push({
             id: 'e_gs_' + patch.experiences.length + '_' + Date.now().toString(36).slice(-3),
-            date: dispToIso(c1),
-            particular: part,
-            type: c6 || 'Join',
-            time: c7 || '-',
-            remarks: rem
+            date: dispToIso(vDate),
+            particular: vPart,
+            type: vType || 'Join',
+            time: vTime || '-',
+            remarks: vRem
           });
         }
         continue;
       }
 
       if (section === 'incexc') {
-        const incTxt = firstNonEmpty(row, [1, 2, 3, 4]);
-        const excTxt = firstNonEmpty(row, [5, 6, 7, 8, 9]);
+        const incTxt = rangeText(row, 1, Math.max(1, excStartCol - 1));
+        const excTxt = rangeText(row, excStartCol, 25);
         if (incTxt) {
-          // Preserve **Breakfast*** bolding automatically when pulled back from sheet
           const cleanInc = incTxt.includes('**') ? incTxt : incTxt.replace(/\bBreakfast\*/g, '**Breakfast***');
           patch.inclusions.push(cleanInc);
         }
@@ -1029,8 +1143,16 @@
     const tabs = Array.isArray(result.tabs) ? result.tabs : [];
     if (tabs.length === 0) throw new Error('Google Sheet has no readable tabs');
 
-    // Pick Booking Confirmation tab (or last/active tab if user created a copy)
-    const tab = tabs.find(tb => /booking\s*confirmation/i.test(tb.tabName || '')) || tabs[tabs.length - 1];
+    // Honor explicit #gid=... in pasted URL first, then tab name, then tab containing "Booking Confirmation" cells!
+    const gidMatch = String(targetUrl || '').match(/[#?&]gid=(\d+)/i);
+    const requestedGid = gidMatch ? Number(gidMatch[1]) : null;
+    const tabHasVoucherCells = (tb) => (tb.rows || []).some(rw =>
+      rw.d && Object.values(rw.d).some(v => /booking\s+confirmation|day\s*wise\s*experience/i.test(String(v || '')))
+    );
+    const tab = (requestedGid !== null && tabs.find(tb => Number(tb.gid) === requestedGid))
+      || tabs.find(tb => /booking\s*confirmation|voucher/i.test(tb.tabName || ''))
+      || tabs.find(tabHasVoucherCells)
+      || tabs[tabs.length - 1];
     const patch = parseSheetRowsIntoVoucherPatch(tab.rows || [], state);
     const diff = summarizeVoucherDiff(state, patch);
 

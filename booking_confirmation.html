@@ -26,10 +26,11 @@
   <script src="archives/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
-  <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets + 2-Way Google Sheets + PDF Studio -->
+  <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets + 2-Way Google Sheets + PDF Studio + PDF/Sheet Importer -->
   <script src="js/booking_confirmation_assets.js?v=1.0"></script>
-  <script src="js/booking_confirmation_sheets.js?v=1.4"></script>
-  <script src="js/booking_confirmation_pdf_studio.js?v=1.0"></script>
+  <script src="js/booking_confirmation_sheets.js?v=1.5"></script>
+  <script src="js/booking_confirmation_pdf_studio.js?v=1.1"></script>
+  <script src="js/booking_confirmation_importer.js?v=1.0"></script>
 
   <style>
     :root {
@@ -730,6 +731,11 @@
         <span class="hidden sm:inline">Clear</span>
       </button>
 
+      <button onclick="openVoucherImportModal()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm" title="Upload an existing Booking Confirmation PDF or paste a Google Sheet link to pull all details into the form">
+        <i class="fas fa-file-arrow-up"></i>
+        <span>Import PDF / Sheet</span>
+      </button>
+
       <button onclick="openInqImportModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Import hotels, tours, pax & transfers from a saved Tour Costing INQ Quotation">
         <i class="fas fa-file-import"></i>
         <span>Import INQ</span>
@@ -793,6 +799,9 @@
           <div class="my-1 border-t border-slate-100"></div>
           <button onclick="createOrPushGoogleSheet(true); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <i class="fas fa-table text-green-600 w-4"></i> Create Brand-New Google Sheet
+          </button>
+          <button onclick="openVoucherImportModal(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-file-arrow-up text-sky-600 w-4"></i> Import Voucher PDF / Sheet Link
           </button>
           <button onclick="openLinkSheetModal(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <i class="fas fa-link text-teal-600 w-4"></i> Link Existing Google Sheet URL
@@ -1777,9 +1786,79 @@
     </div>
   </div>
 
+  <!-- 11. Import Existing Voucher PDF or Google Sheet Link Modal -->
+  <div id="modal-import-voucher" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-import-voucher')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-800 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-base"><i class="fas fa-file-arrow-up"></i></span>
+          <div>
+            <h2 class="font-extrabold text-sm">Import Voucher from PDF or Google Sheet</h2>
+            <p class="text-[11px] text-sky-100">Drop any SLW Booking Confirmation PDF or paste a Google Sheet link to pull all details instantly</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-import-voucher')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Option A: Drop or Browse Booking Confirmation PDF -->
+        <div>
+          <label class="f-label mb-1.5 flex items-center gap-1.5 text-slate-700">
+            <i class="fas fa-file-pdf text-rose-600"></i>
+            <span>Option 1 — Upload or Drop Booking Confirmation PDF</span>
+          </label>
+          <div
+            ondragover="event.preventDefault(); this.classList.add('border-indigo-500','bg-indigo-50/70');"
+            ondragleave="this.classList.remove('border-indigo-500','bg-indigo-50/70');"
+            ondrop="onVoucherPdfDrop(event)"
+            onclick="document.getElementById('imp-pdf-file-input').click()"
+            class="border-2 border-dashed border-sky-300 hover:border-indigo-500 bg-sky-50/40 hover:bg-indigo-50/40 rounded-xl p-5 text-center cursor-pointer transition">
+            <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2 text-lg">
+              <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800">Click to choose PDF or drag &amp; drop here</div>
+            <div class="text-[11px] text-slate-500 mt-1">Works with both older Google-Sheets-exported PDFs and Studio PDFs (guests, hotels, confirmation nos, tours &amp; notes)</div>
+            <input id="imp-pdf-file-input" type="file" accept=".pdf,application/pdf" class="hidden" onchange="if(this.files && this.files[0]) handleVoucherPdfFileSelect(this.files[0])">
+          </div>
+        </div>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">OR</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Option B: Paste Google Sheet URL -->
+        <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+          <label class="f-label flex items-center gap-1.5 text-emerald-900">
+            <i class="fas fa-table text-emerald-600"></i>
+            <span>Option 2 — Paste Google Sheet Link</span>
+          </label>
+          <div class="flex gap-2">
+            <input id="imp-gsheet-url" type="text" class="f-input f-input-sm flex-1" placeholder="https://docs.google.com/spreadsheets/d/..." onkeydown="if(event.key==='Enter') importVoucherFromSheetLink()">
+            <button type="button" onclick="importVoucherFromSheetLink()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap transition shadow-sm">
+              <i class="fas fa-cloud-arrow-down mr-1"></i>Pull Sheet
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-[11.5px] font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="imp-gsheet-keep-linked" type="checkbox" checked class="rounded accent-emerald-600">
+            <span>Keep linked for live 2-way Auto-Sync <span class="text-slate-400 font-normal">(uncheck to copy for a new client)</span></span>
+          </label>
+        </div>
+
+        <!-- Live Import Status / Error Box -->
+        <div id="imp-status-box" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"></div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="closeModal('modal-import-voucher')" class="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="no-print"></div>
 
   <!-- Main Application Engine -->
-  <script src="js/booking_confirmation_app.js?v=3.2"></script>
+  <script src="js/booking_confirmation_app.js?v=3.3"></script>
 </body>
 </html>

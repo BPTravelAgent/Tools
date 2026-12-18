@@ -139,6 +139,20 @@
     const imgData = workCanvas.toDataURL('image/jpeg', q);
 
     const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    // Embed lossless SLW_VOUCHER_V1 metadata inside PDF properties so even compressed raster PDFs re-import 100%!
+    if (typeof pdf.setProperties === 'function' && typeof window.slwGetCurrentVoucherState === 'function') {
+      try {
+        const snap = Object.assign({}, window.slwGetCurrentVoucherState());
+        delete snap.googleSheetId;
+        delete snap.googleSheetUrl;
+        const utf8B64 = window.btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
+        pdf.setProperties({
+          title: document.title || 'Booking Confirmation',
+          creator: 'Sun Leisure World Voucher Studio',
+          subject: 'SLW_VOUCHER_B64:' + utf8B64
+        });
+      } catch (e) {}
+    }
     const pageW = 210;
     const pageH = 297;
     const imgH = (workCanvas.height * pageW) / workCanvas.width;

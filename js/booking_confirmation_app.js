@@ -3200,6 +3200,68 @@
     return `Booking Confirmation - ${inv} - ${lead}.${ext}`;
   }
   window.slwGetDefaultPdfFilename = () => buildExportFilename('pdf');
+  window.slwGetCurrentVoucherState = () => JSON.parse(JSON.stringify(voucherState));
+
+  window.slwApplyImportedVoucherData = function (imported, sourceLabel) {
+    if (!imported) return;
+    pushUndoSnapshot('import_pdf_or_sheet');
+    const mergedTemplate = Object.assign({}, DEFAULT_TEMPLATE, voucherState.template || {}, imported.template || imported.templatePatch || {});
+    voucherState = normalizeVoucherState(Object.assign({}, getBlankVoucherData(), imported, {
+      id: '',
+      googleSheetId: '',
+      googleSheetUrl: '',
+      googleSheetFileName: '',
+      googleSheetFolder: '',
+      lastSheetSyncAt: '',
+      manualSummary: Boolean(imported.destinations || imported.duration || imported.noOfPerson),
+      template: mergedTemplate
+    }));
+    stopSheetAutoSyncLoop();
+    lastCommittedSnap = JSON.stringify(voucherState);
+    syncFormInputsFromState();
+    renderVoucher();
+    if (window.slwLogActivity) {
+      window.slwLogActivity(`Imported Booking Confirmation from ${sourceLabel || 'PDF'} (${voucherState.invoiceNumber || 'Voucher'})`);
+    }
+    showToast(`Imported ${voucherState.hotels.length} hotel(s) & ${voucherState.experiences.length} experience(s) from ${sourceLabel || 'PDF'}!`);
+  };
+
+  window.slwPullVoucherFromExplicitSheet = async function (cleanUrl, sheetId, keepLinked) {
+    if (!window.SLW_VOUCHER_SHEETS) throw new Error('Google Sheets module not loaded');
+    // Use clean blank defaults so unselected fields don't leak from old open voucher!
+    const cleanBase = getBlankVoucherData();
+    cleanBase.customerNames = [];
+    cleanBase.hotels = [];
+    cleanBase.experiences = [];
+    cleanBase.inclusions = [];
+    cleanBase.exclusions = [];
+
+    const res = await window.SLW_VOUCHER_SHEETS.pullVoucherFromGoogleSheet(cleanBase, cleanUrl);
+    pushUndoSnapshot('import_sheet_link');
+
+    voucherState = normalizeVoucherState(Object.assign({}, cleanBase, res.patch, {
+      id: '',
+      manualSummary: true,
+      googleSheetId: keepLinked ? (res.fileId || sheetId) : '',
+      googleSheetUrl: keepLinked ? (res.sheetUrl || cleanUrl) : '',
+      googleSheetFileName: keepLinked ? (res.fileName || '') : '',
+      googleSheetFolder: keepLinked ? 'BP Travel Costings' : '',
+      lastSheetSyncAt: keepLinked ? currentClockLabel() : ''
+    }));
+    lastCommittedSnap = JSON.stringify(voucherState);
+    syncFormInputsFromState();
+    renderVoucher();
+    if (keepLinked) startSheetAutoSyncLoop();
+    else stopSheetAutoSyncLoop();
+
+    if (window.slwLogActivity) {
+      window.slwLogActivity(`Pulled Booking Confirmation from Google Sheet link (${voucherState.invoiceNumber || res.fileName})`);
+    }
+    showToast(keepLinked
+      ? `Pulled voucher from Google Sheet & linked 2-way sync!`
+      : `Imported voucher details from Google Sheet (as standalone copy)!`
+    );
+  };
 
   async function renderVoucherToHighResCanvas(scaleFactor) {
     const srcSheet = document.getElementById('voucher-sheet');
