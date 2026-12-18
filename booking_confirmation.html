@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmation - Sun Leisure World</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="Dp/Image.png">
+  <link rel="apple-touch-icon" href="Image/LOGO.png">
+  <meta name="theme-color" content="#1e3a1f">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Firebase Auth & Firestore (matches Sun Leisure World Portal security & cloud sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase_init.js?v=3.0"></script>
+
+  <!-- PDF / Image Export Libraries (local offline-safe copies) -->
+  <script src="archives/html2canvas.min.js"></script>
+  <script src="archives/jspdf.umd.min.js"></script>
+
+  <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets -->
+  <script src="js/booking_confirmation_assets.js?v=1.0"></script>
+
+  <style>
+    :root {
+      --ui-bg: #f1f5f9;
+      --ui-surface: #ffffff;
+      --ui-border: #e2e8f0;
+      --ui-accent: #166534;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ui-bg);
+      color: #0f172a;
+      overflow: hidden;
+    }
+
+    /* Custom Scrollbars for Studio Panes */
+    .studio-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .studio-scroll::-webkit-scrollbar-track { background: transparent; }
+    .studio-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .studio-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Editor Form Controls */
+    .f-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+    .f-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .f-input:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+    .f-input-sm {
+      padding: 4.5px 7px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: visible;
+    }
+    .section-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-card.collapsed .section-card-head {
+      border-bottom: none;
+      border-radius: 12px;
+    }
+    .section-card.collapsed .section-card-body {
+      display: none;
+    }
+
+    /* Autocomplete Dropdown */
+    .ac-wrap { position: relative; }
+    .ac-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 2px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+    }
+    .ac-menu.open { display: block; }
+    .ac-item {
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.active { background: #ecfdf5; color: #065f46; }
+    .ac-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Click-to-jump subtle hover cue on preview (screen only, never printed) */
+    .v-jumpable {
+      transition: outline 0.12s ease;
+      cursor: pointer;
+    }
+    .v-jumpable:hover {
+      outline: 1.5px dashed rgba(22, 163, 74, 0.55);
+      outline-offset: 1px;
+    }
+    .exporting-pdf .v-jumpable:hover {
+      outline: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PIXEL-EXACT BOOKING CONFIRMATION VOUCHER TEMPLATE (A4 210mm x 297mm)
+       100% faithful to Confirmation/Booking Confirmation.pdf
+       Colors:
+         #F3F3F3 Gray Title Banner
+         #A8D08D Section Green Bars (Hotel, Experience, Inclusion/Exclusion)
+         #274E13 Dark Forest Green Company Bar
+         #1155CC Email/Website Hyperlink Blue
+         #2F5496 Assistance Notice Navy Blue
+         #FF0000 Customer Service & Special Note Red
+         #000000 Body Text
+       Fonts: Calibri (Carlito metric fallback), Arial, Verdana
+       ═══════════════════════════════════════════════════════════════════ */
+    #voucher-viewport {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px 16px 40px 16px;
+      min-height: 100%;
+    }
+    #voucher-scale-box {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    .voucher-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #000000;
+      font-family: 'Calibri', 'Carlito', 'Segoe UI', Arial, sans-serif;
+      font-size: 5.82pt;
+      line-height: 1.25;
+      padding: 25mm 1.8mm 14mm 1.8mm;
+      box-shadow: 0 12px 38px rgba(15, 23, 42, 0.22);
+      position: relative;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .voucher-sheet.compact-top {
+      padding-top: 11mm;
+    }
+
+    /* 1. Top Header */
+    .v-top-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .v-logo-col {
+      width: 14.8%;
+      padding-left: 1.6pt;
+    }
+    .v-logo-img {
+      width: 74pt;
+      height: auto;
+      display: block;
+    }
+    .v-nominated {
+      width: 74pt;
+      text-align: center;
+      font-style: italic;
+      font-size: 5.82pt;
+      color: #000000;
+      margin-top: 2.5pt;
+      line-height: 1.15;
+    }
+    .v-company-col {
+      width: 85.2%;
+      text-align: right;
+      padding-right: 1pt;
+      padding-top: 3pt;
+    }
+    .v-company-title {
+      font-weight: 700;
+      font-size: 9.52pt;
+      color: #000000;
+      line-height: 1.25;
+      margin-bottom: 2.5pt;
+    }
+    .v-company-line {
+      font-size: 5.82pt;
+      color: #000000;
+      line-height: 1.48;
+    }
+    .v-company-link-line {
+      font-size: 5.82pt;
+      line-height: 1.45;
+      margin-top: 0.5pt;
+    }
+    .v-company-link-line a {
+      color: #1155CC;
+      text-decoration: underline;
+      text-underline-offset: 1pt;
+    }
+
+    /* 2. Awards + Gray Booking Confirmation Banner */
+    .v-banner-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-top: 1pt;
+    }
+    .v-awards-col {
+      width: 14.8%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3.5pt 0 5.5pt;
+    }
+    .v-wta-1 { width: 29.7pt; height: auto; display: block; }
+    .v-wta-2 { width: 27.2pt; height: auto; display: block; }
+    .v-gray-banner {
+      width: 85.2%;
+      height: 26pt;
+      background-color: #F3F3F3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 7.40pt;
+      color: #000000;
+      letter-spacing: 0.05pt;
+    }
+
+    /* 3. Customer & Booking Metadata */
+    .v-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 8.5pt;
+      font-size: 5.82pt;
+    }
+    .v-meta-table td {
+      padding: 1.2pt 1.5pt;
+      vertical-align: middle;
+      color: #000000;
+    }
+    .v-meta-l-lbl {
+      width: 9.0%;
+      font-weight: 700;
+      text-align: right;
+      padding-right: 2.5pt !important;
+      white-space: nowrap;
+    }
+    .v-meta-l-val {
+      width: 32.0%;
+      text-align: left;
+      padding-left: 1.5pt !important;
+      word-break: break-word;
+    }
+    .v-meta-r-lbl {
+      width: 15.4%;
+      font-weight: 700;
+      text-align: left;
+      padding-left: 1pt !important;
+      white-space: nowrap;
+    }
+    .v-meta-r-val {
+      width: 43.6%;
+      text-align: left;
+    }
+    .v-pax-names-cell {
+      padding-top: 2pt !important;
+      padding-bottom: 11pt !important;
+      line-height: 1.26;
+    }
+    .v-pax-row-lbl {
+      padding-bottom: 11pt !important;
+    }
+
+    /* Invoice Number Line */
+    .v-invoice-row {
+      width: 100%;
+      text-align: right;
+      font-weight: 700;
+      font-size: 5.82pt;
+      color: #000000;
+      padding: 2pt 1pt 1.5pt 0;
+    }
+
+    /* Package Summary Strip */
+    .v-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 5.82pt;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 1.5pt;
+    }
+    .v-summary-table td {
+      padding: 1.5pt 2pt;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* 4. Green Bars (#A8D08D) */
+    .v-green-hotel-bar {
+      width: 100%;
+      background-color: #A8D08D;
+      color: #000000;
+      padding: 1.6pt 2pt 1.6pt 2pt;
+    }
+    .v-hotel-city-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 6.34pt;
+      line-height: 1.32;
+    }
+    .v-hotel-name-sub {
+      text-align: left;
+      font-weight: 700;
+      font-size: 5.82pt;
+      line-height: 1.35;
+      padding-left: 0.5pt;
+    }
+
+    .v-green-section-bar {
+      width: 100%;
+      background-color: #A8D08D;
+      color: #000000;
+      font-weight: 700;
+      font-size: 5.82pt;
+      padding: 1.7pt 2.5pt;
+      line-height: 1.25;
+    }
+
+    /* 5. Hotel Table */
+    .v-hotel-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 5.82pt;
+      color: #000000;
+      margin-bottom: 3pt;
+    }
+    .v-hotel-table th {
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      padding: 3.5pt 1.5pt 1pt 1.5pt;
+      line-height: 1.2;
+    }
+    .v-hotel-table th.v-th-roomtype-top {
+      padding-top: 2pt;
+      padding-bottom: 0.5pt;
+      vertical-align: bottom;
+    }
+    .v-hotel-table th.v-th-sub {
+      padding-top: 0.5pt;
+      padding-bottom: 2.5pt;
+      vertical-align: top;
+    }
+    .v-hotel-table td {
+      text-align: center;
+      vertical-align: middle;
+      padding: 8.5pt 1.5pt 6.5pt 1.5pt;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .v-hotel-table tbody tr + tr td {
+      padding-top: 3pt;
+    }
+    .v-hotel-remarks-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15pt;
+      flex-wrap: wrap;
+    }
+    .v-hotel-conf-bold {
+      font-weight: 700;
+    }
+
+    /* 6. Day-wise Experience Table */
+    .v-exp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 5.82pt;
+      color: #000000;
+      margin-bottom: 2pt;
+    }
+    .v-exp-table thead th {
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      padding: 2.5pt 2pt 4pt 2pt;
+    }
+    .v-exp-table tbody td {
+      vertical-align: middle;
+      padding: 4.3pt 2pt;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .v-exp-date {
+      text-align: right;
+      padding-right: 4pt !important;
+      white-space: nowrap;
+    }
+    .v-exp-particular {
+      text-align: left;
+      padding-left: 3pt !important;
+    }
+    .v-exp-type {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .v-exp-time {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .v-exp-remarks {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* 7. Inclusion / Exclusion */
+    .v-incexc-bar {
+      width: 100%;
+      background-color: #A8D08D;
+      display: flex;
+      padding: 1.7pt 2pt;
+      font-weight: 700;
+      font-size: 5.82pt;
+      color: #000000;
+    }
+    .v-incexc-body {
+      width: 100%;
+      display: flex;
+      padding: 2.5pt 2pt 4pt 2pt;
+      font-size: 5.82pt;
+      color: #000000;
+      line-height: 1.48;
+    }
+    .v-inc-col { width: 41.0%; padding-right: 8pt; }
+    .v-exc-col { width: 59.0%; padding-left: 1pt; }
+
+    /* 8. Footer: Customer Service, Dark Green Company Bar & Authorize Signature */
+    .v-footer-grid {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      margin-top: 6pt;
+    }
+    .v-footer-left {
+      width: 41.0%;
+      padding-bottom: 13pt;
+    }
+    .v-cs-phone {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 5.82pt;
+      color: #FF0000;
+      padding-left: 1.5pt;
+      margin-bottom: 5.5pt;
+      line-height: 1.2;
+    }
+    .v-cs-assist {
+      font-family: 'Calibri', 'Carlito', sans-serif;
+      font-weight: 700;
+      font-size: 6.34pt;
+      color: #2F5496;
+      padding-left: 1.5pt;
+      margin-bottom: 2.8pt;
+      line-height: 1.2;
+    }
+    .v-dark-green-bar {
+      width: 100%;
+      height: 13.8pt;
+      background-color: #274E13;
+      color: #FFFFFF;
+      font-family: Verdana, Geneva, sans-serif;
+      font-weight: 700;
+      font-size: 4.23pt;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.15pt;
+    }
+    .v-footer-sig {
+      margin-left: 14.8%;
+      width: 108pt;
+      text-align: center;
+    }
+    .v-sig-img {
+      width: 107.8pt;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .v-sig-label {
+      font-size: 5.29pt;
+      color: #000000;
+      margin-top: 4pt;
+      text-align: center;
+    }
+
+    /* 9. Special Note */
+    .v-special-note {
+      width: 55.5%;
+      margin-top: 8.5pt;
+      padding-left: 1.5pt;
+      color: #FF0000;
+      font-weight: 700;
+      font-size: 6.87pt;
+      line-height: 1.24;
+    }
+    .v-special-note-title {
+      margin-bottom: 6pt;
+    }
+
+    /* Modal Backdrop */
+    .slw-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .slw-modal-bg.open { display: flex; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    /* Responsive Mobile Tab Switching */
+    @media (max-width: 1024px) {
+      body { overflow: auto; }
+      #studio-main { height: auto !important; flex-direction: column; }
+      #editor-pane, #preview-pane { width: 100% !important; height: auto !important; overflow: visible !important; }
+      .mobile-hidden { display: none !important; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       VECTOR-SHARP NATIVE A4 PRINT / SAVE AS PDF
+       ═══════════════════════════════════════════════════════════════════ */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        width: 210mm;
+        height: auto;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print, #top-toolbar, #editor-pane, #preview-toolbar, .slw-modal-bg, #toast-container {
+        display: none !important;
+      }
+      #studio-main, #preview-pane, #voucher-viewport, #voucher-scale-box {
+        display: block !important;
+        position: static !important;
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+        background: #FFFFFF !important;
+      }
+      .voucher-sheet {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        border: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .v-jumpable:hover { outline: none !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOP STUDIO TOOLBAR
+       ═══════════════════════════════════════════════════════════════════ -->
+  <header id="top-toolbar" class="no-print bg-slate-900 text-white px-3.5 py-2 flex items-center justify-between gap-2 shadow-md z-30 flex-shrink-0 flex-wrap">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="index.html" title="Back to Sun Leisure World Hub" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 transition flex-shrink-0">
+        <i class="fas fa-arrow-left text-xs"></i>
+      </a>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-extrabold tracking-tight truncate">Booking Confirmation Voucher Studio</h1>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Exact SLW PDF Template
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5 text-[11px] text-slate-400">
+          <span id="db-sync-pill"><i class="fas fa-circle-notch fa-spin text-amber-400 mr-1"></i>Loading Master DB...</span>
+          <span id="draft-save-indicator" class="hidden sm:inline text-emerald-400/90"><i class="fas fa-check-circle mr-1"></i>Auto-saved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fast Action Buttons -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button onclick="openInqImportModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Import hotels, tours, pax & transfers from a saved Tour Costing INQ Quotation">
+        <i class="fas fa-file-import"></i>
+        <span>Import INQ</span>
+      </button>
+
+      <button onclick="openPresetModal()" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Fill an entire Thailand package in 1 click">
+        <i class="fas fa-wand-magic-sparkles"></i>
+        <span>Presets</span>
+      </button>
+
+      <button onclick="openHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Open saved Booking Confirmations from Cloud/Local history">
+        <i class="fas fa-clock-rotate-left"></i>
+        <span>Saved</span>
+        <span id="saved-count-badge" class="bg-white/20 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
+      </button>
+
+      <button onclick="saveVoucherToHistory()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Save this voucher to Cloud & Local history">
+        <i class="fas fa-cloud-arrow-up"></i>
+        <span class="hidden md:inline">Save</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <button onclick="copyWhatsAppSummary()" class="px-2.5 py-1.5 rounded-lg bg-green-600/90 hover:bg-green-500 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Copy formatted booking summary for WhatsApp">
+        <i class="fab fa-whatsapp text-sm"></i>
+        <span class="hidden lg:inline">WhatsApp</span>
+      </button>
+
+      <button onclick="downloadVoucherPNG()" id="btn-export-png" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Download high-res PNG image for WhatsApp">
+        <i class="fas fa-image"></i>
+        <span class="hidden xl:inline">PNG</span>
+      </button>
+
+      <button onclick="downloadVoucherPDF()" id="btn-export-pdf" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow" title="1-Click Direct PDF Download (300 DPI)">
+        <i class="fas fa-file-pdf"></i>
+        <span>Download PDF</span>
+      </button>
+
+      <button onclick="printVectorPDF()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center gap-1.5 transition shadow" title="Vector-sharp Native Print / Save as PDF (Selectable Text)">
+        <i class="fas fa-print"></i>
+        <span>Print / PDF</span>
+      </button>
+
+      <!-- More Menu -->
+      <div class="relative">
+        <button onclick="toggleMoreMenu()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="More actions">
+          <i class="fas fa-ellipsis-vertical text-xs"></i>
+        </button>
+        <div id="more-menu" class="hidden absolute right-0 top-10 w-52 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium">
+          <button onclick="createNewBlankVoucher(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-file-circle-plus text-emerald-600 w-4"></i> New Blank Voucher
+          </button>
+          <button onclick="loadSampleVoucher(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-flask text-indigo-600 w-4"></i> Load Sample (Original PDF)
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button onclick="exportVoucherJSON(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-download text-slate-600 w-4"></i> Export Backup (.json)
+          </button>
+          <button onclick="document.getElementById('import-json-input').click(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-upload text-slate-600 w-4"></i> Import Backup (.json)
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button onclick="syncMasterDbFromCloud(true); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-sync-alt text-blue-600 w-4"></i> Force Sync Master DB
+          </button>
+        </div>
+        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importVoucherJSON(event)">
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Switcher Bar -->
+  <div class="no-print lg:hidden bg-white border-b border-slate-200 flex p-1.5 gap-1.5">
+    <button id="mob-tab-editor" onclick="setMobileView('editor')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white">
+      <i class="fas fa-pen-to-square mr-1.5"></i>Fill Details
+    </button>
+    <button id="mob-tab-preview" onclick="setMobileView('preview')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+      <i class="fas fa-eye mr-1.5"></i>Live Voucher Preview
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN SPLIT-SCREEN WORKSPACE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <main id="studio-main" class="flex-1 flex overflow-hidden min-h-0">
+
+    <!-- LEFT PANE: SMART FILLING FORM -->
+    <section id="editor-pane" class="no-print w-full lg:w-[49%] xl:w-[47%] h-full overflow-y-auto studio-scroll p-3.5 space-y-3 bg-slate-100 border-r border-slate-200">
+
+      <!-- Quick Jump Strip -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px] font-bold">
+        <button onclick="jumpToEditor('sec-booking')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 whitespace-nowrap transition"><i class="fas fa-id-card mr-1 text-emerald-600"></i>Booking & Pax</button>
+        <button onclick="jumpToEditor('sec-hotels')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 whitespace-nowrap transition"><i class="fas fa-hotel mr-1 text-emerald-600"></i>Hotels (<span id="pill-hotel-count">0</span>)</button>
+        <button onclick="jumpToEditor('sec-experiences')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 whitespace-nowrap transition"><i class="fas fa-route mr-1 text-emerald-600"></i>Tours & Transfers (<span id="pill-exp-count">0</span>)</button>
+        <button onclick="jumpToEditor('sec-incexc')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 whitespace-nowrap transition"><i class="fas fa-list-check mr-1 text-emerald-600"></i>Inc / Exc</button>
+        <button onclick="jumpToEditor('sec-template')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 whitespace-nowrap transition"><i class="fas fa-sliders mr-1 text-slate-500"></i>Template</button>
+      </div>
+
+      <!-- ── 1. CUSTOMER & BOOKING DETAILS ── -->
+      <div id="sec-booking" class="section-card">
+        <div class="section-card-head" onclick="toggleSection('sec-booking')">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs"><i class="fas fa-users"></i></span>
+            <span class="font-extrabold text-xs text-slate-800 uppercase tracking-wide">1. Customer Names & Booking Details</span>
+          </div>
+          <i class="fas fa-chevron-down text-xs text-slate-400 section-chevron"></i>
+        </div>
+        <div class="section-card-body p-3.5 space-y-3.5">
+
+          <!-- Passenger Names Manager -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-700">Customer Name(s)</span>
+                <span id="pax-count-tag" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">0 Pax</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openBulkNamesModal()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1 transition" title="Paste multiple names or Passport Scanner Copy-All output">
+                  <i class="fas fa-passport"></i> Paste Names / Passport
+                </button>
+                <button onclick="addCustomerName()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                  <i class="fas fa-plus"></i> Add Guest
+                </button>
+              </div>
+            </div>
+            <div id="customer-names-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Booking Metadata Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="f-label">Invoice Number</label>
+              <div class="flex gap-1">
+                <input id="inp-invoiceNumber" class="f-input f-input-sm font-semibold" placeholder="SLW9891095" oninput="updateField('invoiceNumber', this.value)">
+                <button onclick="generateInvoiceNumber()" title="Auto-generate Invoice No" class="px-2 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 text-[11px]"><i class="fas fa-bolt"></i></button>
+              </div>
+            </div>
+            <div>
+              <label class="f-label">Issued Date</label>
+              <div class="flex gap-1">
+                <input id="inp-issuedDate" type="date" class="f-input f-input-sm" oninput="updateDateField('issuedDate', this.value)">
+                <button onclick="setTodayIssuedDate()" title="Set Today" class="px-2 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 text-[10px] font-bold">Today</button>
+              </div>
+            </div>
+            <div>
+              <label class="f-label">Issued By</label>
+              <input id="inp-issuedBy" list="dl-staff" class="f-input f-input-sm" placeholder="Chatura" oninput="updateField('issuedBy', this.value)">
+            </div>
+            <div>
+              <label class="f-label">File Number</label>
+              <input id="inp-fileNumber" class="f-input f-input-sm" placeholder="SLW" oninput="updateField('fileNumber', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Source</label>
+              <input id="inp-source" class="f-input f-input-sm" placeholder="Sun Leisure World Corporation" oninput="updateField('source', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Payment Type</label>
+              <input id="inp-paymentType" list="dl-payment-types" class="f-input f-input-sm" placeholder="-" oninput="updateField('paymentType', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Due Date</label>
+              <input id="inp-dueDate" class="f-input f-input-sm" placeholder="-" oninput="updateField('dueDate', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Tel</label>
+              <input id="inp-tel" class="f-input f-input-sm" placeholder="-" oninput="updateField('tel', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Email</label>
+              <input id="inp-email" class="f-input f-input-sm" placeholder="-" oninput="updateField('email', this.value)">
+            </div>
+            <div class="col-span-2 sm:col-span-3">
+              <label class="f-label">Address</label>
+              <input id="inp-address" class="f-input f-input-sm" placeholder="Optional customer address" oninput="updateField('address', this.value)">
+            </div>
+          </div>
+
+          <!-- Package Summary Bar (Auto-calculated + Editable) -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wide"><i class="fas fa-sparkles mr-1"></i>Package Summary Strip</span>
+              <button onclick="recalcSummaryFromHotels(true)" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline">
+                <i class="fas fa-rotate mr-1"></i>Auto-Sync from Guests & Hotels
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="f-label">No of Person</label>
+                <input id="inp-noOfPerson" class="f-input f-input-sm font-bold text-center" placeholder="3" oninput="updateField('noOfPerson', this.value, true)">
+              </div>
+              <div>
+                <label class="f-label">Destinations</label>
+                <input id="inp-destinations" class="f-input f-input-sm font-bold" placeholder="Bangkok/ Phuket" oninput="updateField('destinations', this.value, true)">
+              </div>
+              <div>
+                <label class="f-label">Duration of Package</label>
+                <input id="inp-duration" class="f-input f-input-sm font-bold text-center" placeholder="08 Day" oninput="updateField('duration', this.value, true)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 2. HOTELS MANAGER ── -->
+      <div id="sec-hotels" class="section-card">
+        <div class="section-card-head" onclick="toggleSection('sec-hotels')">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-lime-100 text-lime-800 flex items-center justify-center text-xs"><i class="fas fa-hotel"></i></span>
+            <span class="font-extrabold text-xs text-slate-800 uppercase tracking-wide">2. Hotels & Accommodation</span>
+            <span id="hotel-nights-badge" class="px-2 py-0.5 rounded-full bg-lime-100 text-lime-800 text-[10px] font-bold">0 Nights</span>
+          </div>
+          <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+            <button onclick="chainAllHotelDates()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition" title="Set each hotel's Check-in to match previous hotel's Check-out">
+              <i class="fas fa-link mr-1"></i>Chain Dates
+            </button>
+            <button onclick="addHotel()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-sm">
+              <i class="fas fa-plus"></i> Add Hotel
+            </button>
+            <i class="fas fa-chevron-down text-xs text-slate-400 section-chevron ml-1 cursor-pointer" onclick="toggleSection('sec-hotels')"></i>
+          </div>
+        </div>
+        <div class="section-card-body p-3 space-y-3">
+          <div id="hotels-list" class="space-y-3"></div>
+          <button onclick="addHotel()" class="w-full py-2 border-2 border-dashed border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50/50 text-emerald-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fas fa-plus-circle"></i> Add Another Hotel / City
+          </button>
+        </div>
+      </div>
+
+      <!-- ── 3. DAY-WISE EXPERIENCE (TOURS & TRANSFERS) ── -->
+      <div id="sec-experiences" class="section-card">
+        <div class="section-card-head" onclick="toggleSection('sec-experiences')">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs"><i class="fas fa-compass"></i></span>
+            <span class="font-extrabold text-xs text-slate-800 uppercase tracking-wide">3. Day wise Experience (Tours & Transfers)</span>
+            <span id="exp-count-badge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">0 Items</span>
+          </div>
+          <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+            <button onclick="openShiftDatesModal()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition" title="Shift all hotel & tour dates forward or backward by N days">
+              <i class="fas fa-calendar-days mr-1"></i>Shift Dates
+            </button>
+            <button onclick="sortExperiencesByDate()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition" title="Sort all rows chronologically by Date">
+              <i class="fas fa-arrow-down-short-wide mr-1"></i>Sort
+            </button>
+            <i class="fas fa-chevron-down text-xs text-slate-400 section-chevron ml-1 cursor-pointer" onclick="toggleSection('sec-experiences')"></i>
+          </div>
+        </div>
+        <div class="section-card-body p-3 space-y-2.5">
+          <!-- Fast Quick-Add Bar -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <button onclick="addExperience('tour')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+              <i class="fas fa-plus"></i> Add Tour
+            </button>
+            <button onclick="addExperience('transfer')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+              <i class="fas fa-van-shuttle"></i> Add Transfer
+            </button>
+            <button onclick="openTourCatalogModal()" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold flex items-center gap-1 transition" title="Browse & multi-select from Master DB's 180+ Tours & Transfers">
+              <i class="fas fa-database"></i> Pick from Master DB
+            </button>
+            <button onclick="autoGenerateTransfersFromHotels()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold flex items-center gap-1 transition" title="Automatically insert Airport Arrival, Inter-city, and Airport Departure transfers based on your hotels">
+              <i class="fas fa-magic text-amber-500"></i> Auto Transfers
+            </button>
+          </div>
+
+          <div id="experiences-list" class="space-y-2"></div>
+
+          <button onclick="addExperience('tour')" class="w-full py-2 border-2 border-dashed border-sky-300 hover:border-sky-500 hover:bg-sky-50/50 text-sky-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fas fa-plus-circle"></i> Add Experience Row
+          </button>
+        </div>
+      </div>
+
+      <!-- ── 4. INCLUSIONS & EXCLUSIONS ── -->
+      <div id="sec-incexc" class="section-card">
+        <div class="section-card-head" onclick="toggleSection('sec-incexc')">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs"><i class="fas fa-list-check"></i></span>
+            <span class="font-extrabold text-xs text-slate-800 uppercase tracking-wide">4. Inclusions & Exclusions</span>
+          </div>
+          <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+            <button onclick="syncNightsToInclusions(true)" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition" title="Sync total hotel nights into first inclusion line">
+              <i class="fas fa-moon mr-1"></i>Sync Nights
+            </button>
+            <button onclick="resetIncExcDefaults()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition" title="Reset to standard SLW inclusions & exclusions">
+              Reset
+            </button>
+            <i class="fas fa-chevron-down text-xs text-slate-400 section-chevron ml-1 cursor-pointer" onclick="toggleSection('sec-incexc')"></i>
+          </div>
+        </div>
+        <div class="section-card-body p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Inclusions -->
+          <div class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-emerald-900">Inclusion :-</span>
+              <button onclick="addIncExcItem('inclusions')" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">+ Add</button>
+            </div>
+            <div id="inclusions-list" class="space-y-1.5"></div>
+            <p class="text-[10px] text-slate-500 mt-2">Tip: Wrap words in <code>**text**</code> for bold (e.g. <code>**Breakfast***</code>).</p>
+          </div>
+
+          <!-- Exclusions -->
+          <div class="bg-rose-50/40 border border-rose-200/80 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-rose-900">Exclusion :-</span>
+              <button onclick="addIncExcItem('exclusions')" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold">+ Add</button>
+            </div>
+            <div id="exclusions-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 5. COMPANY TEMPLATE & SPECIAL NOTE (COLLAPSED BY DEFAULT SO OFFICIAL DESIGN STAYS UNTOUCHED) ── -->
+      <div id="sec-template" class="section-card collapsed">
+        <div class="section-card-head" onclick="toggleSection('sec-template')">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs"><i class="fas fa-lock"></i></span>
+            <span class="font-extrabold text-xs text-slate-700 uppercase tracking-wide">5. Official Company Header, Contact & Special Note</span>
+            <span class="text-[10px] font-semibold text-slate-400">(Exact PDF Defaults)</span>
+          </div>
+          <i class="fas fa-chevron-down text-xs text-slate-400 section-chevron"></i>
+        </div>
+        <div class="section-card-body p-3 space-y-2.5">
+          <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-800">
+            <span><i class="fas fa-shield-halved mr-1"></i>Pre-configured to match the official Sun Leisure World PDF identically.</span>
+            <button onclick="resetTemplateDefaults()" class="font-bold underline hover:text-amber-950 ml-2 whitespace-nowrap">Restore Exact Defaults</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="f-label">Customer Service Phone (Red)</label>
+              <input id="inp-customerService" class="f-input f-input-sm" oninput="updateTemplateField('customerService', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Assistance Line (Blue)</label>
+              <input id="inp-assistanceText" class="f-input f-input-sm" oninput="updateTemplateField('assistanceText', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Nominated Text (Below Logo)</label>
+              <input id="inp-nominatedText" class="f-input f-input-sm" oninput="updateTemplateField('nominatedText', this.value)">
+            </div>
+            <div>
+              <label class="f-label">Footer Dark-Green Bar Text</label>
+              <input id="inp-footerCompany" class="f-input f-input-sm" oninput="updateTemplateField('footerCompany', this.value)">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="f-label">Special Note Body (Red)</label>
+              <textarea id="inp-specialNote" rows="3" class="f-input f-input-sm" oninput="updateTemplateField('specialNote', this.value)"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-6"></div>
+    </section>
+
+    <!-- RIGHT PANE: LIVE 1:1 PIXEL-EXACT A4 VOUCHER PREVIEW -->
+    <section id="preview-pane" class="w-full lg:w-[51%] xl:w-[53%] h-full flex flex-col bg-slate-300/80 overflow-hidden mobile-hidden">
+      <!-- Preview Controls Bar -->
+      <div id="preview-toolbar" class="no-print bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live A4 Voucher Preview
+          </span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Click any section on voucher to edit</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none" title="Reduce top whitespace when you have many hotels/tours">
+            <input type="checkbox" id="chk-compact-top" class="rounded accent-emerald-600" onchange="toggleCompactTop(this.checked)">
+            <span>Compact Top</span>
+          </label>
+          <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+            <button onclick="setPreviewZoom('fit')" id="zoom-btn-fit" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white shadow-sm text-slate-800">Fit</button>
+            <button onclick="setPreviewZoom(0.85)" id="zoom-btn-085" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900">85%</button>
+            <button onclick="setPreviewZoom(1)" id="zoom-btn-1" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900">100%</button>
+            <button onclick="setPreviewZoom(1.2)" id="zoom-btn-12" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900">120%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable A4 Canvas -->
+      <div id="preview-scroll-container" class="flex-1 overflow-auto studio-scroll">
+        <div id="voucher-viewport">
+          <div id="voucher-scale-box">
+            <!-- THE EXACT VOUCHER SHEET -->
+            <div id="voucher-sheet" class="voucher-sheet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       DATALISTS FOR INSTANT KEYBOARD AUTOCOMPLETE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <datalist id="dl-cities">
+    <option value="Bangkok"></option>
+    <option value="Phuket"></option>
+    <option value="Pattaya"></option>
+    <option value="Krabi"></option>
+    <option value="Chiang Mai"></option>
+    <option value="Koh Samui"></option>
+    <option value="Hua Hin"></option>
+    <option value="Khao Lak"></option>
+    <option value="Chiang Rai"></option>
+  </datalist>
+
+  <datalist id="dl-room-categories">
+    <option value="Superior"></option>
+    <option value="Deluxe"></option>
+    <option value="Standard"></option>
+    <option value="Grand Deluxe"></option>
+    <option value="Premier"></option>
+    <option value="Superior Pool View"></option>
+    <option value="Deluxe Pool Access"></option>
+    <option value="Junior Suite"></option>
+    <option value="Family Room"></option>
+    <option value="Studio"></option>
+  </datalist>
+
+  <datalist id="dl-room-types">
+    <option value="SGL"></option>
+    <option value="DBL"></option>
+    <option value="TWN"></option>
+    <option value="TPL"></option>
+    <option value="QUAD"></option>
+    <option value="DBL + EXB"></option>
+    <option value="2 DBL"></option>
+    <option value="1 DBL / 1 TPL"></option>
+  </datalist>
+
+  <datalist id="dl-hotel-statuses">
+    <option value="Confirmed"></option>
+    <option value="Guaranteed"></option>
+    <option value="On Request"></option>
+    <option value="Pending"></option>
+  </datalist>
+
+  <datalist id="dl-payment-types">
+    <option value="-"></option>
+    <option value="Bank Transfer"></option>
+    <option value="Cash"></option>
+    <option value="Card"></option>
+    <option value="Paid in Full"></option>
+    <option value="Advance Paid"></option>
+  </datalist>
+
+  <datalist id="dl-staff">
+    <option value="Chatura"></option>
+    <option value="Sanju"></option>
+    <option value="Sun Leisure World"></option>
+  </datalist>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODALS: INQ IMPORTER, PRESETS, MASTER DB TOUR PICKER, BULK NAMES, HISTORY, SHIFT DATES
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <!-- 1. Import from Tour Costing INQ Quotation Hub Modal -->
+  <div id="modal-inq" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-inq')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-700 to-blue-700 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-folder-open"></i> Import from Tour Costing INQ Hub</h2>
+          <p class="text-[11px] text-indigo-100">Pull confirmed hotels, tours, transfers & pax directly from your saved INQ Quotations</p>
+        </div>
+        <button onclick="closeModal('modal-inq')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-2 bg-slate-50">
+        <div class="flex-1 min-w-[200px] relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="inq-search-input" class="f-input pl-8" placeholder="Search INQ number, client name, or cities..." oninput="renderInqList()">
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Trip Start Date:</label>
+          <input id="inq-start-date" type="date" class="f-input f-input-sm w-36">
+        </div>
+        <button onclick="loadInqQuotations(true)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
+          <i class="fas fa-sync-alt mr-1"></i>Refresh
+        </button>
+      </div>
+      <div id="inq-list-container" class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 2. 1-Click Package Presets Modal -->
+  <div id="modal-presets" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-presets')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-teal-700 to-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-wand-magic-sparkles"></i> 1-Click Thailand Package Presets</h2>
+          <p class="text-[11px] text-teal-100">Pick a package + check-in date to populate hotels, transfers & day-wise tours instantly</p>
+        </div>
+        <button onclick="closeModal('modal-presets')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Arrival / Check-in Date:</label>
+          <input id="preset-start-date" type="date" class="f-input f-input-sm w-40">
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Adults:</label>
+          <input id="preset-adults" type="number" min="1" value="2" class="f-input f-input-sm w-16 text-center">
+          <label class="text-xs font-bold text-slate-700">Room:</label>
+          <select id="preset-room-type" class="f-input f-input-sm w-20">
+            <option value="DBL">DBL</option>
+            <option value="TPL">TPL</option>
+            <option value="SGL">SGL</option>
+            <option value="TWN">TWN</option>
+          </select>
+        </div>
+      </div>
+      <div id="presets-grid" class="flex-1 overflow-y-auto studio-scroll p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 3. Master DB Tours & Transfers Multi-Picker Modal -->
+  <div id="modal-tour-catalog" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-tour-catalog')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-purple-700 to-indigo-700 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-database"></i> Pick Tours & Transfers from Master DB</h2>
+          <p class="text-[11px] text-purple-100">Search your 180+ Master DB tours & transfers and add multiple items at once</p>
+        </div>
+        <button onclick="closeModal('modal-tour-catalog')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2">
+        <div class="flex-1 min-w-[180px] relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="catalog-search" class="f-input pl-8" placeholder="Search e.g. Phi Phi, Coral Island, Cruise, Airport..." oninput="renderTourCatalog()">
+        </div>
+        <select id="catalog-city-filter" class="f-input f-input-sm w-32" onchange="renderTourCatalog()">
+          <option value="">All Cities</option>
+          <option value="Bangkok">Bangkok</option>
+          <option value="Phuket">Phuket</option>
+          <option value="Pattaya">Pattaya</option>
+          <option value="Krabi">Krabi</option>
+          <option value="Chiang Mai">Chiang Mai</option>
+        </select>
+        <select id="catalog-kind-filter" class="f-input f-input-sm w-32" onchange="renderTourCatalog()">
+          <option value="all">Tours & Transfers</option>
+          <option value="tour">Tours Only</option>
+          <option value="transfer">Transfers Only</option>
+        </select>
+      </div>
+      <div id="catalog-list" class="flex-1 overflow-y-auto studio-scroll p-3 space-y-1.5"></div>
+      <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <span id="catalog-selected-info" class="text-xs font-bold text-slate-600">Click items to add directly to voucher</span>
+        <button onclick="closeModal('modal-tour-catalog')" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Bulk Paste Passenger Names / Passport Scanner Modal -->
+  <div id="modal-bulk-names" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-bulk-names')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-blue-700 to-sky-700 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-passport"></i> Smart Passenger Name Importer</h2>
+          <p class="text-[11px] text-blue-100">Paste a list of names OR paste directly from Passport Scanner "Copy All"</p>
+        </div>
+        <button onclick="closeModal('modal-bulk-names')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <textarea id="bulk-names-textarea" rows="7" class="f-input font-mono text-xs" placeholder="Example 1 (one per line):&#10;Ms. AIMEE BURGHA BARTHELOT&#10;Mr. WAJIRA SAMARAKOON&#10;&#10;Example 2 (Passport Scanner Copy All):&#10;--- Passport 1 ---&#10;Full Name: ...&#10;Gender: F"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="bulk-names-replace" class="rounded accent-blue-600" checked>
+            <span>Replace current guest list</span>
+          </label>
+          <div class="flex gap-2">
+            <button onclick="closeModal('modal-bulk-names')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+            <button onclick="applyBulkNames()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"><i class="fas fa-check mr-1"></i>Import Guests</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Saved Confirmations History Modal -->
+  <div id="modal-history" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-history')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-clock-rotate-left"></i> Saved Booking Confirmations</h2>
+          <p class="text-[11px] text-slate-300">Reload, edit, or duplicate any previously saved customer voucher (Cloud + Local)</p>
+        </div>
+        <button onclick="closeModal('modal-history')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-3 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+        <div class="flex-1 relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="history-search" class="f-input pl-8" placeholder="Search by Customer, Invoice No, File No, or Destination..." oninput="renderHistoryList()">
+        </div>
+        <button onclick="loadSavedHistory(true)" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold"><i class="fas fa-sync-alt mr-1"></i>Sync</button>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 6. Shift All Dates Modal -->
+  <div id="modal-shift-dates" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-shift-dates')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 bg-slate-800 text-white flex items-center justify-between">
+        <h2 class="font-extrabold text-sm"><i class="fas fa-calendar-days mr-1.5"></i>Reschedule / Shift All Dates</h2>
+        <button onclick="closeModal('modal-shift-dates')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Shift every Hotel Check-in/Check-out and every Day-wise Tour/Transfer date together when a customer moves their trip dates.</p>
+        <div>
+          <label class="f-label">Option A: Move to New Trip Start Date</label>
+          <div class="flex gap-2">
+            <input id="shift-new-start" type="date" class="f-input f-input-sm">
+            <button onclick="shiftToNewStartDate()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">Apply Date</button>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-3">
+          <label class="f-label">Option B: Shift by Number of Days (+ forward / - back)</label>
+          <div class="flex gap-2">
+            <input id="shift-days-num" type="number" value="1" class="f-input f-input-sm text-center font-bold">
+            <button onclick="shiftAllDatesByDays(parseInt(document.getElementById('shift-days-num').value,10)||0)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap">Shift Days</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="no-print"></div>
+
+  <!-- Main Application Engine -->
+  <script src="js/booking_confirmation_app.js?v=1.0"></script>
+</body>
+</html>
