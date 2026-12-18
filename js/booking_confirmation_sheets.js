@@ -9,6 +9,8 @@
   'use strict';
 
   const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxt1wGx6SaS8a3fDKjO6eP05KOd3XeNHmGqraCXh2TBkKwEaWHdxsd7DpyxRqHGkKaoog/exec';
+  // Dedicated isolated Delete Webhook (100% separate from BP Travel Sheets API / Tour Costing!)
+  const DEFAULT_DELETE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxi2loniid1mleJchUX-3U8F4uQP-cO-N_lQCMJ0jq6yAFfdXiQVbJ7AyWjRYT1fgHM/exec';
   const VOUCHER_WEBHOOK_STORAGE_KEY = 'slw_voucher_sheets_webhook_url';
   // Uses the already-shared "BP Travel Costings" folder so team accounts (e.g. sunleisuretravels@gmail.com)
   // automatically inherit Editor access with zero "You need access" prompts!
@@ -1052,8 +1054,8 @@
       return { trashed: false, skipped: true, reason: 'No linked Google Sheet' };
     }
 
-    const webhookUrl = getWebhookUrl();
-    const resp = await fetch(webhookUrl, {
+    const deleteWebhookUrl = (localStorage.getItem('slw_voucher_delete_webhook_url') || '').trim() || DEFAULT_DELETE_WEBHOOK_URL;
+    const resp = await fetch(deleteWebhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
