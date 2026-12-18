@@ -21,12 +21,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase_init.js?v=3.0"></script>
 
-  <!-- PDF / Image Export Libraries (local offline-safe copies) -->
+  <!-- PDF / Image / ExcelJS Libraries -->
   <script src="archives/html2canvas.min.js"></script>
   <script src="archives/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
-  <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets -->
+  <!-- Exact Lossless PDF Logo, World Travel Awards & Signature Stamp Assets + 2-Way Google Sheets + PDF Studio -->
   <script src="js/booking_confirmation_assets.js?v=1.0"></script>
+  <script src="js/booking_confirmation_sheets.js?v=1.0"></script>
+  <script src="js/booking_confirmation_pdf_studio.js?v=1.0"></script>
 
   <style>
     :root {
@@ -204,6 +207,39 @@
     .voucher-sheet.compact-top {
       padding-top: 11mm;
     }
+    /* Smart Auto-Fit 1 A4 Page Tiers (preserves exact design, colors, logos & readability) */
+    .voucher-sheet.fit-tier-1 {
+      padding-top: 10mm;
+      padding-bottom: 8mm;
+    }
+    .voucher-sheet.fit-tier-1 .v-hotel-table td { padding-top: 5pt; padding-bottom: 4pt; }
+    .voucher-sheet.fit-tier-1 .v-exp-table tbody td { padding-top: 2.8pt; padding-bottom: 2.8pt; }
+    .voucher-sheet.fit-tier-1 .v-pax-names-cell,
+    .voucher-sheet.fit-tier-1 .v-pax-row-lbl { padding-bottom: 6pt !important; }
+    .voucher-sheet.fit-tier-1 .v-footer-grid { margin-top: 3pt; }
+    .voucher-sheet.fit-tier-1 .v-special-note { margin-top: 4pt; }
+
+    .voucher-sheet.fit-tier-2 {
+      padding-top: 6mm;
+      padding-bottom: 5mm;
+    }
+    .voucher-sheet.fit-tier-2 .v-hotel-table th { padding-top: 2pt; padding-bottom: 0.5pt; }
+    .voucher-sheet.fit-tier-2 .v-hotel-table td { padding-top: 3pt; padding-bottom: 2.5pt; }
+    .voucher-sheet.fit-tier-2 .v-exp-table tbody td { padding-top: 1.8pt; padding-bottom: 1.8pt; }
+    .voucher-sheet.fit-tier-2 .v-meta-table { margin-top: 4pt; }
+    .voucher-sheet.fit-tier-2 .v-footer-left { padding-bottom: 6pt; }
+    .voucher-sheet.fit-tier-2 .v-sig-img { width: 92pt; }
+
+    .voucher-sheet.fit-tier-3 {
+      padding-top: 4mm;
+      padding-bottom: 4mm;
+      font-size: 5.3pt;
+    }
+    .voucher-sheet.fit-tier-3 .v-hotel-table,
+    .voucher-sheet.fit-tier-3 .v-exp-table,
+    .voucher-sheet.fit-tier-3 .v-incexc-body { font-size: 5.3pt; }
+    .voucher-sheet.fit-tier-3 .v-exp-table tbody td { padding-top: 1.2pt; padding-bottom: 1.2pt; }
+    .voucher-sheet.fit-tier-3 .v-sig-img { width: 78pt; }
 
     /* 1. Top Header */
     .v-top-header {
@@ -626,7 +662,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .no-print, #top-toolbar, #editor-pane, #preview-toolbar, .slw-modal-bg, #toast-container {
+      .no-print, #top-toolbar, #gsheet-sync-bar, #editor-pane, #preview-toolbar, .slw-modal-bg, #toast-container {
         display: none !important;
       }
       #studio-main, #preview-pane, #voucher-viewport, #voucher-scale-box {
@@ -679,6 +715,21 @@
 
     <!-- Fast Action Buttons -->
     <div class="flex items-center gap-1.5 flex-wrap">
+      <!-- Undo / Redo -->
+      <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+        <button id="btn-undo" onclick="undoVoucher()" disabled class="w-7 h-7 rounded-md hover:bg-slate-700 text-slate-200 disabled:opacity-30 flex items-center justify-center transition text-xs" title="Undo (Ctrl+Z)">
+          <i class="fas fa-rotate-left"></i>
+        </button>
+        <button id="btn-redo" onclick="redoVoucher()" disabled class="w-7 h-7 rounded-md hover:bg-slate-700 text-slate-200 disabled:opacity-30 flex items-center justify-center transition text-xs" title="Redo (Ctrl+Y)">
+          <i class="fas fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <button onclick="openClearModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-100 text-xs font-bold flex items-center gap-1.5 transition" title="Clear filled details (Guest only, Hotels/Tours, or Clear All)">
+        <i class="fas fa-broom"></i>
+        <span class="hidden sm:inline">Clear</span>
+      </button>
+
       <button onclick="openInqImportModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Import hotels, tours, pax & transfers from a saved Tour Costing INQ Quotation">
         <i class="fas fa-file-import"></i>
         <span>Import INQ</span>
@@ -689,13 +740,18 @@
         <span>Presets</span>
       </button>
 
+      <button id="btn-top-gsheet" onclick="createOrPushGoogleSheet(false)" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm" title="Create or Sync formatted Google Sheet (2-way live sync)">
+        <i class="fas fa-table"></i>
+        <span class="hidden sm:inline">Google Sheet</span>
+      </button>
+
       <button onclick="openHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Open saved Booking Confirmations from Cloud/Local history">
         <i class="fas fa-clock-rotate-left"></i>
         <span>Saved</span>
         <span id="saved-count-badge" class="bg-white/20 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
       </button>
 
-      <button onclick="saveVoucherToHistory()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Save this voucher to Cloud & Local history">
+      <button onclick="saveVoucherToHistory()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition" title="Save this voucher to Cloud & Local history (Ctrl+S)">
         <i class="fas fa-cloud-arrow-up"></i>
         <span class="hidden md:inline">Save</span>
       </button>
@@ -712,7 +768,7 @@
         <span class="hidden xl:inline">PNG</span>
       </button>
 
-      <button onclick="downloadVoucherPDF()" id="btn-export-pdf" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow" title="1-Click Direct PDF Download (300 DPI)">
+      <button onclick="openPdfExportStudio()" id="btn-export-pdf" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow" title="Download &amp; Compress PDF Studio (Adjust MB/KB, Target Size, or Open Directly in PDF Editor Pro)">
         <i class="fas fa-file-pdf"></i>
         <span>Download PDF</span>
       </button>
@@ -727,12 +783,22 @@
         <button onclick="toggleMoreMenu()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="More actions">
           <i class="fas fa-ellipsis-vertical text-xs"></i>
         </button>
-        <div id="more-menu" class="hidden absolute right-0 top-10 w-52 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium">
+        <div id="more-menu" class="hidden absolute right-0 top-10 w-60 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium">
           <button onclick="createNewBlankVoucher(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <i class="fas fa-file-circle-plus text-emerald-600 w-4"></i> New Blank Voucher
           </button>
           <button onclick="loadSampleVoucher(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <i class="fas fa-flask text-indigo-600 w-4"></i> Load Sample (Original PDF)
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button onclick="createOrPushGoogleSheet(true); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-table text-green-600 w-4"></i> Create Brand-New Google Sheet
+          </button>
+          <button onclick="openLinkSheetModal(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-link text-teal-600 w-4"></i> Link Existing Google Sheet URL
+          </button>
+          <button onclick="downloadVoucherExcel(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
+            <i class="fas fa-file-excel text-emerald-700 w-4"></i> Download Excel (.xlsx)
           </button>
           <div class="my-1 border-t border-slate-100"></div>
           <button onclick="exportVoucherJSON(); toggleMoreMenu(false);" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
@@ -751,6 +817,35 @@
     </div>
   </header>
 
+  <!-- LIVE 2-WAY GOOGLE SHEETS SYNC BAR (Visible whenever voucher is linked to a Google Sheet) -->
+  <div id="gsheet-sync-bar" class="no-print hidden bg-emerald-950 text-emerald-50 px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs border-b border-emerald-800/80 flex-wrap flex-shrink-0">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="inline-flex items-center gap-1.5 font-extrabold text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Google Sheet 2-Way Sync Active
+      </span>
+      <a id="gsheet-open-link" href="#" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-md bg-emerald-800/80 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1 transition">
+        <i class="fas fa-external-link-alt text-[10px]"></i> Open Sheet
+      </a>
+      <span id="gsheet-sync-status" class="text-[11px] text-emerald-200/80">Linked</span>
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button id="btn-gsheet-pull" onclick="pullFromGoogleSheet(false)" class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] inline-flex items-center gap-1 transition" title="Read latest manual edits from Google Sheet back into this studio">
+        <i class="fas fa-cloud-arrow-down"></i> Pull Edits from Sheet
+      </button>
+      <button id="btn-gsheet-push" onclick="createOrPushGoogleSheet(false)" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] inline-flex items-center gap-1 transition" title="Overwrite Google Sheet with changes made in this studio">
+        <i class="fas fa-cloud-arrow-up"></i> Push to Sheet
+      </button>
+      <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/10 hover:bg-white/15 cursor-pointer select-none text-[11px] font-semibold" title="Automatically pull updates when you switch back from Google Sheets">
+        <input type="checkbox" id="chk-gsheet-autosync" class="rounded accent-emerald-400" checked onchange="toggleSheetAutoSync(this.checked)">
+        <span>Auto-Sync</span>
+      </label>
+      <button onclick="unlinkGoogleSheet()" class="px-2 py-1 rounded-md bg-white/10 hover:bg-rose-600/80 text-emerald-200 hover:text-white text-[11px] font-semibold transition" title="Unlink this Google Sheet">
+        <i class="fas fa-unlink"></i>
+      </button>
+    </div>
+  </div>
+
   <!-- Mobile Switcher Bar -->
   <div class="no-print lg:hidden bg-white border-b border-slate-200 flex p-1.5 gap-1.5">
     <button id="mob-tab-editor" onclick="setMobileView('editor')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white">
@@ -768,6 +863,12 @@
 
     <!-- LEFT PANE: SMART FILLING FORM -->
     <section id="editor-pane" class="no-print w-full lg:w-[49%] xl:w-[47%] h-full overflow-y-auto studio-scroll p-3.5 space-y-3 bg-slate-100 border-r border-slate-200">
+
+      <!-- Smart Pre-Send Readiness Checker -->
+      <div id="presend-bar" class="rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs">
+        <div id="presend-summary"></div>
+        <div id="presend-list" class="hidden mt-1.5 space-y-0.5"></div>
+      </div>
 
       <!-- Quick Jump Strip -->
       <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px] font-bold">
@@ -1038,16 +1139,22 @@
     <!-- RIGHT PANE: LIVE 1:1 PIXEL-EXACT A4 VOUCHER PREVIEW -->
     <section id="preview-pane" class="w-full lg:w-[51%] xl:w-[53%] h-full flex flex-col bg-slate-300/80 overflow-hidden mobile-hidden">
       <!-- Preview Controls Bar -->
-      <div id="preview-toolbar" class="no-print bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 text-xs">
+      <div id="preview-toolbar" class="no-print bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 text-xs flex-wrap">
         <div class="flex items-center gap-2">
           <span class="font-extrabold text-slate-700 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Live A4 Voucher Preview
+            Live A4 Preview
           </span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">Click any section on voucher to edit</span>
+          <span id="page-fit-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fas fa-check-circle"></i> 1 Page
+          </span>
         </div>
-        <div class="flex items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none" title="Reduce top whitespace when you have many hotels/tours">
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 cursor-pointer select-none bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200" title="Automatically tighten row spacing when long itineraries overflow onto Page 2">
+            <input type="checkbox" id="chk-autofit-page" class="rounded accent-emerald-600" onchange="toggleAutoFitOnePage(this.checked)">
+            <span>Auto-Fit 1 Page</span>
+          </label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 cursor-pointer select-none" title="Reduce top whitespace when you have many hotels/tours">
             <input type="checkbox" id="chk-compact-top" class="rounded accent-emerald-600" onchange="toggleCompactTop(this.checked)">
             <span>Compact Top</span>
           </label>
@@ -1307,9 +1414,270 @@
     </div>
   </div>
 
+  <!-- 7. Link Existing Google Sheet URL Modal -->
+  <div id="modal-link-sheet" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-link-sheet')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 bg-emerald-800 text-white flex items-center justify-between">
+        <h2 class="font-extrabold text-sm"><i class="fas fa-link mr-1.5"></i>Link Existing Google Sheet</h2>
+        <button onclick="closeModal('modal-link-sheet')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Paste any Booking Confirmation Google Sheet link (or Spreadsheet ID) to link it &amp; immediately pull all data into this Studio with live 2-way sync.</p>
+        <div>
+          <label class="f-label">Google Sheet URL or Spreadsheet ID</label>
+          <input id="inp-link-sheet-url" type="text" class="f-input f-input-sm" placeholder="https://docs.google.com/spreadsheets/d/...">
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal('modal-link-sheet')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button onclick="applyLinkSheetUrl()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fas fa-cloud-arrow-down mr-1"></i>Link &amp; Pull Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Smart Clear Filled Details Modal -->
+  <div id="modal-clear-voucher" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-clear-voucher')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm flex items-center gap-2"><i class="fas fa-broom text-amber-400"></i> Clear Filled Details</h2>
+          <p class="text-[11px] text-slate-300">Choose what to clear — you can always press Undo (Ctrl+Z) if needed</p>
+        </div>
+        <button onclick="closeModal('modal-clear-voucher')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <button onclick="clearVoucherAction('guest_only')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-start gap-3">
+          <span class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-user-slash"></i></span>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Clear Guest, Invoice &amp; Confirmation Nos Only</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Keeps your Hotels &amp; Tours package ready to reuse for a new client! Wipes Guest Names, Invoice No., Hotel Confirmation Nos. &amp; Flight Nos.</div>
+          </div>
+        </button>
+
+        <button onclick="clearVoucherAction('hotels_tours_only')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition flex items-start gap-3">
+          <span class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-hotel"></i></span>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Clear Hotels &amp; Day-wise Tours Only</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Keeps Customer Names &amp; Invoice details, clears all Hotel blocks and Experience rows.</div>
+          </div>
+        </button>
+
+        <button onclick="clearVoucherAction('all')" class="w-full text-left p-3 rounded-xl border-2 border-rose-200 hover:border-rose-500 hover:bg-rose-50/60 transition flex items-start gap-3">
+          <span class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-trash-can"></i></span>
+          <div>
+            <div class="text-xs font-extrabold text-rose-800">Clear Everything (Fresh Blank Voucher)</div>
+            <div class="text-[11px] text-rose-700/80 mt-0.5">Wipes all filled details cleanly and starts fresh with today's date, official SLW logos &amp; default inclusions/exclusions.</div>
+          </div>
+        </button>
+
+        <div class="pt-1 flex justify-end">
+          <button onclick="closeModal('modal-clear-voucher')" class="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Download & Compress PDF Studio Modal (Full PDF Editor Pro Export Options + Direct Handoff!) -->
+  <div id="modal-pdf-studio" class="slw-modal-bg no-print" onclick="if(event.target===this) closeModal('modal-pdf-studio')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-900 via-slate-800 to-rose-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-lg">📥</span>
+          <div>
+            <h2 class="font-extrabold text-sm">Download &amp; Compress PDF Studio</h2>
+            <p class="text-[11px] text-slate-300">Download HD PDF, adjust compression &amp; DPI sliders, fit under an exact KB / MB limit, or open directly in PDF Editor Pro</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-pdf-studio')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto studio-scroll p-4 space-y-3.5">
+        <!-- Size Summary Banner -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-500">Source HD Size</div>
+              <div id="vpdf-orig-size" class="text-sm font-extrabold text-slate-800">~420 KB</div>
+            </div>
+            <span class="text-slate-400 font-bold text-lg">➔</span>
+            <div>
+              <div id="vpdf-out-label" class="text-[10px] font-bold uppercase text-slate-500">Estimated Output Size</div>
+              <div id="vpdf-out-size" class="text-sm font-extrabold text-rose-600">~380–520 KB</div>
+            </div>
+          </div>
+          <span id="vpdf-saved-pill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 border border-blue-200">288 DPI Sharp</span>
+        </div>
+
+        <!-- 3 Mode Tabs (matching PDF Editor Pro) -->
+        <div class="flex gap-2 flex-col sm:flex-row">
+          <button type="button" id="vpdf-tab-hd" onclick="setPdfExportMode('hd')" class="flex-1 p-2.5 rounded-xl border-2 border-rose-500 bg-rose-50/70 text-left transition">
+            <div class="text-xs font-extrabold text-slate-900">✨ Original HD PDF</div>
+            <div class="text-[10.5px] text-slate-500">Crisp 288 DPI print sharpness</div>
+          </button>
+          <button type="button" id="vpdf-tab-compress" onclick="setPdfExportMode('compress')" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+            <div class="text-xs font-extrabold text-slate-900">🎚️ Compress &amp; Resize MB</div>
+            <div class="text-[10.5px] text-slate-500">Adjust quality &amp; DPI sliders</div>
+          </button>
+          <button type="button" id="vpdf-tab-target" onclick="setPdfExportMode('target')" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+            <div class="text-xs font-extrabold text-slate-900">🎯 Target Size (KB / MB)</div>
+            <div class="text-[10.5px] text-slate-500">Auto-fit under exact limit</div>
+          </button>
+        </div>
+
+        <!-- Two-Column Settings + Inspector -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <!-- Left Settings Col -->
+          <div class="md:col-span-7 space-y-3">
+            <div>
+              <label class="f-label">Output Filename</label>
+              <input id="vpdf-filename" type="text" class="f-input f-input-sm font-semibold" oninput="onPdfFilenameEdited()" value="Booking Confirmation.pdf">
+            </div>
+
+            <!-- Panel 1: Original HD -->
+            <div id="vpdf-panel-hd" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-800">✨ High-Definition A4 Voucher Export</div>
+              <p class="text-[11.5px] text-slate-600 leading-relaxed">
+                Preserves exact Sun Leisure World colors, Calibri typography, World Travel Awards badges, and sharp signature stamp at 288 DPI.
+              </p>
+              <div class="pt-1 border-t border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Need selectable vector text PDF?</span>
+                <button type="button" onclick="closeModal('modal-pdf-studio'); printVectorPDF();" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">
+                  <i class="fas fa-print mr-1"></i>Native Vector Print PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel 2: Compress & Resize MB -->
+            <div id="vpdf-panel-compress" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+              <div class="flex gap-1.5">
+                <button type="button" id="vpdf-preset-extreme" onclick="applyPdfCompressPreset('extreme')" class="flex-1 py-2 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition">
+                  ⚡ Extreme Small<br><span class="text-[10px] font-normal text-slate-500">Max reduction</span>
+                </button>
+                <button type="button" id="vpdf-preset-balanced" onclick="applyPdfCompressPreset('balanced')" class="flex-1 py-2 px-2 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-800 text-xs font-bold text-center transition">
+                  📄 Balanced<br><span class="text-[10px] font-normal text-rose-600">Recommended</span>
+                </button>
+                <button type="button" id="vpdf-preset-high" onclick="applyPdfCompressPreset('high')" class="flex-1 py-2 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition">
+                  💎 High Quality<br><span class="text-[10px] font-normal text-slate-500">Print sharp</span>
+                </button>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <label class="font-bold text-slate-700">Image Compression Quality (Size Control)</label>
+                  <strong id="vpdf-quality-text" class="text-rose-600">75%</strong>
+                </div>
+                <input id="vpdf-quality-slider" type="range" min="10" max="100" step="5" value="75" class="w-full accent-rose-600" oninput="onPdfSliderChange()">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>Smaller KB (10%)</span>
+                  <span>Balanced (75%)</span>
+                  <span>Max Quality (100%)</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <label class="font-bold text-slate-700">Resolution / DPI Scale</label>
+                  <strong id="vpdf-scale-text" class="text-sky-700">2.00× (192 DPI)</strong>
+                </div>
+                <input id="vpdf-scale-slider" type="range" min="0.75" max="3.0" step="0.25" value="2.0" class="w-full accent-sky-600" oninput="onPdfSliderChange()">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>0.75× (Smallest)</span>
+                  <span>2.0× (Sharp)</span>
+                  <span>3.0× (Ultra HD)</span>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
+                <input id="vpdf-grayscale-chk" type="checkbox" class="rounded accent-rose-600" onchange="onPdfSliderChange()">
+                <span>Convert to Grayscale (B&amp;W) — reduces file size by an extra ~30–40%</span>
+              </label>
+            </div>
+
+            <!-- Panel 3: Target File Size (KB / MB) -->
+            <div id="vpdf-panel-target" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+              <div class="text-xs font-extrabold text-slate-800">🎯 Auto-Fit Under Maximum File Size</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-vpdf-target="100" onclick="applyPdfTargetChip(100)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">100 KB</button>
+                <button type="button" data-vpdf-target="200" onclick="applyPdfTargetChip(200)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">200 KB</button>
+                <button type="button" data-vpdf-target="500" onclick="applyPdfTargetChip(500)" class="px-2.5 py-1 rounded-lg border-2 border-purple-600 bg-purple-50 text-purple-800 text-xs font-extrabold transition">500 KB</button>
+                <button type="button" data-vpdf-target="1024" onclick="applyPdfTargetChip(1024)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">1 MB</button>
+                <button type="button" data-vpdf-target="2048" onclick="applyPdfTargetChip(2048)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">2 MB</button>
+                <button type="button" data-vpdf-target="5120" onclick="applyPdfTargetChip(5120)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">5 MB</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="f-label">Custom Max Size</label>
+                  <input id="vpdf-target-val" type="number" min="25" step="10" value="500" class="f-input f-input-sm font-bold" oninput="window.SLW_PDF_STUDIO && window.SLW_PDF_STUDIO.invalidateCalculation()">
+                </div>
+                <div>
+                  <label class="f-label">Unit</label>
+                  <select id="vpdf-target-unit" class="f-input f-input-sm font-bold" onchange="window.SLW_PDF_STUDIO && window.SLW_PDF_STUDIO.invalidateCalculation()">
+                    <option value="KB" selected>KB (Kilobytes)</option>
+                    <option value="MB">MB (Megabytes)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="vpdf-target-gray-chk" type="checkbox" checked class="rounded accent-purple-600" onchange="window.SLW_PDF_STUDIO && window.SLW_PDF_STUDIO.invalidateCalculation()">
+                <span>Allow Grayscale fallback only if needed to meet strict KB limit</span>
+              </label>
+              <p class="text-[11px] text-slate-500">💡 Automatically finds the highest readable DPI &amp; quality that stays strictly under your limit.</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="vpdf-progress-box" class="hidden bg-slate-100 border border-slate-200 rounded-lg p-2.5">
+              <div id="vpdf-progress-status" class="text-[11.5px] font-bold text-slate-700 mb-1.5">Preparing PDF...</div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="vpdf-progress-fill" class="h-full bg-rose-600 rounded-full transition-all duration-200" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector Col -->
+          <div class="md:col-span-5 flex flex-col">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold text-slate-800">Quality &amp; Size Inspector</span>
+                <button id="vpdf-btn-calc" type="button" onclick="calculateExactVoucherPdf()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold transition shadow-sm">
+                  🔬 Calculate Exact Size
+                </button>
+              </div>
+              <div class="flex-1 min-h-[210px] bg-slate-200/70 rounded-lg border border-dashed border-slate-300 flex items-center justify-center p-2 overflow-hidden">
+                <div id="vpdf-preview-placeholder" class="text-center px-3">
+                  <div class="text-2xl mb-1">📊</div>
+                  <div class="text-xs font-bold text-slate-700">Click "Calculate Exact Size"</div>
+                  <div class="text-[11px] text-slate-500 mt-1">Inspect exact KB/MB output &amp; preview sharpness before downloading</div>
+                </div>
+                <img id="vpdf-preview-img" class="hidden max-h-[225px] max-w-full rounded shadow-md bg-white" alt="Compressed PDF preview">
+              </div>
+              <div id="vpdf-preview-meta" class="text-[11px] font-semibold text-slate-600 text-center mt-2">Ready to export or open in PDF Editor Pro</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+        <button id="vpdf-btn-open-editor" type="button" onclick="openVoucherInPdfEditorPro()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow">
+          <i class="fas fa-pen-nib"></i>
+          <span>Open Directly in PDF Editor Pro</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modal-pdf-studio')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+          <button id="vpdf-btn-download" type="button" onclick="executePdfStudioDownload()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow">
+            <i class="fas fa-download"></i>
+            <span>Download PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="no-print"></div>
 
   <!-- Main Application Engine -->
-  <script src="js/booking_confirmation_app.js?v=1.0"></script>
+  <script src="js/booking_confirmation_app.js?v=3.0"></script>
 </body>
 </html>

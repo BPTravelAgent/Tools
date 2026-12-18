@@ -8,9 +8,30 @@
 
   const DRAFT_STORAGE_KEY = 'SLW_BOOKING_CONFIRMATION_DRAFT_V1';
   const HISTORY_STORAGE_KEY = 'SLW_BOOKING_CONFIRMATIONS_HISTORY_V1';
+  const FAV_HOTELS_STORAGE_KEY = 'SLW_BOOKING_FAV_HOTELS_V1';
   const MASTER_DB_STORAGE_KEY = 'SLW_Master_Inventory';
   const INQ_INDEX_STORAGE_KEY = 'SLW_INQ_QUOTATION_INDEX';
   const INQ_DOC_PREFIX = 'SLW_INQ_DOC_';
+
+  const DEFAULT_FAVORITE_HOTELS = [
+    { name: 'Tango Vibrant Hotel Bangkok', city: 'Bangkok' },
+    { name: 'Picnic Hotel', city: 'Bangkok' },
+    { name: 'De Prime Hotel', city: 'Bangkok' },
+    { name: 'Century Park Hotel', city: 'Bangkok' },
+    { name: 'Baiyoke Boutique Hotel', city: 'Bangkok' },
+    { name: 'Citrus Patong -Patong', city: 'Phuket' },
+    { name: 'Andakira Hotel', city: 'Phuket' },
+    { name: 'AIM Hotel', city: 'Phuket' },
+    { name: 'Patong Lodge Hotel', city: 'Phuket' },
+    { name: 'Baron Beach Resort Pattaya', city: 'Pattaya' },
+    { name: 'Grand Bella Hotel', city: 'Pattaya' },
+    { name: 'Sunbeam Hotel', city: 'Pattaya' },
+    { name: 'Days Inn Ao Nang Krabi', city: 'Krabi' },
+    { name: 'Aonang Princeville Villa Resort & Spa', city: 'Krabi' },
+    { name: 'Duangtawan Hotel', city: 'Chiang Mai' }
+  ];
+
+  const QUICK_TIME_CHIPS = ['-', '07:30', '08:30', '09:00', '13:30', '17:00'];
 
   const DEFAULT_TEMPLATE = {
     companyName: 'SUN LEISURE WORLD CORPORATION',
@@ -213,6 +234,142 @@
   let activeCatalogItems = [];
   let currentZoomMode = 'fit';
   let draftSaveTimer = null;
+
+  // Undo / Redo Stack (undoStack holds strictly past states; voucherState is always live present)
+  const MAX_UNDO = 40;
+  let undoStack = [];
+  let redoStack = [];
+  let lastCommittedSnap = '';
+  let isApplyingUndoRedo = false;
+  let typingUndoTimer = null;
+
+  // Drag & Drop State
+  let dragKind = null; // 'hotel' | 'exp'
+  let dragFromIdx = -1;
+
+  // Google Sheets 2-Way Live Sync State
+  let sheetAutoSyncEnabled = true;
+  let sheetAutoSyncTimer = null;
+  let isSheetSyncBusy = false;
+  let lastAutoPullCheckAt = 0;
+
+  // Pre-Send Checks Drawer Toggle
+  let preSendListOpen = false;
+  let lastPreSendIssues = [];
+
+  // Favorite Hotels
+  let favoriteHotels = loadFavoriteHotels();
+
+  function loadFavoriteHotels() {
+    try {
+      const raw = localStorage.getItem(FAV_HOTELS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return DEFAULT_FAVORITE_HOTELS.slice();
+  }
+
+  function saveFavoriteHotels() {
+    try { localStorage.setItem(FAV_HOTELS_STORAGE_KEY, JSON.stringify(favoriteHotels)); } catch (e) {}
+  }
+
+  function isHotelFavorite(name) {
+    const clean = String(name || '').trim().toLowerCase();
+    return clean && favoriteHotels.some(f => f.name.toLowerCase() === clean);
+  }
+
+  function pushUndoSnapshot(reason) {
+    if (isApplyingUndoRedo || !voucherState) return;
+    clearTimeout(typingUndoTimer);
+    const snap = JSON.stringify(voucherState);
+    if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== snap) {
+      undoStack.push(snap);
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+    }
+    lastCommittedSnap = snap;
+    redoStack = [];
+    updateUndoRedoButtons();
+  }
+
+  function scheduleTypingUndoSnapshot() {
+    if (isApplyingUndoRedo || !voucherState) return;
+    const cur = JSON.stringify(voucherState);
+    if (lastCommittedSnap && lastCommittedSnap !== cur) {
+      if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== lastCommittedSnap) {
+        undoStack.push(lastCommittedSnap);
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        redoStack = [];
+        updateUndoRedoButtons();
+      }
+    }
+    clearTimeout(typingUndoTimer);
+    typingUndoTimer = setTimeout(() => {
+      if (!isApplyingUndoRedo && voucherState) {
+        lastCommittedSnap = JSON.stringify(voucherState);
+      }
+    }, 900);
+  }
+
+  function updateUndoRedoButtons() {
+    const uBtn = document.getElementById('btn-undo');
+    const rBtn = document.getElementById('btn-redo');
+    if (uBtn) uBtn.disabled = undoStack.length === 0;
+    if (rBtn) rBtn.disabled = redoStack.length === 0;
+  }
+
+  window.undoVoucher = function () {
+    if (undoStack.length === 0) {
+      showToast('Nothing to undo', 'warn');
+      return;
+    }
+    isApplyingUndoRedo = true;
+    clearTimeout(typingUndoTimer);
+    try {
+      const cur = JSON.stringify(voucherState);
+      let prev = undoStack.pop();
+      while (prev === cur && undoStack.length > 0) {
+        prev = undoStack.pop();
+      }
+      if (!prev || prev === cur) {
+        updateUndoRedoButtons();
+        showToast('Nothing to undo', 'warn');
+        return;
+      }
+      redoStack.push(cur);
+      voucherState = normalizeVoucherState(JSON.parse(prev));
+      lastCommittedSnap = JSON.stringify(voucherState);
+      syncFormInputsFromState();
+      renderVoucher();
+      updateUndoRedoButtons();
+      showToast('Undid last change');
+    } finally {
+      isApplyingUndoRedo = false;
+    }
+  };
+
+  window.redoVoucher = function () {
+    if (redoStack.length === 0) {
+      showToast('Nothing to redo', 'warn');
+      return;
+    }
+    isApplyingUndoRedo = true;
+    clearTimeout(typingUndoTimer);
+    try {
+      const cur = JSON.stringify(voucherState);
+      const next = redoStack.pop();
+      undoStack.push(cur);
+      voucherState = normalizeVoucherState(JSON.parse(next));
+      lastCommittedSnap = JSON.stringify(voucherState);
+      syncFormInputsFromState();
+      renderVoucher();
+      updateUndoRedoButtons();
+      showToast('Redid change');
+    } finally {
+      isApplyingUndoRedo = false;
+    }
+  };
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
@@ -465,6 +622,11 @@
     }, e));
     if (!Array.isArray(s.inclusions)) s.inclusions = DEFAULT_INCLUSIONS.slice();
     if (!Array.isArray(s.exclusions)) s.exclusions = DEFAULT_EXCLUSIONS.slice();
+    if (typeof s.autoFitOnePage !== 'boolean') s.autoFitOnePage = false;
+    if (!s.googleSheetId) s.googleSheetId = '';
+    if (!s.googleSheetUrl) s.googleSheetUrl = '';
+    if (!s.googleSheetFileName) s.googleSheetFileName = '';
+    if (!s.lastSheetSyncAt) s.lastSheetSyncAt = '';
     return s;
   }
 
@@ -483,6 +645,7 @@
       setTimeout(() => el.remove(), 220);
     }, 3000);
   }
+  window.slwShowToast = showToast;
 
   // ── AUTO-SAVE DRAFT ──
   function scheduleDraftSave() {
@@ -508,6 +671,7 @@
     const assets = window.SLW_VOUCHER_ASSETS || {};
 
     sheet.classList.toggle('compact-top', Boolean(s.compactTop));
+    sheet.classList.remove('fit-tier-1', 'fit-tier-2', 'fit-tier-3');
 
     // Dynamic page title for crisp PDF Save filename
     const leadName = (s.customerNames.find(n => n && n.trim()) || 'Guest')
@@ -769,10 +933,198 @@
       </div>
     `;
 
+    applyAutoFitAndMeasurePage();
     updatePreviewScale();
     updateCounters();
+    renderPreSendChecks();
+    updateGoogleSheetBar();
     scheduleDraftSave();
+    scheduleTypingUndoSnapshot();
   }
+
+  // ── LIVE A4 PAGE FIT METER + AUTO-FIT 1 PAGE ──
+  function applyAutoFitAndMeasurePage() {
+    const sheet = document.getElementById('voucher-sheet');
+    if (!sheet || !voucherState) return;
+    const A4_PX = 1123; // 297mm @ 96dpi
+    sheet.classList.remove('fit-tier-1', 'fit-tier-2', 'fit-tier-3');
+
+    if (voucherState.autoFitOnePage) {
+      if (sheet.scrollHeight > A4_PX + 2) sheet.classList.add('fit-tier-1');
+      if (sheet.scrollHeight > A4_PX + 2) sheet.classList.add('fit-tier-2');
+      if (sheet.scrollHeight > A4_PX + 2) sheet.classList.add('fit-tier-3');
+    }
+
+    const h = sheet.scrollHeight || A4_PX;
+    const pct = Math.round((h / A4_PX) * 100);
+    const pill = document.getElementById('page-fit-pill');
+    const chk = document.getElementById('chk-autofit-page');
+    if (chk) chk.checked = Boolean(voucherState.autoFitOnePage);
+    if (pill) {
+      if (h <= A4_PX + 4) {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        pill.innerHTML = `<i class="fas fa-check-circle"></i> 1 Page (${pct}%)`;
+      } else {
+        const pages = Math.ceil(h / A4_PX);
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-300 cursor-pointer';
+        pill.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${pages} Pages (${pct}%)`;
+        pill.title = 'Click to enable Auto-Fit 1 Page';
+        pill.onclick = () => toggleAutoFitOnePage(true);
+      }
+    }
+  }
+
+  window.toggleAutoFitOnePage = function (checked) {
+    voucherState.autoFitOnePage = Boolean(checked);
+    const chk = document.getElementById('chk-autofit-page');
+    if (chk) chk.checked = voucherState.autoFitOnePage;
+    renderVoucher();
+    if (voucherState.autoFitOnePage) showToast('Auto-Fit 1 A4 Page enabled');
+  };
+
+  // ── SMART PRE-SEND READINESS CHECKER ──
+  function computePreSendIssues() {
+    const s = voucherState;
+    const issues = [];
+    const validNames = (s.customerNames || []).filter(n => String(n || '').replace(/^(Mr\.|Ms\.|Mrs\.|Mstr\.|Miss\.|Dr\.)\s*/i, '').trim() !== '');
+    if (validNames.length === 0) {
+      issues.push({ level: 'error', msg: 'Customer Name(s) is empty', target: 'sec-booking' });
+    }
+    if (!String(s.invoiceNumber || '').trim()) {
+      issues.push({ level: 'warn', msg: 'Invoice Number is missing', target: 'sec-booking', fixAction: 'gen_invoice', fixLabel: 'Auto-Generate' });
+    }
+    if (validNames.length > 0 && Number(s.noOfPerson) && Number(s.noOfPerson) !== validNames.length) {
+      issues.push({ level: 'warn', msg: `No of Person (${s.noOfPerson}) differs from Guest Names (${validNames.length})`, target: 'sec-booking', fixAction: 'sync_summary', fixLabel: 'Sync Pax' });
+    }
+
+    // Trip date boundaries from hotels
+    let minHotelDate = '';
+    let maxHotelDate = '';
+    let totalNights = 0;
+
+    (s.hotels || []).forEach((h, hIdx) => {
+      if (!String(h.hotelName || '').trim()) {
+        issues.push({ level: 'error', msg: `Hotel #${hIdx + 1} (${h.city || 'No city'}) is missing Hotel Name`, target: `hotel-card-${hIdx}` });
+      }
+      (h.rooms || []).forEach((r, rIdx) => {
+        const ci = displayToIsoDate(r.ciDate);
+        const co = displayToIsoDate(r.coDate);
+        if (!ci || !co) {
+          issues.push({ level: 'error', msg: `Hotel #${hIdx + 1} is missing Check-in or Check-out date`, target: `hotel-card-${hIdx}` });
+        } else {
+          if (co <= ci) {
+            issues.push({ level: 'error', msg: `Hotel #${hIdx + 1}: C/O date must be after C/I date`, target: `hotel-card-${hIdx}` });
+          }
+          if (!minHotelDate || ci < minHotelDate) minHotelDate = ci;
+          if (!maxHotelDate || co > maxHotelDate) maxHotelDate = co;
+          if (rIdx === 0) totalNights += diffNights(ci, co);
+        }
+        if (/confirm/i.test(r.status || '') && !String(r.confirmationNo || '').trim() && !String(r.customRemarks || '').trim()) {
+          issues.push({ level: 'warn', msg: `Hotel #${hIdx + 1} (${h.hotelName || h.city}) has no Confirmation No.`, target: `hotel-card-${hIdx}` });
+        }
+      });
+    });
+
+    // Check Inclusion nights match total hotel nights
+    if (totalNights > 0) {
+      const incNightLine = (s.inclusions || []).find(l => /\b(\d+)\s*N\b/i.test(l || ''));
+      if (incNightLine) {
+        const m = incNightLine.match(/\b(\d+)\s*N\b/i);
+        if (m && parseInt(m[1], 10) !== totalNights) {
+          issues.push({
+            level: 'warn',
+            msg: `Inclusion says ${m[1]}N but Hotels total ${String(totalNights).padStart(2, '0')}N`,
+            target: 'sec-incexc',
+            fixAction: 'sync_nights',
+            fixLabel: `Fix to ${String(totalNights).padStart(2, '0')}N`
+          });
+        }
+      }
+    }
+
+    // Check Experiences
+    let prevDate = '';
+    let hasUnsorted = false;
+    (s.experiences || []).forEach((e, idx) => {
+      const d = displayToIsoDate(e.date);
+      if (!String(e.particular || '').trim()) {
+        issues.push({ level: 'error', msg: `Experience #${idx + 1} description is empty`, target: `exp-row-${idx}` });
+      }
+      if (/^(flight\s*no\.?|domestic\s*flight)$/i.test(String(e.remarks || '').trim())) {
+        issues.push({ level: 'warn', msg: `Experience #${idx + 1} still has "${e.remarks}" placeholder`, target: `exp-row-${idx}` });
+      }
+      if (d && minHotelDate && maxHotelDate && (d < minHotelDate || d > maxHotelDate)) {
+        issues.push({ level: 'warn', msg: `Experience #${idx + 1} (${isoToDisplayDate(d)}) is outside hotel dates`, target: `exp-row-${idx}` });
+      }
+      if (d && prevDate && d < prevDate) hasUnsorted = true;
+      if (d) prevDate = d;
+    });
+
+    if (hasUnsorted) {
+      issues.push({ level: 'warn', msg: 'Day-wise tours/transfers are not sorted by date', target: 'sec-experiences', fixAction: 'sort_exp', fixLabel: 'Sort Now' });
+    }
+
+    return issues;
+  }
+
+  function renderPreSendChecks() {
+    const bar = document.getElementById('presend-bar');
+    const summaryEl = document.getElementById('presend-summary');
+    const listEl = document.getElementById('presend-list');
+    if (!bar || !summaryEl || !listEl) return;
+
+    const issues = computePreSendIssues();
+    lastPreSendIssues = issues;
+
+    if (issues.length === 0) {
+      bar.className = 'rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs';
+      summaryEl.innerHTML = `<span class="font-extrabold text-emerald-800 flex items-center gap-1.5"><i class="fas fa-circle-check text-emerald-600"></i> Ready to Send — All booking details verified!</span>`;
+      listEl.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    const errCount = issues.filter(i => i.level === 'error').length;
+    bar.className = errCount > 0
+      ? 'rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs'
+      : 'rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs';
+
+    summaryEl.innerHTML = `
+      <div class="flex items-center justify-between gap-2 cursor-pointer select-none" onclick="togglePreSendList()">
+        <span class="font-extrabold ${errCount > 0 ? 'text-rose-800' : 'text-amber-900'} flex items-center gap-1.5">
+          <i class="fas ${errCount > 0 ? 'fa-circle-exclamation text-rose-600' : 'fa-triangle-exclamation text-amber-600'}"></i>
+          Pre-Send Check: ${issues.length} item${issues.length === 1 ? '' : 's'} to review
+        </span>
+        <span class="text-[11px] font-bold underline ${errCount > 0 ? 'text-rose-700' : 'text-amber-800'}">
+          ${preSendListOpen ? 'Hide' : 'View & Fix'} <i class="fas fa-chevron-${preSendListOpen ? 'up' : 'down'} ml-0.5 text-[10px]"></i>
+        </span>
+      </div>
+    `;
+
+    listEl.classList.toggle('hidden', !preSendListOpen);
+    listEl.innerHTML = issues.map((iss, idx) => `
+      <div class="flex items-center justify-between gap-2 py-1 border-t border-black/5">
+        <button onclick="jumpToEditor('${escHtml(iss.target)}')" class="text-left text-[11.5px] font-semibold ${iss.level === 'error' ? 'text-rose-800' : 'text-amber-900'} hover:underline flex items-center gap-1.5 min-w-0">
+          <i class="fas ${iss.level === 'error' ? 'fa-xmark text-rose-600' : 'fa-exclamation text-amber-600'} w-3 text-center flex-shrink-0"></i>
+          <span class="truncate">${escHtml(iss.msg)}</span>
+        </button>
+        ${iss.fixAction ? `<button onclick="runPreSendQuickFix('${iss.fixAction}')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0">${escHtml(iss.fixLabel)}</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  window.togglePreSendList = function () {
+    preSendListOpen = !preSendListOpen;
+    renderPreSendChecks();
+  };
+
+  window.runPreSendQuickFix = function (action) {
+    pushUndoSnapshot('quickfix');
+    if (action === 'gen_invoice') generateInvoiceNumber();
+    else if (action === 'sync_summary') recalcSummaryFromHotels(true);
+    else if (action === 'sync_nights') syncNightsToInclusions(true);
+    else if (action === 'sort_exp') sortExperiencesByDate();
+  };
 
   // ── PREVIEW SCALING ──
   function updatePreviewScale() {
@@ -1049,6 +1401,11 @@
     box.innerHTML = voucherState.hotels.map((h, hIdx) => {
       const r0 = h.rooms[0];
       const nights = r0 ? diffNights(r0.ciDate, r0.coDate) : 0;
+      const cityLower = (h.city || '').trim().toLowerCase();
+      const favChips = favoriteHotels
+        .filter(f => !cityLower || !f.city || f.city.toLowerCase() === cityLower)
+        .slice(0, 6);
+      const isFav = isHotelFavorite(h.hotelName);
       const roomsHtml = h.rooms.map((r, rIdx) => `
         <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2">
           <div class="flex items-center justify-between">
@@ -1095,10 +1452,17 @@
       `).join('');
 
       return `
-        <div id="hotel-card-${hIdx}" class="border border-emerald-200 rounded-xl overflow-visible bg-white shadow-sm">
+        <div id="hotel-card-${hIdx}" draggable="true"
+          ondragstart="onCardDragStart(event, 'hotel', ${hIdx})"
+          ondragover="onCardDragOver(event, 'hotel', ${hIdx})"
+          ondragleave="onCardDragLeave(event)"
+          ondrop="onCardDrop(event, 'hotel', ${hIdx})"
+          ondragend="onCardDragEnd()"
+          class="border border-emerald-200 rounded-xl overflow-visible bg-white shadow-sm transition-all">
           <!-- Green mini header mirroring voucher -->
           <div class="px-3 py-2 bg-[#A8D08D]/45 border-b border-emerald-200 rounded-t-xl flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="cursor-grab active:cursor-grabbing text-emerald-900/50 hover:text-emerald-900 px-0.5" title="Drag to reorder hotel"><i class="fas fa-grip-vertical text-xs"></i></span>
               <span class="w-5 h-5 rounded-md bg-emerald-800 text-white text-[10px] font-extrabold flex items-center justify-center flex-shrink-0">${hIdx + 1}</span>
               <span class="font-extrabold text-xs text-emerald-950 truncate">${escHtml(h.city || 'New City')} — ${escHtml(h.hotelName || 'Select Hotel')}</span>
               ${nights > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-800/15 text-emerald-950 text-[10px] font-extrabold whitespace-nowrap">${nights}N</span>` : ''}
@@ -1115,10 +1479,15 @@
             <div class="grid grid-cols-12 gap-2">
               <div class="col-span-4">
                 <label class="f-label">Destination / City</label>
-                <input list="dl-cities" value="${escHtml(h.city)}" placeholder="Bangkok" class="f-input f-input-sm font-bold" oninput="updateHotelField(${hIdx}, 'city', this.value)">
+                <input list="dl-cities" value="${escHtml(h.city)}" placeholder="Bangkok" class="f-input f-input-sm font-bold" oninput="updateHotelField(${hIdx}, 'city', this.value)" onchange="renderHotelsEditor()">
               </div>
               <div class="col-span-8 ac-wrap">
-                <label class="f-label">Hotel Name (Master DB Autocomplete)</label>
+                <label class="f-label flex items-center justify-between">
+                  <span>Hotel Name (Master DB)</span>
+                  <button type="button" onclick="togglePinFavoriteHotel(${hIdx})" class="text-[10px] font-bold ${isFav ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'} normal-case" title="${isFav ? 'Unpin from favorites' : 'Pin this hotel to 1-click favorites'}">
+                    <i class="${isFav ? 'fas' : 'far'} fa-star mr-0.5"></i>${isFav ? 'Pinned' : 'Pin Fav'}
+                  </button>
+                </label>
                 <input id="hotel-name-inp-${hIdx}" type="text" value="${escHtml(h.hotelName)}" placeholder="Type or pick hotel..." class="f-input f-input-sm font-semibold" autocomplete="off"
                   onfocus="openHotelAutocomplete(${hIdx}, this.value)"
                   oninput="updateHotelField(${hIdx}, 'hotelName', this.value); openHotelAutocomplete(${hIdx}, this.value)"
@@ -1126,6 +1495,18 @@
                 <div id="hotel-ac-${hIdx}" class="ac-menu studio-scroll"></div>
               </div>
             </div>
+
+            ${favChips.length > 0 ? `
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold text-slate-400 mr-0.5"><i class="fas fa-star text-amber-400"></i></span>
+                ${favChips.map((f, fIdx) => `
+                  <button type="button" onclick="applyFavHotel(${hIdx}, ${favoriteHotels.indexOf(f)})"
+                    class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition ${h.hotelName && h.hotelName.toLowerCase() === f.name.toLowerCase() ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 border-slate-200'}">
+                    ${escHtml(f.name)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
 
             ${roomsHtml}
 
@@ -1168,7 +1549,39 @@
     renderVoucher();
   };
 
+  window.applyFavHotel = function (hIdx, favIdx) {
+    const f = favoriteHotels[favIdx];
+    const h = voucherState.hotels[hIdx];
+    if (!f || !h) return;
+    pushUndoSnapshot('fav_hotel');
+    h.hotelName = f.name;
+    if (!h.city && f.city) h.city = f.city;
+    renderHotelsEditor();
+    recalcSummaryFromHotels(false);
+    renderVoucher();
+  };
+
+  window.togglePinFavoriteHotel = function (hIdx) {
+    const h = voucherState.hotels[hIdx];
+    const name = (h && h.hotelName || '').trim();
+    if (!name) {
+      showToast('Enter a Hotel Name first to pin it', 'warn');
+      return;
+    }
+    const existingIdx = favoriteHotels.findIndex(f => f.name.toLowerCase() === name.toLowerCase());
+    if (existingIdx >= 0) {
+      favoriteHotels.splice(existingIdx, 1);
+      showToast(`Unpinned "${name}"`);
+    } else {
+      favoriteHotels.unshift({ name, city: (h.city || '').trim() });
+      showToast(`Pinned "${name}" to 1-click favorites!`);
+    }
+    saveFavoriteHotels();
+    renderHotelsEditor();
+  };
+
   window.addHotel = function () {
+    pushUndoSnapshot('add_hotel');
     const prev = voucherState.hotels[voucherState.hotels.length - 1];
     const prevRoom = prev && prev.rooms[0];
     const nextCi = prevRoom && prevRoom.coDate ? prevRoom.coDate : todayIso();
@@ -1202,6 +1615,7 @@
   };
 
   window.removeHotel = function (hIdx) {
+    pushUndoSnapshot('remove_hotel');
     voucherState.hotels.splice(hIdx, 1);
     renderHotelsEditor();
     recalcSummaryFromHotels(false);
@@ -1209,6 +1623,7 @@
   };
 
   window.duplicateHotel = function (hIdx) {
+    pushUndoSnapshot('dup_hotel');
     const copy = JSON.parse(JSON.stringify(voucherState.hotels[hIdx]));
     copy.id = uid('h');
     copy.rooms.forEach(r => { r.id = uid('r'); r.confirmationNo = ''; });
@@ -1300,17 +1715,45 @@
       return;
     }
 
+    const tripStartIso = voucherState.hotels.reduce((min, h) => {
+      const ci = displayToIsoDate(h.rooms?.[0]?.ciDate);
+      return ci && (!min || ci < min) ? ci : min;
+    }, '');
+    const tripEndIso = voucherState.hotels.reduce((max, h) => {
+      const co = displayToIsoDate(h.rooms?.[0]?.coDate);
+      return co && (!max || co > max) ? co : max;
+    }, '');
+
     box.innerHTML = voucherState.experiences.map((e, idx) => {
       const isTransfer = /transfer|airport|arrival/i.test(e.particular || '');
+      const isDeparture = /to\s+.*airport/i.test(e.particular || '');
       const accentBorder = isTransfer ? 'border-l-indigo-500' : 'border-l-emerald-500';
+      const expIso = displayToIsoDate(e.date);
+      let dayBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">#${idx + 1}</span>`;
+      if (tripStartIso && expIso) {
+        const pa = tripStartIso.split('-').map(Number);
+        const pb = expIso.split('-').map(Number);
+        const dayNum = Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000) + 1;
+        const outOfRange = (tripEndIso && expIso > tripEndIso) || dayNum < 1;
+        dayBadgeHtml = outOfRange
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap" title="Outside hotel C/I - C/O range">Day ${dayNum} !</span>`
+          : `<span class="px-1.5 py-0.5 rounded ${isTransfer ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-extrabold whitespace-nowrap">Day ${dayNum}</span>`;
+      }
       return `
-        <div id="exp-row-${idx}" class="bg-white border border-slate-200 border-l-4 ${accentBorder} rounded-xl p-2.5 shadow-sm space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">#${idx + 1}</span>
+        <div id="exp-row-${idx}" draggable="true"
+          ondragstart="onCardDragStart(event, 'exp', ${idx})"
+          ondragover="onCardDragOver(event, 'exp', ${idx})"
+          ondragleave="onCardDragLeave(event)"
+          ondrop="onCardDrop(event, 'exp', ${idx})"
+          ondragend="onCardDragEnd()"
+          class="bg-white border border-slate-200 border-l-4 ${accentBorder} rounded-xl p-2.5 shadow-sm space-y-1.5 transition-all">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 px-0.5" title="Drag to reorder"><i class="fas fa-grip-vertical text-xs"></i></span>
+              ${dayBadgeHtml}
               <div class="flex items-center gap-1">
                 <button onclick="stepExpDate(${idx}, -1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold" title="-1 Day">-1</button>
-                <input type="date" value="${escHtml(displayToIsoDate(e.date))}" class="f-input f-input-sm w-32 py-0.5 text-[11.5px] font-semibold" oninput="updateExperience(${idx}, 'date', this.value)">
+                <input type="date" value="${escHtml(expIso)}" class="f-input f-input-sm w-32 py-0.5 text-[11.5px] font-semibold" oninput="updateExperience(${idx}, 'date', this.value, true)">
                 <button onclick="stepExpDate(${idx}, 1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold" title="+1 Day">+1</button>
               </div>
               <select class="f-input f-input-sm w-20 py-0.5 text-[11.5px] font-bold ${e.type === 'Pvt' ? 'text-indigo-700 bg-indigo-50/50' : 'text-emerald-700 bg-emerald-50/50'}" onchange="updateExperience(${idx}, 'type', this.value, true)">
@@ -1320,7 +1763,7 @@
                 <option value="Ticket" ${e.type === 'Ticket' ? 'selected' : ''}>Ticket</option>
                 <option value="-" ${e.type === '-' ? 'selected' : ''}>-</option>
               </select>
-              <input type="text" value="${escHtml(e.time)}" placeholder="09:00 or -" class="f-input f-input-sm w-16 py-0.5 text-[11.5px] text-center font-semibold" title="Pick-up / Flight Time (e.g. 09:00 or -)" oninput="updateExperience(${idx}, 'time', this.value)">
+              <input id="exp-time-inp-${idx}" type="text" value="${escHtml(e.time)}" placeholder="09:00" class="f-input f-input-sm w-16 py-0.5 text-[11.5px] text-center font-semibold" title="Pick-up / Flight Time (e.g. 09:00 or -)" oninput="updateExperience(${idx}, 'time', this.value)">
             </div>
             <div class="flex items-center gap-1">
               <button onclick="moveExperience(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-500 disabled:opacity-30 text-[10px]" title="Move Up"><i class="fas fa-arrow-up"></i></button>
@@ -1346,10 +1789,136 @@
               </div>
             </div>
           </div>
+
+          <!-- 1-Click Time Chips + -3h Airport Pick-up Calculator + Flight Prefixes -->
+          <div class="flex items-center justify-between gap-1.5 flex-wrap pt-0.5 text-[10px]">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="text-slate-400 font-bold"><i class="far fa-clock"></i></span>
+              ${QUICK_TIME_CHIPS.map(tm => `
+                <button type="button" onclick="setExpTimeQuick(${idx}, '${tm}')"
+                  class="px-1.5 py-0.2 rounded border font-semibold transition ${(e.time || '-') === tm ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-50 hover:bg-slate-200 text-slate-600 border-slate-200'}">${tm}</button>
+              `).join('')}
+              <button type="button" onclick="calcAirportPickupMinus4h(${idx})"
+                class="px-1.5 py-0.2 rounded border font-bold transition ${isDeparture ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'}"
+                title="Enter Flight Departure Time (HH:MM) to auto-set Hotel Pick-up 4 hours earlier">
+                <i class="fas fa-plane-departure mr-0.5"></i>-4h Pickup
+              </button>
+            </div>
+            ${isTransfer ? `
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 font-bold">Flight:</span>
+                ${['FD ', 'UL ', 'TG ', 'AK '].map(code => `
+                  <button type="button" onclick="prefixExpFlight(${idx}, '${code}')" class="px-1.5 py-0.2 rounded bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold">${code.trim()}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
     }).join('');
   }
+
+  window.setExpTimeQuick = function (idx, tm) {
+    if (!voucherState.experiences[idx]) return;
+    pushUndoSnapshot('set_time');
+    voucherState.experiences[idx].time = tm;
+    const inp = document.getElementById('exp-time-inp-' + idx);
+    if (inp) inp.value = tm;
+    renderExperiencesEditor();
+    renderVoucher();
+  };
+
+  window.calcAirportPickupMinus4h = function (idx) {
+    const e = voucherState.experiences[idx];
+    if (!e) return;
+    const raw = prompt('Enter Flight Departure Time in 24h HH:MM (e.g. 15:30) to auto-calculate Hotel Pick-up (-4 hours):', '15:30');
+    if (!raw) return;
+    const m = raw.trim().match(/^(\d{1,2})[:.](\d{2})$/);
+    if (!m) {
+      showToast('Please enter time like 15:30', 'warn');
+      return;
+    }
+    let totalMins = (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) - 240;
+    if (totalMins < 0) totalMins += 1440;
+    const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+    const mm = String(totalMins % 60).padStart(2, '0');
+    const pickup = `${hh}:${mm}`;
+    pushUndoSnapshot('calc_pickup_4h');
+    e.time = pickup;
+    renderExperiencesEditor();
+    renderVoucher();
+    showToast(`Pick-up set to ${pickup} (4h before ${raw.trim()} flight)`);
+  };
+  // Backward-compatible alias
+  window.calcAirportPickupMinus3h = window.calcAirportPickupMinus4h;
+
+  window.prefixExpFlight = function (idx, code) {
+    const e = voucherState.experiences[idx];
+    if (!e) return;
+    const cur = (e.remarks || '').replace(/^(Flight\s*No\.?|Domestic\s*Flight)$/i, '').trim();
+    const digits = cur.replace(/^[A-Z]{2}\s*/i, '');
+    e.remarks = code + digits;
+    const inp = document.getElementById('exp-rem-inp-' + idx);
+    if (inp) {
+      inp.value = e.remarks;
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+    renderVoucher();
+  };
+
+  // ── DRAG & DROP HANDLERS (HOTELS & EXPERIENCES) ──
+  window.onCardDragStart = function (ev, kind, idx) {
+    // Allow normal text selection inside inputs without hijacking drag
+    if (ev.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/i.test(ev.target.tagName)) {
+      ev.preventDefault();
+      return;
+    }
+    dragKind = kind;
+    dragFromIdx = idx;
+    ev.dataTransfer.effectAllowed = 'move';
+    try { ev.dataTransfer.setData('text/plain', `${kind}:${idx}`); } catch (e) {}
+    ev.currentTarget.style.opacity = '0.5';
+  };
+
+  window.onCardDragOver = function (ev, kind, idx) {
+    if (dragKind !== kind || dragFromIdx === idx) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'move';
+    ev.currentTarget.classList.add('ring-2', 'ring-emerald-500');
+  };
+
+  window.onCardDragLeave = function (ev) {
+    ev.currentTarget.classList.remove('ring-2', 'ring-emerald-500');
+  };
+
+  window.onCardDrop = function (ev, kind, targetIdx) {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove('ring-2', 'ring-emerald-500');
+    if (dragKind !== kind || dragFromIdx < 0 || dragFromIdx === targetIdx) return;
+    pushUndoSnapshot('drag_reorder');
+    if (kind === 'hotel') {
+      const [moved] = voucherState.hotels.splice(dragFromIdx, 1);
+      voucherState.hotels.splice(targetIdx, 0, moved);
+      renderHotelsEditor();
+      recalcSummaryFromHotels(false);
+    } else if (kind === 'exp') {
+      const [moved] = voucherState.experiences.splice(dragFromIdx, 1);
+      voucherState.experiences.splice(targetIdx, 0, moved);
+      renderExperiencesEditor();
+    }
+    renderVoucher();
+    showToast('Reordered smoothly!');
+  };
+
+  window.onCardDragEnd = function () {
+    dragKind = null;
+    dragFromIdx = -1;
+    document.querySelectorAll('[id^="hotel-card-"], [id^="exp-row-"]').forEach(el => {
+      el.style.opacity = '';
+      el.classList.remove('ring-2', 'ring-emerald-500');
+    });
+  };
 
   window.updateExperience = function (idx, field, val, reRenderSelect) {
     if (!voucherState.experiences[idx]) return;
@@ -1379,6 +1948,7 @@
   };
 
   window.addExperience = function (kind) {
+    pushUndoSnapshot('add_exp');
     const lastExp = voucherState.experiences[voucherState.experiences.length - 1];
     const firstCi = voucherState.hotels[0]?.rooms[0]?.ciDate || todayIso();
     const nextDate = lastExp && lastExp.date ? lastExp.date : firstCi;
@@ -1401,12 +1971,14 @@
   };
 
   window.removeExperience = function (idx) {
+    pushUndoSnapshot('remove_exp');
     voucherState.experiences.splice(idx, 1);
     renderExperiencesEditor();
     renderVoucher();
   };
 
   window.duplicateExperience = function (idx) {
+    pushUndoSnapshot('dup_exp');
     const copy = Object.assign({}, voucherState.experiences[idx], { id: uid('e') });
     voucherState.experiences.splice(idx + 1, 0, copy);
     renderExperiencesEditor();
@@ -1980,6 +2552,7 @@
   };
 
   function applyCostingDocToVoucher(fullDoc, inqKey, pkgIndex) {
+    pushUndoSnapshot('import_inq');
     const pkg = (Array.isArray(fullDoc.packages) && fullDoc.packages.length > 0)
       ? (fullDoc.packages[pkgIndex] || fullDoc.packages[0])
       : fullDoc;
@@ -2102,6 +2675,7 @@
   window.applyPackagePreset = function (presetId) {
     const preset = PACKAGE_PRESETS.find(p => p.id === presetId);
     if (!preset) return;
+    pushUndoSnapshot('apply_preset');
     const startIso = document.getElementById('preset-start-date')?.value || todayIso();
     const adults = String(Math.max(1, parseInt(document.getElementById('preset-adults')?.value, 10) || 2));
     const roomPlan = document.getElementById('preset-room-type')?.value || 'DBL';
@@ -2201,6 +2775,8 @@
       return;
     }
 
+    pushUndoSnapshot('bulk_names');
+
     const replace = document.getElementById('bulk-names-replace')?.checked;
     if (replace) {
       voucherState.customerNames = parsed;
@@ -2247,6 +2823,7 @@
       closeModal('modal-shift-dates');
       return;
     }
+    pushUndoSnapshot('shift_dates');
     voucherState.hotels.forEach(h => {
       h.rooms.forEach(r => {
         if (r.ciDate) r.ciDate = addDaysIso(r.ciDate, delta);
@@ -2370,6 +2947,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${escHtml(item.invoiceNumber)}</span>
             <span class="text-xs font-bold text-slate-800 truncate">${escHtml(item.leadGuest)}</span>
+            ${item.data && item.data.googleSheetUrl ? `<a href="${escHtml(item.data.googleSheetUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-green-100 text-green-800 text-[10px] font-bold hover:bg-green-200"><i class="fas fa-table mr-0.5"></i>Sheet</a>` : ''}
           </div>
           <div class="text-[11px] text-slate-500 mt-0.5">
             ${escHtml(item.destinations || '')} ${item.duration ? '• ' + escHtml(item.duration) : ''} • Issued ${escHtml(item.issuedDate || '')}
@@ -2390,11 +2968,18 @@
     voucherState = normalizeVoucherState(JSON.parse(JSON.stringify(found.data)));
     if (asClone) {
       voucherState.id = '';
+      voucherState.googleSheetId = '';
+      voucherState.googleSheetUrl = '';
+      voucherState.googleSheetFileName = '';
+      voucherState.lastSheetSyncAt = '';
       voucherState.issuedDate = todayIso();
       generateInvoiceNumber();
     }
     syncFormInputsFromState();
+    pushUndoSnapshot('load_history');
     renderVoucher();
+    if (voucherState.googleSheetId || voucherState.googleSheetUrl) startSheetAutoSyncLoop();
+    else stopSheetAutoSyncLoop();
     closeModal('modal-history');
     showToast(asClone ? 'Cloned voucher as a new booking!' : `Loaded ${found.invoiceNumber}`);
   };
@@ -2422,6 +3007,7 @@
       .replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 32);
     return `Booking Confirmation - ${inv} - ${lead}.${ext}`;
   }
+  window.slwGetDefaultPdfFilename = () => buildExportFilename('pdf');
 
   async function renderVoucherToHighResCanvas(scaleFactor) {
     const srcSheet = document.getElementById('voucher-sheet');
@@ -2462,6 +3048,7 @@
       stage.remove();
     }
   }
+  window.slwRenderVoucherCanvas = renderVoucherToHighResCanvas;
 
   window.printVectorPDF = function () {
     renderVoucher();
@@ -2471,57 +3058,12 @@
     window.print();
   };
 
-  window.downloadVoucherPDF = async function () {
-    const btn = document.getElementById('btn-export-pdf');
-    const oldHtml = btn ? btn.innerHTML : '';
-    try {
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Generating...</span>';
-      }
-      const canvas = await renderVoucherToHighResCanvas(3);
-      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-      if (!jsPDFCtor) throw new Error('jsPDF library not loaded');
-
-      const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-      const pageW = 210;
-      const pageH = 297;
-      const imgData = canvas.toDataURL('image/jpeg', 0.96);
-      const imgH = (canvas.height * pageW) / canvas.width;
-
-      if (imgH <= pageH + 1.5) {
-        // Fits on 1 exact A4 page
-        pdf.addImage(imgData, 'JPEG', 0, 0, pageW, Math.min(pageH, imgH), undefined, 'FAST');
-      } else {
-        // Multi-page clean slicing if user added lots of hotels/tours
-        let heightLeft = imgH;
-        let position = 0;
-        pdf.addImage(imgData, 'JPEG', 0, position, pageW, imgH, undefined, 'FAST');
-        heightLeft -= pageH;
-        while (heightLeft > 1) {
-          position = heightLeft - imgH;
-          pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', 0, position, pageW, imgH, undefined, 'FAST');
-          heightLeft -= pageH;
-        }
-      }
-
-      const filename = buildExportFilename('pdf');
-      pdf.save(filename);
-      if (window.slwLogActivity) {
-        window.slwLogActivity(`Downloaded Booking Confirmation PDF ${voucherState.invoiceNumber}`);
-      }
-      showToast('Downloaded ' + filename);
-    } catch (err) {
-      console.error('PDF export error:', err);
-      showToast('Direct PDF failed — opening Native Print/Save PDF instead', 'warn');
-      window.print();
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = oldHtml;
-      }
+  window.downloadVoucherPDF = function () {
+    if (typeof window.openPdfExportStudio === 'function') {
+      window.openPdfExportStudio();
+      return;
     }
+    window.printVectorPDF();
   };
 
   window.downloadVoucherPNG = async function () {
@@ -2609,11 +3151,105 @@
   };
 
   window.createNewBlankVoucher = function () {
-    if (!confirm('Start a fresh blank Booking Confirmation? (Make sure you saved the current one if needed.)')) return;
-    voucherState = getBlankVoucherData();
+    openClearModal();
+  };
+
+  window.openClearModal = function () {
+    openModal('modal-clear-voucher');
+  };
+
+  window.clearVoucherAction = function (mode) {
+    pushUndoSnapshot('clear_' + mode);
+    if (mode === 'guest_only') {
+      voucherState.id = '';
+      voucherState.customerNames = [''];
+      voucherState.address = '';
+      voucherState.tel = '-';
+      voucherState.email = '-';
+      voucherState.issuedDate = todayIso();
+      voucherState.issuedBy = getLoggedInStaffName();
+      voucherState.paymentType = '-';
+      voucherState.dueDate = '-';
+      voucherState.invoiceNumber = '';
+      voucherState.googleSheetId = '';
+      voucherState.googleSheetUrl = '';
+      voucherState.googleSheetFileName = '';
+      voucherState.lastSheetSyncAt = '';
+      voucherState.hotels.forEach(h => {
+        h.rooms.forEach(r => { r.confirmationNo = ''; });
+      });
+      voucherState.experiences.forEach(e => {
+        if (/^[A-Z0-9]{2}\s*\d+/i.test((e.remarks || '').trim())) e.remarks = '';
+      });
+      stopSheetAutoSyncLoop();
+      showToast('Cleared Guest, Invoice, Confirmation Nos & Flight Nos! (Undo with Ctrl+Z)');
+    } else if (mode === 'hotels_tours_only') {
+      voucherState.hotels = [];
+      voucherState.experiences = [];
+      voucherState.destinations = '';
+      voucherState.duration = '';
+      voucherState.manualSummary = false;
+      showToast('Cleared all Hotels & Day-wise Tours! (Undo with Ctrl+Z)');
+    } else {
+      // Clear Everything -> completely clean blank voucher (no sample text)
+      stopSheetAutoSyncLoop();
+      voucherState = {
+        id: '',
+        customerNames: [''],
+        address: '',
+        source: 'Sun Leisure World Corporation',
+        tel: '-',
+        email: '-',
+        issuedDate: todayIso(),
+        issuedBy: getLoggedInStaffName(),
+        fileNumber: 'SLW',
+        paymentType: '-',
+        dueDate: '-',
+        invoiceNumber: '',
+        noOfPerson: '',
+        destinations: '',
+        duration: '',
+        manualSummary: false,
+        hotels: [
+          {
+            id: uid('h'),
+            city: '',
+            hotelName: '',
+            rooms: [{
+              id: uid('r'),
+              ciDate: '',
+              coDate: '',
+              roomCategory: 'Superior',
+              roomPlan: 'DBL',
+              adult: '2',
+              child: '0',
+              status: 'Confirmed',
+              confirmationNo: '',
+              customRemarks: ''
+            }]
+          }
+        ],
+        experiences: [],
+        inclusions: [
+          'Hotel Accommodation with **Breakfast***',
+          'Airport - Hotel - Airport Private Transfer',
+          'Admission fees & transfers per above mentioned program'
+        ],
+        exclusions: DEFAULT_EXCLUSIONS.slice(),
+        compactTop: false,
+        autoFitOnePage: false,
+        googleSheetId: '',
+        googleSheetUrl: '',
+        googleSheetFileName: '',
+        lastSheetSyncAt: '',
+        template: Object.assign({}, DEFAULT_TEMPLATE)
+      };
+      showToast('Cleared all filled details! (Click Undo anytime to restore)');
+    }
+    lastCommittedSnap = JSON.stringify(voucherState);
     syncFormInputsFromState();
     renderVoucher();
-    showToast('Started a fresh blank voucher');
+    closeModal('modal-clear-voucher');
   };
 
   window.loadSampleVoucher = function () {
@@ -2696,11 +3332,273 @@
     }
   };
 
-  // Keyboard shortcuts: Ctrl+S to Save, Ctrl+P to Print Vector PDF
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2-WAY GOOGLE SHEETS LIVE SYNC CONTROLLER (CREATE / PUSH / PULL / AUTO-WATCH)
+  // ═══════════════════════════════════════════════════════════════════════════
+  function updateGoogleSheetBar() {
+    const bar = document.getElementById('gsheet-sync-bar');
+    const linkEl = document.getElementById('gsheet-open-link');
+    const statusEl = document.getElementById('gsheet-sync-status');
+    const chkAuto = document.getElementById('chk-gsheet-autosync');
+    const topBtn = document.getElementById('btn-top-gsheet');
+    if (!bar) return;
+
+    const hasSheet = Boolean(voucherState && (voucherState.googleSheetUrl || voucherState.googleSheetId));
+    bar.classList.toggle('hidden', !hasSheet);
+    if (chkAuto) chkAuto.checked = Boolean(sheetAutoSyncEnabled);
+
+    if (hasSheet) {
+      const url = voucherState.googleSheetUrl || (`https://docs.google.com/spreadsheets/d/${voucherState.googleSheetId}/edit`);
+      if (linkEl) {
+        linkEl.href = url;
+        linkEl.title = voucherState.googleSheetFileName || url;
+      }
+      if (statusEl) {
+        statusEl.textContent = voucherState.lastSheetSyncAt
+          ? `Last synced ${voucherState.lastSheetSyncAt}`
+          : 'Linked to Google Sheet';
+      }
+      if (topBtn) {
+        topBtn.innerHTML = '<i class="fas fa-table"></i><span class="hidden sm:inline">Sync Sheet</span>';
+        topBtn.title = 'Push latest edits to linked Google Sheet & open it';
+      }
+    } else if (topBtn) {
+      topBtn.innerHTML = '<i class="fas fa-table"></i><span class="hidden sm:inline">Google Sheet</span>';
+      topBtn.title = 'Create a formatted Google Sheet in Drive with 2-way live sync';
+    }
+  }
+
+  function currentClockLabel() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+  }
+
+  window.createOrPushGoogleSheet = async function (forceNew) {
+    if (!window.SLW_VOUCHER_SHEETS) {
+      showToast('Google Sheets sync module not loaded', 'error');
+      return;
+    }
+    if (isSheetSyncBusy) {
+      showToast('Google Sheets sync already in progress...', 'warn');
+      return;
+    }
+    const topBtn = document.getElementById('btn-top-gsheet');
+    const pushBtn = document.getElementById('btn-gsheet-push');
+    const oldTop = topBtn ? topBtn.innerHTML : '';
+    const oldPush = pushBtn ? pushBtn.innerHTML : '';
+    isSheetSyncBusy = true;
+
+    // Pre-open window synchronously to avoid browser popup blocker
+    let popupWin = null;
+    try {
+      popupWin = window.open('about:blank', '_blank');
+      if (popupWin && popupWin.document) {
+        popupWin.document.write('<html><body style="font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;background:#f8fafc;color:#0f172a;"><div style="text-align:center;"><h2>Creating / Updating Sun Leisure World Google Sheet...</h2><p style="color:#475569;">Formatting logos, green headers &amp; 2-way sync metadata...</p></div></body></html>');
+      }
+    } catch (e) {}
+
+    try {
+      if (topBtn) { topBtn.disabled = true; topBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Syncing...</span>'; }
+      if (pushBtn) { pushBtn.disabled = true; pushBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Pushing...'; }
+
+      const res = await window.SLW_VOUCHER_SHEETS.pushVoucherToGoogleSheet(voucherState, { forceNew: Boolean(forceNew) });
+      voucherState.googleSheetId = res.fileId || voucherState.googleSheetId;
+      voucherState.googleSheetUrl = res.sheetUrl || voucherState.googleSheetUrl;
+      voucherState.googleSheetFileName = res.fileName || voucherState.googleSheetFileName;
+      voucherState.lastSheetSyncAt = currentClockLabel();
+
+      scheduleDraftSave();
+      updateGoogleSheetBar();
+      startSheetAutoSyncLoop();
+
+      if (popupWin && !popupWin.closed) {
+        popupWin.location.href = res.tabUrl || res.sheetUrl;
+      } else {
+        window.open(res.tabUrl || res.sheetUrl, '_blank');
+      }
+
+      if (window.slwLogActivity) {
+        window.slwLogActivity(`${res.isUpdated ? 'Updated' : 'Created'} Booking Confirmation Google Sheet (${voucherState.invoiceNumber})`);
+      }
+      showToast(res.isUpdated ? 'Updated Google Sheet! Edits made in Sheet will auto-sync back here.' : 'Created Google Sheet in Drive! Edit there & switch back to auto-sync.');
+    } catch (err) {
+      console.error('Google Sheet push error:', err);
+      if (popupWin && !popupWin.closed) popupWin.close();
+      showToast('Google Sheet sync failed: ' + (err.message || err), 'error');
+    } finally {
+      isSheetSyncBusy = false;
+      if (topBtn) { topBtn.disabled = false; topBtn.innerHTML = oldTop; }
+      if (pushBtn) { pushBtn.disabled = false; pushBtn.innerHTML = oldPush; }
+      updateGoogleSheetBar();
+    }
+  };
+
+  window.pullFromGoogleSheet = async function (silent, explicitUrl) {
+    if (!window.SLW_VOUCHER_SHEETS) return;
+    const hasLink = Boolean(explicitUrl || voucherState.googleSheetUrl || voucherState.googleSheetId);
+    if (!hasLink) {
+      if (!silent) showToast('Create or link a Google Sheet first', 'warn');
+      return;
+    }
+    if (isSheetSyncBusy) return;
+    isSheetSyncBusy = true;
+
+    const pullBtn = document.getElementById('btn-gsheet-pull');
+    const oldHtml = pullBtn ? pullBtn.innerHTML : '';
+    try {
+      if (pullBtn) {
+        pullBtn.disabled = true;
+        pullBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Pulling...';
+      }
+
+      const res = await window.SLW_VOUCHER_SHEETS.pullVoucherFromGoogleSheet(voucherState, explicitUrl);
+      voucherState.googleSheetId = res.fileId || voucherState.googleSheetId;
+      voucherState.googleSheetUrl = res.sheetUrl || voucherState.googleSheetUrl;
+      voucherState.googleSheetFileName = res.fileName || voucherState.googleSheetFileName;
+      voucherState.lastSheetSyncAt = currentClockLabel();
+
+      if (res.diff && res.diff.length > 0) {
+        pushUndoSnapshot('before_sheet_pull');
+        voucherState = normalizeVoucherState(Object.assign({}, voucherState, res.patch, {
+          id: voucherState.id,
+          compactTop: voucherState.compactTop,
+          autoFitOnePage: voucherState.autoFitOnePage,
+          googleSheetId: voucherState.googleSheetId,
+          googleSheetUrl: voucherState.googleSheetUrl,
+          googleSheetFileName: voucherState.googleSheetFileName,
+          lastSheetSyncAt: voucherState.lastSheetSyncAt
+        }));
+        lastCommittedSnap = JSON.stringify(voucherState);
+        syncFormInputsFromState();
+        renderVoucher();
+        showToast(`Synced from Google Sheet: ${res.diff.join(', ')}`);
+      } else {
+        updateGoogleSheetBar();
+        if (!silent) showToast('Already up to date with Google Sheet!');
+      }
+    } catch (err) {
+      console.warn('Google Sheet pull error:', err);
+      if (!silent) showToast('Could not pull from Google Sheet: ' + (err.message || err), 'error');
+    } finally {
+      isSheetSyncBusy = false;
+      if (pullBtn) {
+        pullBtn.disabled = false;
+        pullBtn.innerHTML = oldHtml;
+      }
+      updateGoogleSheetBar();
+    }
+  };
+
+  window.toggleSheetAutoSync = function (enabled) {
+    sheetAutoSyncEnabled = Boolean(enabled);
+    if (sheetAutoSyncEnabled) {
+      startSheetAutoSyncLoop();
+      showToast('Live Auto-Sync ON — edits in Google Sheet pull automatically!');
+    } else {
+      stopSheetAutoSyncLoop();
+      showToast('Live Auto-Sync paused (use Pull button manually)');
+    }
+  };
+
+  function startSheetAutoSyncLoop() {
+    stopSheetAutoSyncLoop();
+    if (!sheetAutoSyncEnabled) return;
+    sheetAutoSyncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && sheetAutoSyncEnabled && (voucherState?.googleSheetId || voucherState?.googleSheetUrl)) {
+        pullFromGoogleSheet(true);
+      }
+    }, 25000);
+  }
+
+  function stopSheetAutoSyncLoop() {
+    if (sheetAutoSyncTimer) {
+      clearInterval(sheetAutoSyncTimer);
+      sheetAutoSyncTimer = null;
+    }
+  }
+
+  // Instant pull the moment the user finishes editing in Google Sheet tab and switches back!
+  function triggerAutoPullOnFocus() {
+    if (!sheetAutoSyncEnabled) return;
+    if (!voucherState || (!voucherState.googleSheetId && !voucherState.googleSheetUrl)) return;
+    const now = Date.now();
+    if (now - lastAutoPullCheckAt < 3500) return;
+    lastAutoPullCheckAt = now;
+    pullFromGoogleSheet(true);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') triggerAutoPullOnFocus();
+  });
+  window.addEventListener('focus', triggerAutoPullOnFocus);
+
+  window.openLinkSheetModal = function () {
+    const inp = document.getElementById('inp-link-sheet-url');
+    if (inp) inp.value = voucherState.googleSheetUrl || '';
+    openModal('modal-link-sheet');
+    setTimeout(() => inp && inp.focus(), 80);
+  };
+
+  window.applyLinkSheetUrl = async function () {
+    const raw = (document.getElementById('inp-link-sheet-url')?.value || '').trim();
+    if (!raw) {
+      showToast('Paste a valid Google Sheets URL or Sheet ID', 'warn');
+      return;
+    }
+    const id = window.SLW_VOUCHER_SHEETS ? window.SLW_VOUCHER_SHEETS.extractSpreadsheetIdFromUrl(raw) : '';
+    if (!id) {
+      showToast('Could not detect Google Sheet ID in that URL', 'error');
+      return;
+    }
+    voucherState.googleSheetId = id;
+    voucherState.googleSheetUrl = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+    closeModal('modal-link-sheet');
+    updateGoogleSheetBar();
+    startSheetAutoSyncLoop();
+    await pullFromGoogleSheet(false, voucherState.googleSheetUrl);
+  };
+
+  window.unlinkGoogleSheet = function () {
+    if (!confirm('Unlink this Google Sheet from the current voucher? (The file in your Google Drive will NOT be deleted.)')) return;
+    voucherState.googleSheetId = '';
+    voucherState.googleSheetUrl = '';
+    voucherState.googleSheetFileName = '';
+    voucherState.lastSheetSyncAt = '';
+    stopSheetAutoSyncLoop();
+    scheduleDraftSave();
+    updateGoogleSheetBar();
+    showToast('Unlinked Google Sheet');
+  };
+
+  window.downloadVoucherExcel = async function () {
+    if (!window.SLW_VOUCHER_SHEETS) {
+      showToast('Excel generator not loaded', 'error');
+      return;
+    }
+    try {
+      const fn = await window.SLW_VOUCHER_SHEETS.downloadVoucherExcelFile(voucherState);
+      showToast('Downloaded ' + fn);
+    } catch (err) {
+      showToast('Excel download failed: ' + (err.message || err), 'error');
+    }
+  };
+
+  // Keyboard shortcuts: Ctrl+S to Save, Ctrl+Z to Undo, Ctrl+Y / Ctrl+Shift+Z to Redo
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === 's') {
       e.preventDefault();
       saveVoucherToHistory();
+      return;
+    }
+    const inTextField = document.activeElement && /^(INPUT|TEXTAREA)$/i.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && !inTextField) {
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undoVoucher();
+      } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        redoVoucher();
+      }
     }
   });
 
@@ -2721,7 +3619,13 @@
     }
 
     syncFormInputsFromState();
+    lastCommittedSnap = JSON.stringify(voucherState);
     renderVoucher();
+    updateUndoRedoButtons();
+    updateGoogleSheetBar();
+    if (voucherState.googleSheetId || voucherState.googleSheetUrl) {
+      startSheetAutoSyncLoop();
+    }
 
     // Load Master DB & Saved History asynchronously
     syncMasterDbFromCloud(false);
