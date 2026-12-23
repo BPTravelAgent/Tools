@@ -3230,7 +3230,9 @@
             title: payload.title || null,
             updateMode: options.updateMode || payload.updateMode || 'append_new_tab',
             sheetDirectives: options.sheetDirectives || payload.sheetDirectives || null,
-            legacyCheckExistingTabs: Boolean(options.legacyCheckExistingTabs || payload.legacyCheckExistingTabs)
+            legacyCheckExistingTabs: Boolean(options.legacyCheckExistingTabs || payload.legacyCheckExistingTabs),
+            secret: options.secret || null,
+            masterIndexMeta: options.masterIndexMeta || null
         };
 
         const response = await fetch(webhookUrl, {

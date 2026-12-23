@@ -10,11 +10,65 @@
     let activeLoadedPackageId = null;
     let activeLoadedPackageName = null;
 
+    function _hubCfg(explicitWs = null) {
+        if (typeof window.getInqHubConfig === 'function') {
+            return window.getInqHubConfig(explicitWs || window.activeInqHubWorkspace || 'slw');
+        }
+        return {
+            id: 'slw',
+            label: 'Sun Leisure World (BP Travel)',
+            shortLabel: 'BP Travel',
+            collection: 'slw_quotations',
+            indexDoc: 'quotation_index',
+            indexStorageKey: SLW_INQ_INDEX_STORAGE_KEY,
+            legacyIndexStorageKey: 'slw_quotation_index',
+            docPrefix: SLW_INQ_DOC_PREFIX,
+            folderName: 'BP Travel Costings',
+            inqPrefix: 'INQ-',
+            itineraryUrl: 'archives/Itinerary_Builder_App New.html',
+            backupPrefix: 'slw_inq_quotations_backup_',
+            backupType: 'SLW_QUOTATION_BACKUP',
+            activePointerKey: 'SLW_ACTIVE_INQ'
+        };
+    }
+
+    function _readHubIndexFromStorage(ws = null) {
+        const cfg = _hubCfg(ws);
+        try {
+            const raw = localStorage.getItem(cfg.indexStorageKey) || (cfg.legacyIndexStorageKey ? localStorage.getItem(cfg.legacyIndexStorageKey) : null);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    function loadHubIndexFromLocalCache(ws = null) {
+        inqQuotationIndex = _readHubIndexFromStorage(ws);
+        return inqQuotationIndex;
+    }
+
     function updateActiveInqBanner() {
         const banner = document.getElementById('activeInqEditBanner');
         if (!banner) return;
         if (activeLoadedInqKey && activeLoadedInqData) {
             banner.classList.remove('hidden');
+            const isTn = (window.activeLoadedInqWorkspace === 'travanora' && typeof window.canAccessTravaNoraHub === 'function' && window.canAccessTravaNoraHub());
+            const wsBadge = document.getElementById('activeInqBannerWorkspaceBadge');
+            if (isTn) {
+                banner.className = 'mb-6 p-4 bg-gradient-to-r from-slate-950 via-purple-900 to-purple-800 text-white rounded-xl shadow-lg border border-purple-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in';
+                if (wsBadge) {
+                    wsBadge.textContent = '👑 TravaNora Travel';
+                    wsBadge.className = 'text-[10px] uppercase font-black tracking-wider bg-purple-400/30 text-purple-100 px-2 py-0.5 rounded-full border border-purple-300/60';
+                }
+            } else {
+                banner.className = 'mb-6 p-4 bg-gradient-to-r from-indigo-800 via-indigo-700 to-purple-800 text-white rounded-xl shadow-lg border border-indigo-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in';
+                if (wsBadge) {
+                    wsBadge.textContent = '🏢 BP Travel';
+                    wsBadge.className = 'text-[10px] uppercase font-black tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full border border-white/30';
+                }
+            }
             const keyEl = document.getElementById('activeInqBannerKey');
             const clientEl = document.getElementById('activeInqBannerClient');
             const paxEl = document.getElementById('activeInqBannerPax');
@@ -40,6 +94,7 @@
             }
 
             const pkgs = Array.isArray(activeLoadedInqData.packages) ? activeLoadedInqData.packages : [];
+            const bannerWs = window.activeLoadedInqWorkspace || 'slw';
             if (pkgs.length > 1) {
                 pkgRow.style.display = 'flex';
                 pkgRow.innerHTML = `
@@ -50,11 +105,11 @@
                         const pNameEsc = pName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
                         return `
                             <div class="inline-flex items-center rounded-full text-xs font-bold transition ${isCur ? 'bg-amber-400 text-indigo-950 shadow-sm ring-2 ring-white/60 font-black' : 'bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 hover:text-white border border-indigo-400/40'} overflow-hidden">
-                                <button onclick="loadInqQuotationIntoCosting('${activeLoadedInqKey}', '${p.id}')" class="px-2.5 py-0.5 flex items-center gap-1">
+                                <button onclick="loadInqQuotationIntoCosting('${activeLoadedInqKey}', '${p.id}', '${bannerWs}')" class="px-2.5 py-0.5 flex items-center gap-1">
                                     ${isCur ? '<i class="fas fa-check-circle text-[10px]"></i>' : '<span>📦</span>'}
                                     <span class="truncate max-w-[140px]">${pName}</span>
                                 </button>
-                                <button onclick="event.stopPropagation(); deleteInqPackageOption('${activeLoadedInqKey}', '${p.id}', '${pNameEsc}')" class="px-1.5 py-0.5 ${isCur ? 'hover:bg-red-600 hover:text-white text-indigo-950' : 'hover:bg-red-600 hover:text-white text-indigo-300'} transition" title="Delete ${pName}">
+                                <button onclick="event.stopPropagation(); deleteInqPackageOption('${activeLoadedInqKey}', '${p.id}', '${pNameEsc}', '${bannerWs}')" class="px-1.5 py-0.5 ${isCur ? 'hover:bg-red-600 hover:text-white text-indigo-950' : 'hover:bg-red-600 hover:text-white text-indigo-300'} transition" title="Delete ${pName}">
                                     <i class="fas fa-times text-[10px]"></i>
                                 </button>
                             </div>
@@ -77,19 +132,23 @@
         activeLoadedInqData = null;
         activeLoadedPackageId = null;
         activeLoadedPackageName = null;
+        window.activeLoadedInqWorkspace = null;
         updateActiveInqBanner();
         showNotification('ℹ️ Exited quotation editing mode. You can now create a new quotation.', false);
     }
 
     function switchToNewInqMode() {
+        const targetWs = (typeof window.getSaveModalTargetWorkspace === 'function') ? window.getSaveModalTargetWorkspace() : (window.activeInqHubWorkspace || 'slw');
+        const cfg = _hubCfg(targetWs);
         activeLoadedInqKey = null;
         activeLoadedInqData = null;
         activeLoadedPackageId = null;
         activeLoadedPackageName = null;
+        window.activeLoadedInqWorkspace = null;
         updateActiveInqBanner();
 
         const titleEl = document.getElementById('saveQuotationModalTitle');
-        if (titleEl) titleEl.innerHTML = '<i class="fas fa-file-invoice-dollar text-indigo-600"></i> Save as INQ Quotation';
+        if (titleEl) titleEl.innerHTML = `<i class="fas fa-file-invoice-dollar ${cfg.id === 'travanora' ? 'text-purple-600' : 'text-indigo-600'}"></i> Save as ${cfg.shortLabel} INQ Quotation`;
         const subEl = document.getElementById('saveQuotationModalSubtitle');
         if (subEl) subEl.innerText = 'Saves complete costing calculations and itinerary to Cloud & Local Storage';
 
@@ -104,7 +163,7 @@
         }
 
         const inqInput = document.getElementById('saveQuotationInqInput');
-        if (inqInput) inqInput.value = 'INQ-' + Math.floor(10000 + Math.random() * 90000);
+        if (inqInput) inqInput.value = cfg.inqPrefix + Math.floor(10000 + Math.random() * 90000);
         showNotification('Switched to New Quotation mode. Generated new Inquiry Reference.', false);
     }
 
@@ -138,10 +197,20 @@
         }
     }
 
-    function updateQuotationHubCountBadge() {
+    function updateQuotationHubCountBadge(explicitWs = null) {
+        const ws = explicitWs || window.activeInqHubWorkspace || 'slw';
         const count = inqQuotationIndex.length;
-        const badge = document.getElementById('quotationHubCountBadge');
-        if (badge) badge.innerText = String(count);
+        if (ws === 'travanora') {
+            if (typeof window.updateTravaNoraCountBadge === 'function') {
+                window.updateTravaNoraCountBadge(count);
+            } else {
+                const tnBadge = document.getElementById('travanoraQuotationHubCountBadge');
+                if (tnBadge) tnBadge.innerText = String(count);
+            }
+        } else {
+            const badge = document.getElementById('quotationHubCountBadge');
+            if (badge) badge.innerText = String(count);
+        }
     }
 
     function getQuotationStorageUsage() {
@@ -190,24 +259,30 @@
         if (bar) bar.style.width = stats.barWidth + '%';
     }
 
-    async function syncInqQuotationsFromCloud(force = false) {
+    async function syncInqQuotationsFromCloud(force = false, explicitWs = null) {
+        const cfg = _hubCfg(explicitWs || window.activeInqHubWorkspace || 'slw');
         const badge = document.getElementById('hubCloudBadge');
         const badgeText = document.getElementById('hubCloudBadgeText');
         if (badgeText) badgeText.innerText = 'Syncing...';
 
+        // Work with the requested workspace's index (avoid mixing SLW & TravaNora arrays)
+        let workingIndex = (cfg.id === (window.activeInqHubWorkspace || 'slw'))
+            ? (Array.isArray(inqQuotationIndex) ? [...inqQuotationIndex] : [])
+            : _readHubIndexFromStorage(cfg.id);
+
         try {
             if (typeof db !== 'undefined' && db) {
-                const doc = await db.collection('slw_settings').doc('quotation_index').get();
+                const doc = await db.collection('slw_settings').doc(cfg.indexDoc).get();
                 let remoteItems = [];
                 if (doc.exists) {
                     const data = doc.data();
                     remoteItems = data.items || [];
                 }
 
-                // If remoteItems is empty, fallback to querying slw_quotations collection directly
+                // If remoteItems is empty, fallback to querying workspace collection directly
                 if (remoteItems.length === 0) {
                     try {
-                        const colSnap = await db.collection('slw_quotations').limit(100).get();
+                        const colSnap = await db.collection(cfg.collection).limit(100).get();
                         if (!colSnap.empty) {
                             colSnap.forEach(d => {
                                 const q = d.data();
@@ -238,10 +313,10 @@
                     }
                 }
 
-                if (remoteItems.length > 0 || inqQuotationIndex.length > 0) {
+                if (remoteItems.length > 0 || workingIndex.length > 0) {
                     // Merge local and remote index by INQ key, favoring newer updatedAt
                     const itemMap = new Map();
-                    inqQuotationIndex.forEach(item => {
+                    workingIndex.forEach(item => {
                         if (item.inq) itemMap.set(item.inq.toUpperCase().trim(), item);
                     });
                     remoteItems.forEach(item => {
@@ -254,26 +329,36 @@
                         }
                     });
 
-                    inqQuotationIndex = Array.from(itemMap.values()).sort((a, b) => {
+                    workingIndex = Array.from(itemMap.values()).sort((a, b) => {
                         const dateB = new Date(b.updatedAt || b.date || 0);
                         const dateA = new Date(a.updatedAt || a.date || 0);
                         return dateB - dateA;
                     });
 
-                    localStorage.setItem(SLW_INQ_INDEX_STORAGE_KEY, JSON.stringify(inqQuotationIndex));
-                    localStorage.setItem('slw_quotation_index', JSON.stringify(inqQuotationIndex));
-                    updateQuotationHubCountBadge();
-                    updateQuotationStorageStats();
-                    renderQuotationHubCards();
+                    localStorage.setItem(cfg.indexStorageKey, JSON.stringify(workingIndex));
+                    if (cfg.legacyIndexStorageKey) {
+                        localStorage.setItem(cfg.legacyIndexStorageKey, JSON.stringify(workingIndex));
+                    }
+
+                    if (cfg.id === (window.activeInqHubWorkspace || 'slw')) {
+                        inqQuotationIndex = workingIndex;
+                        updateQuotationHubCountBadge(cfg.id);
+                        updateQuotationStorageStats();
+                        renderQuotationHubCards();
+                    } else if (cfg.id === 'travanora' && typeof window.updateTravaNoraCountBadge === 'function') {
+                        window.updateTravaNoraCountBadge(workingIndex.length);
+                    }
 
                     if (badge) badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 text-green-700 border border-green-200 shadow-2xs";
                     if (badgeText) badgeText.innerHTML = '<i class="fas fa-cloud text-green-600"></i> Cloud Synced';
 
                     if (force) {
-                        showNotification('☁️ Successfully synced ' + inqQuotationIndex.length + ' Quotations from Firebase Cloud!', false);
+                        showNotification(`☁️ Successfully synced ${workingIndex.length} ${cfg.shortLabel} Quotations from Firebase Cloud!`, false);
                     }
                     return true;
                 }
+                if (badge) badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 text-green-700 border border-green-200 shadow-2xs";
+                if (badgeText) badgeText.innerHTML = '<i class="fas fa-cloud text-green-600"></i> Cloud Synced';
             }
         } catch(e) {
             console.warn("Quotation Cloud sync warning:", e);
@@ -284,17 +369,30 @@
             }
         }
 
-        renderQuotationHubCards();
+        if (cfg.id === (window.activeInqHubWorkspace || 'slw')) {
+            updateQuotationHubCountBadge(cfg.id);
+            updateQuotationStorageStats();
+            renderQuotationHubCards();
+        }
         return false;
     }
 
-    function openQuotationHubModal() {
+    function openQuotationHubModal(explicitWs = null) {
+        const ws = (explicitWs === 'travanora' && typeof window.canAccessTravaNoraHub === 'function' && window.canAccessTravaNoraHub())
+            ? 'travanora'
+            : 'slw';
+        window.activeInqHubWorkspace = ws;
+        if (typeof window.applyTravaNoraHubVisibilityUI === 'function') {
+            window.applyTravaNoraHubVisibilityUI();
+        }
+        loadHubIndexFromLocalCache(ws);
+        updateQuotationHubCountBadge(ws);
         updateQuotationStorageStats();
         renderQuotationHubCards();
         openModal('quotationHubModal');
         // Auto-sync from cloud if list is empty
         if (!inqQuotationIndex || inqQuotationIndex.length === 0) {
-            syncInqQuotationsFromCloud(false);
+            syncInqQuotationsFromCloud(false, ws);
         }
         // Auto-focus search input
         setTimeout(() => {
@@ -304,11 +402,12 @@
     }
 
     function generateNewInqNumber() {
+        const cfg = _hubCfg(typeof window.getSaveModalTargetWorkspace === 'function' ? window.getSaveModalTargetWorkspace() : null);
         const rand5 = Math.floor(10000 + Math.random() * 90000);
         const inp = document.getElementById('saveQuotationInqInput');
         if (inp) {
-            inp.value = 'INQ-' + rand5;
-            checkSaveQuotationInqPackages(inp.value);
+            inp.value = cfg.inqPrefix + rand5;
+            checkSaveQuotationInqPackages(inp.value, cfg.id);
         }
     }
 
@@ -357,7 +456,9 @@
         return combined;
     }
 
-    function checkSaveQuotationInqPackages(rawInq) {
+    function checkSaveQuotationInqPackages(rawInq, explicitWs = null) {
+        const targetWs = explicitWs || (typeof window.getSaveModalTargetWorkspace === 'function' ? window.getSaveModalTargetWorkspace() : null);
+        const cfg = _hubCfg(targetWs);
         const inqKey = (rawInq || '').trim().toUpperCase().replace(/\s+/g, '-');
         const existingBox = document.getElementById('saveQuotationExistingPackagesBox');
         const badge = document.getElementById('saveQuotationPackageCountBadge');
@@ -374,7 +475,7 @@
                 ? window.slwNormalizeSheetInqVariants(inqKey)
                 : [inqKey, rawInq?.trim()].filter(Boolean);
             for (const v of variants) {
-                const raw = localStorage.getItem(SLW_INQ_DOC_PREFIX + v);
+                const raw = localStorage.getItem(cfg.docPrefix + v);
                 if (raw) {
                     existingDoc = JSON.parse(raw);
                     break;
@@ -476,7 +577,8 @@
     }
 
     function generateNewInqNumberForNewMode() {
-        const freshInq = 'INQ-' + Math.floor(10000 + Math.random() * 90000);
+        const cfg = _hubCfg(typeof window.getSaveModalTargetWorkspace === 'function' ? window.getSaveModalTargetWorkspace() : null);
+        const freshInq = cfg.inqPrefix + Math.floor(10000 + Math.random() * 90000);
         const newInqInput = document.getElementById('saveQuotationNewInqInput');
         const inqInput = document.getElementById('saveQuotationInqInput');
         if (newInqInput) newInqInput.value = freshInq;
@@ -573,6 +675,25 @@
         const exportTitle = document.getElementById('exportItineraryTitle')?.value.trim() || quickTitleVal;
         const exportDate = document.getElementById('exportItineraryDate')?.value.trim() || quickDateVal;
 
+        // Pre-select Destination Hub dropdown for authorized users
+        const saveWsSel = document.getElementById('saveQuotationWorkspaceSelect');
+        const preTargetWs = (activeLoadedInqKey && window.activeLoadedInqWorkspace)
+            ? window.activeLoadedInqWorkspace
+            : (window.activeInqHubWorkspace || 'slw');
+        const safePreWs = (preTargetWs === 'travanora' && typeof window.canAccessTravaNoraHub === 'function' && window.canAccessTravaNoraHub())
+            ? 'travanora'
+            : 'slw';
+        if (saveWsSel) {
+            saveWsSel.value = safePreWs;
+        }
+        const preCfg = _hubCfg(safePreWs);
+        const wsHint = document.getElementById('saveQuotationWorkspaceHint');
+        if (wsHint) {
+            wsHint.innerHTML = safePreWs === 'travanora'
+                ? `<span class="text-purple-800 font-bold"><i class="fas fa-shield-alt"></i> Saving to TravaNora Private Hub</span> (${preCfg.gmail} • Folder: ${preCfg.folderName})`
+                : `<span class="text-indigo-700 font-semibold"><i class="fas fa-building"></i> Saving to Sun Leisure World / BP Travel Hub</span>`;
+        }
+
         if (activeLoadedInqKey && activeLoadedInqData) {
             if (modalTitle) modalTitle.innerHTML = `<i class="fas fa-edit text-amber-500"></i> Update Quotation: ${activeLoadedInqKey}`;
             if (modalSubtitle) modalSubtitle.innerText = 'Overwrites and updates this quotation with your modified prices, tours, and services';
@@ -629,7 +750,7 @@
                 else btnSubmit.innerText = 'Save Quotation';
             }
 
-            if (inqInput) inqInput.value = exportInq || ('INQ-' + Math.floor(10000 + Math.random() * 90000));
+            if (inqInput) inqInput.value = exportInq || (preCfg.inqPrefix + Math.floor(10000 + Math.random() * 90000));
             if (clientInput) clientInput.value = exportClient || '';
             if (phoneInput) phoneInput.value = '';
             if (titleInput) titleInput.value = exportTitle || defaultTitle;
@@ -698,8 +819,9 @@
         }, 150);
     }
 
-    function openPendingItineraryBuilderTab(label = 'Tour Itinerary') {
-        const targetUrl = 'archives/Itinerary_Builder_App New.html';
+    function openPendingItineraryBuilderTab(label = 'Tour Itinerary', explicitWs = null) {
+        const cfg = _hubCfg(explicitWs || (typeof window.getLoadedOrActiveInqWorkspace === 'function' ? window.getLoadedOrActiveInqWorkspace() : null));
+        const targetUrl = cfg.itineraryUrl || 'archives/Itinerary_Builder_App New.html';
         let win = null;
         try {
             win = window.open('about:blank', '_blank');
@@ -735,12 +857,17 @@
     }
 
     async function executeSaveQuotation(andOpenItinerary = false) {
-        const isNewInqMode = Boolean(document.getElementById('savePackageModeNewInq')?.checked);
+        const targetWs = (typeof window.getSaveModalTargetWorkspace === 'function')
+            ? window.getSaveModalTargetWorkspace()
+            : (window.activeLoadedInqWorkspace || window.activeInqHubWorkspace || 'slw');
+        const cfg = _hubCfg(targetWs);
+        const isSwitchingWorkspaceCopy = Boolean(activeLoadedInqKey && window.activeLoadedInqWorkspace && window.activeLoadedInqWorkspace !== cfg.id);
+        const isNewInqMode = Boolean(document.getElementById('savePackageModeNewInq')?.checked) || isSwitchingWorkspaceCopy;
         let inqRaw = '';
         if (isNewInqMode) {
             inqRaw = (document.getElementById('saveQuotationNewInqInput')?.value || document.getElementById('saveQuotationInqInput')?.value || '').trim().toUpperCase();
-            if (!inqRaw || inqRaw === activeLoadedInqKey) {
-                inqRaw = 'INQ-' + Math.floor(10000 + Math.random() * 90000);
+            if (!inqRaw || (!isSwitchingWorkspaceCopy && inqRaw === activeLoadedInqKey)) {
+                inqRaw = cfg.inqPrefix + Math.floor(10000 + Math.random() * 90000);
             }
         } else {
             inqRaw = (document.getElementById('saveQuotationInqInput')?.value || '').trim().toUpperCase();
@@ -782,7 +909,7 @@
         const inqKey = slwNormalizeInqKey(inqRaw);
 
         // Open pending Itinerary Builder tab SYNCHRONOUSLY before any await so browser popup blocker never blocks it!
-        const pendingItinTab = andOpenItinerary ? openPendingItineraryBuilderTab(inqKey) : null;
+        const pendingItinTab = andOpenItinerary ? openPendingItineraryBuilderTab(inqKey, cfg.id) : null;
 
         // Submit button loading state
         const btn = document.getElementById('btnSaveQuotationSubmit');
@@ -858,7 +985,7 @@
                         ? window.slwNormalizeSheetInqVariants(inqKey)
                         : [inqKey, inqRaw].filter(Boolean);
                     for (const v of variants) {
-                        const candidateRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + v);
+                        const candidateRaw = localStorage.getItem(cfg.docPrefix + v);
                         if (candidateRaw) {
                             existingRaw = candidateRaw;
                             break;
@@ -908,14 +1035,14 @@
             // Never drop an existing googleSheetUrl or googleSheetSyncState during Overwrite / Save
             if (!isNewInqMode) {
                 if (!existingSheetUrl && typeof window.slwFindExistingGoogleSheetUrl === 'function') {
-                    existingSheetUrl = window.slwFindExistingGoogleSheetUrl(inqKey);
+                    existingSheetUrl = window.slwFindExistingGoogleSheetUrl(inqKey, '', cfg.id);
                 }
                 if (!existingSheetSyncState && typeof window.slwFindExistingGoogleSheetSyncState === 'function') {
-                    existingSheetSyncState = window.slwFindExistingGoogleSheetSyncState(inqKey);
+                    existingSheetSyncState = window.slwFindExistingGoogleSheetSyncState(inqKey, null, cfg.id);
                 }
                 if ((!existingSheetUrl || !existingSheetSyncState) && syncCloud && typeof db !== 'undefined' && db) {
                     try {
-                        const cloudSnap = await db.collection('slw_quotations').doc(inqKey).get();
+                        const cloudSnap = await db.collection(cfg.collection).doc(inqKey).get();
                         if (cloudSnap.exists) {
                             const cData = cloudSnap.data();
                             if (!existingSheetUrl && cData && cData.googleSheetUrl) existingSheetUrl = cData.googleSheetUrl;
@@ -1182,6 +1309,7 @@
             // 3. Build Full Document
             const fullDoc = {
                 inq: inqKey,
+                workspace: cfg.id,
                 clientName: clientName,
                 clientPhone: clientPhone,
                 title: title,
@@ -1226,20 +1354,23 @@
             // Calculate byte size
             const sizeBytes = new Blob([JSON.stringify(fullDoc)]).size;
 
-            // 4. Save full doc to LocalStorage (both normalized and raw for cross-app compatibility)
-            localStorage.setItem(SLW_INQ_DOC_PREFIX + inqKey, JSON.stringify(fullDoc));
+            // 4. Save full doc to LocalStorage (strictly isolated per workspace!)
+            localStorage.setItem(cfg.docPrefix + inqKey, JSON.stringify(fullDoc));
             if (inqRaw && inqRaw !== inqKey) {
-                localStorage.setItem(SLW_INQ_DOC_PREFIX + inqRaw, JSON.stringify(fullDoc));
+                localStorage.setItem(cfg.docPrefix + inqRaw, JSON.stringify(fullDoc));
             }
-            localStorage.setItem('SLW_ACTIVE_INQ', inqKey);
-            localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', clientName || '');
-            localStorage.setItem('SLW_ACTIVE_INQ_TITLE', title || '');
-            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', currentPackageId);
-            localStorage.setItem('SLW_PENDING_COSTING_DATA', JSON.stringify(fullDoc.costing));
+            localStorage.setItem(cfg.activePointerKey, inqKey);
+            if (cfg.id === 'slw') {
+                localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', clientName || '');
+                localStorage.setItem('SLW_ACTIVE_INQ_TITLE', title || '');
+                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', currentPackageId);
+                localStorage.setItem('SLW_PENDING_COSTING_DATA', JSON.stringify(fullDoc.costing));
+            }
 
             // 5. Update Index (with packages metadata for fast card & modal rendering)
             const indexItem = {
                 inq: inqKey,
+                workspace: cfg.id,
                 clientName: clientName,
                 clientPhone: clientPhone,
                 title: title,
@@ -1264,28 +1395,38 @@
                 }))
             };
 
-            // Remove existing index item with same inq
-            inqQuotationIndex = inqQuotationIndex.filter(item => item.inq !== inqKey);
-            inqQuotationIndex.unshift(indexItem);
+            let targetIndexArr = (cfg.id === (window.activeInqHubWorkspace || 'slw'))
+                ? [...inqQuotationIndex]
+                : _readHubIndexFromStorage(cfg.id);
+            targetIndexArr = targetIndexArr.filter(item => item.inq !== inqKey);
+            targetIndexArr.unshift(indexItem);
 
             // Save index locally
-            localStorage.setItem(SLW_INQ_INDEX_STORAGE_KEY, JSON.stringify(inqQuotationIndex));
-            updateQuotationHubCountBadge();
-            updateQuotationStorageStats();
+            localStorage.setItem(cfg.indexStorageKey, JSON.stringify(targetIndexArr));
+            if (cfg.legacyIndexStorageKey) {
+                localStorage.setItem(cfg.legacyIndexStorageKey, JSON.stringify(targetIndexArr));
+            }
+            if (cfg.id === (window.activeInqHubWorkspace || 'slw')) {
+                inqQuotationIndex = targetIndexArr;
+                updateQuotationHubCountBadge(cfg.id);
+                updateQuotationStorageStats();
+            } else if (cfg.id === 'travanora' && typeof window.updateTravaNoraCountBadge === 'function') {
+                window.updateTravaNoraCountBadge(targetIndexArr.length);
+            }
 
             // 6. Cloud Sync if enabled
             if (syncCloud && typeof db !== 'undefined' && db) {
-                // Save doc in slw_quotations collection
-                await db.collection('slw_quotations').doc(inqKey).set(fullDoc);
+                // Save doc in workspace collection
+                await db.collection(cfg.collection).doc(inqKey).set(fullDoc);
 
                 // Update index in slw_settings collection (only 1 doc updated for entire list!)
-                await db.collection('slw_settings').doc('quotation_index').set({
-                    items: inqQuotationIndex,
+                await db.collection('slw_settings').doc(cfg.indexDoc).set({
+                    items: targetIndexArr,
                     updatedAt: nowIso
                 });
 
                 if (window.slwLogActivity) {
-                    window.slwLogActivity('Saved Quotation ' + inqKey + ' (' + existingPackages.length + ' package' + (existingPackages.length > 1 ? 's' : '') + ') for ' + clientName);
+                    window.slwLogActivity(`Saved ${cfg.shortLabel} Quotation ${inqKey} (${existingPackages.length} package${existingPackages.length > 1 ? 's' : ''}) for ${clientName}`);
                 }
             }
 
@@ -1317,13 +1458,14 @@
             activeLoadedInqData = fullDoc;
             activeLoadedPackageId = currentPackageId;
             activeLoadedPackageName = packageName;
+            window.activeLoadedInqWorkspace = cfg.id;
             updateActiveInqBanner();
 
             const pkgSuccessMsg = isNewInqMode
-                ? `🎉 Created & saved as BRAND NEW Quotation [${inqKey}]!`
+                ? `🎉 Created & saved to ${cfg.shortLabel} Hub as [${inqKey}]!`
                 : (existingPackages.length > 1 
-                    ? `Saved as "${packageName}" (${existingPackages.length} options under ${inqKey})!` 
-                    : `Successfully saved Quotation [${inqKey}]!`);
+                    ? `Saved to ${cfg.shortLabel} Hub as "${packageName}" (${existingPackages.length} options under ${inqKey})!` 
+                    : `Successfully saved ${cfg.shortLabel} Quotation [${inqKey}]!`);
             showNotification('✅ ' + pkgSuccessMsg, false);
 
             // If user clicked "Save & Open Itinerary" or "Save INQ & Open Builder"
@@ -1345,7 +1487,7 @@
                 if (pendingItinTab) {
                     pendingItinTab.navigate();
                 } else {
-                    window.open('archives/Itinerary_Builder_App New.html', '_blank');
+                    window.open(cfg.itineraryUrl || 'archives/Itinerary_Builder_App New.html', '_blank');
                 }
             }
 
@@ -1361,16 +1503,17 @@
         }
     }
 
-    async function loadInqQuotationIntoCosting(inqKey, targetPackageId = null) {
+    async function loadInqQuotationIntoCosting(inqKey, targetPackageId = null, explicitWs = null) {
         if (!inqKey) return;
+        const cfg = _hubCfg(explicitWs || window.activeInqHubWorkspace || 'slw');
 
         let docData = null;
 
         // 1. Check local storage first (0ms, 0 reads)
         try {
-            let localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + inqKey);
+            let localRaw = localStorage.getItem(cfg.docPrefix + inqKey);
             if (!localRaw && typeof slwNormalizeInqKey === 'function') {
-                localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + slwNormalizeInqKey(inqKey));
+                localRaw = localStorage.getItem(cfg.docPrefix + slwNormalizeInqKey(inqKey));
             }
             if (localRaw) {
                 docData = JSON.parse(localRaw);
@@ -1383,12 +1526,12 @@
         if (!docData) {
             try {
                 if (typeof db !== 'undefined' && db) {
-                    showNotification('☁️ Fetching quotation [' + inqKey + '] from Cloud...', false);
-                    const snap = await db.collection('slw_quotations').doc(inqKey).get();
+                    showNotification(`☁️ Fetching ${cfg.shortLabel} quotation [${inqKey}] from Cloud...`, false);
+                    const snap = await db.collection(cfg.collection).doc(inqKey).get();
                     if (snap.exists) {
                         docData = snap.data();
                         // Cache locally
-                        localStorage.setItem(SLW_INQ_DOC_PREFIX + inqKey, JSON.stringify(docData));
+                        localStorage.setItem(cfg.docPrefix + inqKey, JSON.stringify(docData));
                     }
                 }
             } catch(e) {
@@ -1507,12 +1650,15 @@
         activeLoadedInqData = docData;
         activeLoadedPackageId = targetPackage ? targetPackage.id : (docData.activePackageId || null);
         activeLoadedPackageName = targetPackage ? (targetPackage.packageName || targetPackage.title) : (docData.packageName || null);
+        window.activeLoadedInqWorkspace = cfg.id;
 
-        localStorage.setItem('SLW_ACTIVE_INQ', activeLoadedInqKey);
-        localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', docData.clientName || '');
-        localStorage.setItem('SLW_ACTIVE_INQ_TITLE', (targetPackage ? targetPackage.title : docData.title) || '');
-        if (activeLoadedPackageId) {
-            localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', activeLoadedPackageId);
+        localStorage.setItem(cfg.activePointerKey, activeLoadedInqKey);
+        if (cfg.id === 'slw') {
+            localStorage.setItem('SLW_ACTIVE_INQ_CLIENT', docData.clientName || '');
+            localStorage.setItem('SLW_ACTIVE_INQ_TITLE', (targetPackage ? targetPackage.title : docData.title) || '');
+            if (activeLoadedPackageId) {
+                localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', activeLoadedPackageId);
+            }
         }
 
         const loadedTitleVal = (targetPackage ? targetPackage.title : docData.title) || '';
@@ -1532,7 +1678,7 @@
         if (document.getElementById('saveQuotationPaxInput')) document.getElementById('saveQuotationPaxInput').value = loadedPaxVal;
         if (document.getElementById('saveQuotationDateInput')) document.getElementById('saveQuotationDateInput').value = docData.quotationDate || docData.date || new Date().toISOString().split('T')[0];
         if (typeof window.slwRememberGoogleSheetUrl === 'function' && docData.googleSheetUrl) {
-            window.slwRememberGoogleSheetUrl(docData.inq || inqKey, '', docData.googleSheetUrl, docData.googleSheetSyncState || null);
+            window.slwRememberGoogleSheetUrl(docData.inq || inqKey, '', docData.googleSheetUrl, docData.googleSheetSyncState || null, cfg.id);
         }
         if (typeof saveLatestCostingDetails === 'function') {
             saveLatestCostingDetails({
@@ -1550,11 +1696,12 @@
         document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    async function openInqQuotationItinerary(inqKey, targetPackageId = null) {
+    async function openInqQuotationItinerary(inqKey, targetPackageId = null, explicitWs = null) {
         if (!inqKey) return;
+        const cfg = _hubCfg(explicitWs || window.activeInqHubWorkspace || 'slw');
 
         // Open pending tab synchronously BEFORE any cloud await so Chrome popup blocker never blocks it!
-        const pendingItinTab = openPendingItineraryBuilderTab(inqKey);
+        const pendingItinTab = openPendingItineraryBuilderTab(inqKey, cfg.id);
 
         let docData = null;
         const candidateKeys = (typeof window.slwNormalizeSheetInqVariants === 'function')
@@ -1563,7 +1710,7 @@
 
         for (const k of candidateKeys) {
             try {
-                const localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + k);
+                const localRaw = localStorage.getItem(cfg.docPrefix + k);
                 if (localRaw) {
                     docData = JSON.parse(localRaw);
                     break;
@@ -1573,12 +1720,12 @@
 
         if (!docData && typeof db !== 'undefined' && db) {
             try {
-                showNotification('☁️ Fetching itinerary for [' + inqKey + ']...', false);
+                showNotification(`☁️ Fetching ${cfg.shortLabel} itinerary for [${inqKey}]...`, false);
                 for (const k of candidateKeys) {
-                    const snap = await db.collection('slw_quotations').doc(k).get();
+                    const snap = await db.collection(cfg.collection).doc(k).get();
                     if (snap.exists) {
                         docData = snap.data();
-                        localStorage.setItem(SLW_INQ_DOC_PREFIX + (docData.inq || k), JSON.stringify(docData));
+                        localStorage.setItem(cfg.docPrefix + (docData.inq || k), JSON.stringify(docData));
                         break;
                     }
                 }
@@ -1779,15 +1926,16 @@
         pendingItinTab.navigate();
     }
 
-        async function deleteInqPackageOption(inqKey, pkgId, pkgName = '') {
+        async function deleteInqPackageOption(inqKey, pkgId, pkgName = '', explicitWs = null) {
         if (!inqKey || !pkgId) return;
+        const cfg = _hubCfg(explicitWs || window.activeInqHubWorkspace || 'slw');
 
         // 1. Fetch document (from local storage or firestore)
         let docData = null;
         try {
-            let localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + inqKey);
+            let localRaw = localStorage.getItem(cfg.docPrefix + inqKey);
             if (!localRaw && typeof slwNormalizeInqKey === 'function') {
-                localRaw = localStorage.getItem(SLW_INQ_DOC_PREFIX + slwNormalizeInqKey(inqKey));
+                localRaw = localStorage.getItem(cfg.docPrefix + slwNormalizeInqKey(inqKey));
             }
             if (localRaw) {
                 docData = JSON.parse(localRaw);
@@ -1798,7 +1946,7 @@
 
         if (!docData && typeof db !== 'undefined' && db) {
             try {
-                const snap = await db.collection('slw_quotations').doc(inqKey).get();
+                const snap = await db.collection(cfg.collection).doc(inqKey).get();
                 if (snap.exists) {
                     docData = snap.data();
                 }
@@ -1844,16 +1992,16 @@
         docData.sizeBytes = new Blob([JSON.stringify(docData)]).size;
 
         // 3. Save to LocalStorage
-        localStorage.setItem(SLW_INQ_DOC_PREFIX + inqKey, JSON.stringify(docData));
+        localStorage.setItem(cfg.docPrefix + inqKey, JSON.stringify(docData));
         if (typeof slwNormalizeInqKey === 'function') {
             const normKey = slwNormalizeInqKey(inqKey);
             if (normKey !== inqKey) {
-                localStorage.setItem(SLW_INQ_DOC_PREFIX + normKey, JSON.stringify(docData));
+                localStorage.setItem(cfg.docPrefix + normKey, JSON.stringify(docData));
             }
         }
 
         // Update active localStorage pointers if this was the active package
-        if (localStorage.getItem('SLW_ACTIVE_INQ') === inqKey && localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') === pkgId) {
+        if (cfg.id === 'slw' && localStorage.getItem('SLW_ACTIVE_INQ') === inqKey && localStorage.getItem('SLW_ACTIVE_INQ_PACKAGE_ID') === pkgId) {
             localStorage.setItem('SLW_ACTIVE_INQ_PACKAGE_ID', remainingActivePkg.id);
             localStorage.setItem('SLW_ACTIVE_INQ_TITLE', remainingActivePkg.title || docData.title || '');
             if (remainingActivePkg.costing) {
@@ -1875,15 +2023,15 @@
             inqQuotationIndex[idx].title = docData.title || inqQuotationIndex[idx].title;
             inqQuotationIndex[idx].sizeBytes = docData.sizeBytes;
             inqQuotationIndex[idx].updatedAt = docData.updatedAt;
-            localStorage.setItem(SLW_INQ_INDEX_STORAGE_KEY, JSON.stringify(inqQuotationIndex));
+            localStorage.setItem(cfg.indexStorageKey, JSON.stringify(inqQuotationIndex));
         }
 
         // 5. If currently loaded into active costing editor
-        if (activeLoadedInqKey === inqKey) {
+        if (activeLoadedInqKey === inqKey && (window.activeLoadedInqWorkspace || 'slw') === cfg.id) {
             activeLoadedInqData = docData;
             if (activeLoadedPackageId === pkgId) {
                 // Load remaining active package into editor
-                loadInqQuotationIntoCosting(inqKey, remainingActivePkg.id);
+                loadInqQuotationIntoCosting(inqKey, remainingActivePkg.id, cfg.id);
             } else {
                 updateActiveInqBanner();
             }
@@ -1892,13 +2040,13 @@
         // 6. Sync to Firebase Cloud
         try {
             if (typeof db !== 'undefined' && db) {
-                await db.collection('slw_quotations').doc(inqKey).set(docData);
-                await db.collection('slw_settings').doc('quotation_index').set({
+                await db.collection(cfg.collection).doc(inqKey).set(docData);
+                await db.collection('slw_settings').doc(cfg.indexDoc).set({
                     items: inqQuotationIndex,
                     updatedAt: new Date().toISOString()
                 });
                 if (window.slwLogActivity) {
-                    window.slwLogActivity('Deleted Option "' + displayName + '" from Quotation ' + inqKey);
+                    window.slwLogActivity(`Deleted Option "${displayName}" from ${cfg.shortLabel} Quotation ${inqKey}`);
                 }
             }
             showNotification('🗑️ Deleted option "' + displayName + '" from [' + inqKey + '].', false);
@@ -1913,39 +2061,43 @@
         renderQuotationHubCards();
     }
 
-    async function deleteInqQuotation(inqKey) {
+    async function deleteInqQuotation(inqKey, explicitWs = null) {
         if (!inqKey) return;
+        const cfg = _hubCfg(explicitWs || window.activeInqHubWorkspace || 'slw');
 
         const item = inqQuotationIndex.find(i => i.inq === inqKey);
         const nameStr = item ? (' for ' + (item.clientName || 'Client')) : '';
 
-        if (!confirm('Are you sure you want to permanently delete quotation [' + inqKey + ']' + nameStr + '?\n\nThis will remove it from Firebase Cloud and local storage across all devices.')) {
+        if (!confirm(`Are you sure you want to permanently delete ${cfg.shortLabel} quotation [${inqKey}]${nameStr}?\n\nThis will remove it from Firebase Cloud and local storage across all devices.`)) {
             return;
         }
 
         // 1. Remove from local storage
-        localStorage.removeItem(SLW_INQ_DOC_PREFIX + inqKey);
+        localStorage.removeItem(cfg.docPrefix + inqKey);
         inqQuotationIndex = inqQuotationIndex.filter(i => i.inq !== inqKey);
-        localStorage.setItem(SLW_INQ_INDEX_STORAGE_KEY, JSON.stringify(inqQuotationIndex));
+        localStorage.setItem(cfg.indexStorageKey, JSON.stringify(inqQuotationIndex));
+        if (cfg.legacyIndexStorageKey) {
+            localStorage.setItem(cfg.legacyIndexStorageKey, JSON.stringify(inqQuotationIndex));
+        }
 
-        if (activeLoadedInqKey === inqKey) {
+        if (activeLoadedInqKey === inqKey && (window.activeLoadedInqWorkspace || 'slw') === cfg.id) {
             clearActiveLoadedInq();
         }
 
-        updateQuotationHubCountBadge();
+        updateQuotationHubCountBadge(cfg.id);
         updateQuotationStorageStats();
         renderQuotationHubCards();
 
         // 2. Delete from Cloud
         try {
             if (typeof db !== 'undefined' && db) {
-                await db.collection('slw_quotations').doc(inqKey).delete();
-                await db.collection('slw_settings').doc('quotation_index').set({
+                await db.collection(cfg.collection).doc(inqKey).delete();
+                await db.collection('slw_settings').doc(cfg.indexDoc).set({
                     items: inqQuotationIndex,
                     updatedAt: new Date().toISOString()
                 });
                 if (window.slwLogActivity) {
-                    window.slwLogActivity('Deleted Quotation ' + inqKey);
+                    window.slwLogActivity(`Deleted ${cfg.shortLabel} Quotation ${inqKey}`);
                 }
             }
             showNotification('🗑️ Deleted quotation [' + inqKey + '].', false);
@@ -2252,17 +2404,19 @@
 
     // ── BACKUP EXPORT & IMPORT ──
     function exportAllInqQuotationsBackup() {
+        const cfg = _hubCfg(window.activeInqHubWorkspace || 'slw');
         const backupData = {
-            type: "SLW_QUOTATION_BACKUP",
-            version: "1.0",
+            type: cfg.backupType,
+            workspace: cfg.id,
+            version: "1.1",
             exportedAt: new Date().toISOString(),
             index: inqQuotationIndex,
             quotations: {}
         };
 
-        // Collect all locally cached quotations
+        // Collect all locally cached quotations in active hub only
         inqQuotationIndex.forEach(item => {
-            const raw = localStorage.getItem(SLW_INQ_DOC_PREFIX + item.inq);
+            const raw = localStorage.getItem(cfg.docPrefix + item.inq);
             if (raw) {
                 try {
                     backupData.quotations[item.inq] = JSON.parse(raw);
@@ -2276,18 +2430,19 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'slw_inq_quotations_backup_' + dateStr + '.json';
+        a.download = cfg.backupPrefix + dateStr + '.json';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        showNotification('💾 Exported backup of ' + inqQuotationIndex.length + ' quotations!', false);
+        showNotification(`💾 Exported ${cfg.shortLabel} backup of ${inqQuotationIndex.length} quotations!`, false);
     }
 
     function handleQuotationBackupImport(event) {
         const file = event.target.files[0];
         if (!file) return;
+        const cfg = _hubCfg(window.activeInqHubWorkspace || 'slw');
 
         const reader = new FileReader();
         reader.onload = async (e) => {
@@ -2301,35 +2456,38 @@
                 const importedIndex = data.index || [];
                 const importedQuotes = data.quotations || {};
 
-                // Merge into local storage
+                // Merge into active hub local storage ONLY
                 const itemMap = new Map();
                 inqQuotationIndex.forEach(i => itemMap.set(i.inq, i));
                 importedIndex.forEach(i => itemMap.set(i.inq, i));
                 inqQuotationIndex = Array.from(itemMap.values());
-                localStorage.setItem(SLW_INQ_INDEX_STORAGE_KEY, JSON.stringify(inqQuotationIndex));
+                localStorage.setItem(cfg.indexStorageKey, JSON.stringify(inqQuotationIndex));
+                if (cfg.legacyIndexStorageKey) {
+                    localStorage.setItem(cfg.legacyIndexStorageKey, JSON.stringify(inqQuotationIndex));
+                }
 
                 Object.keys(importedQuotes).forEach(k => {
-                    localStorage.setItem(SLW_INQ_DOC_PREFIX + k, JSON.stringify(importedQuotes[k]));
+                    localStorage.setItem(cfg.docPrefix + k, JSON.stringify(importedQuotes[k]));
                 });
 
-                updateQuotationHubCountBadge();
+                updateQuotationHubCountBadge(cfg.id);
                 updateQuotationStorageStats();
                 renderQuotationHubCards();
 
-                if (confirm('Successfully imported ' + importedIndex.length + ' quotations locally!\n\nDo you also want to sync them to Firebase Cloud so they are available across all PCs?')) {
+                if (confirm(`Successfully imported ${importedIndex.length} quotations into [${cfg.shortLabel} Hub] locally!\n\nDo you also want to sync them to Firebase Cloud (${cfg.collection}) so they are available across all approved PCs?`)) {
                     if (typeof db !== 'undefined' && db) {
-                        showNotification("☁️ Uploading imported quotations to Cloud...", false);
+                        showNotification(`☁️ Uploading imported ${cfg.shortLabel} quotations to Cloud...`, false);
                         for (const k of Object.keys(importedQuotes)) {
-                            await db.collection('slw_quotations').doc(k).set(importedQuotes[k]);
+                            await db.collection(cfg.collection).doc(k).set(importedQuotes[k]);
                         }
-                        await db.collection('slw_settings').doc('quotation_index').set({
+                        await db.collection('slw_settings').doc(cfg.indexDoc).set({
                             items: inqQuotationIndex,
                             updatedAt: new Date().toISOString()
                         });
-                        showNotification("☁️ All imported quotations synced to Cloud!", false);
+                        showNotification(`☁️ All imported ${cfg.shortLabel} quotations synced to Cloud!`, false);
                     }
                 } else {
-                    showNotification('Restored ' + importedIndex.length + ' quotations to Local Storage!', false);
+                    showNotification(`Restored ${importedIndex.length} quotations to ${cfg.shortLabel} Local Storage!`, false);
                 }
 
             } catch(err) {

@@ -506,6 +506,95 @@
       </div>
     </div>
 
+    <!-- TravaNora Travel Dedicated INQ Hub & Admin Access Control -->
+    <div class="admin-card" style="margin-top: 30px; border: 2px solid rgba(126, 34, 206, 0.35);">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:10px; color:#6b21a8;">
+            <img src="TravaNora/Logo.png" alt="TravaNora" style="width:28px; height:28px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid rgba(126,34,206,0.25); padding:2px;">
+            TravaNora Travel — Dedicated INQ Hub &amp; Access Control
+          </h3>
+          <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text2);">
+            Isolated Tour Costing INQ storage &amp; separate Google Sheets sync under <strong>travanoratravel@gmail.com</strong>. Only Admin controls who can access it.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="tn-admin-status-badge" style="padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; background:rgba(100,116,139,0.14); color:#475569;">○ Not Connected</span>
+          <span id="tn-admin-inq-count" style="padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; background:rgba(126,34,206,0.12); color:#6b21a8;">0 Quotations</span>
+          <a href="tour_costing.html?hub=travanora" target="_blank" style="background:#6b21a8; color:white; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fas fa-external-link-alt"></i> Open TravaNora Hub
+          </a>
+        </div>
+      </div>
+
+      <!-- Google Sheet & Apps Script Configuration -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px;">
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px; color:var(--text2);">Google Account (Owner Gmail)</label>
+          <input type="email" id="tn-gmail-input" value="travanoratravel@gmail.com" placeholder="travanoratravel@gmail.com"
+            style="width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--text); font-size:0.9rem; font-weight:600;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px; color:var(--text2);">Google Drive Folder Name</label>
+          <input type="text" id="tn-folder-input" value="TravaNora Travel Costings" placeholder="TravaNora Travel Costings"
+            style="width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--text); font-size:0.9rem;">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px; color:var(--text2);">
+            Google Apps Script Web App URL <span style="font-weight:400;">(deployed from <code>travanoratravel@gmail.com</code> — stored in <code>slw_settings/travanora_secrets</code>)</span>
+          </label>
+          <input type="url" id="tn-gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            style="width:100%; padding:9px 11px; border:1px solid rgba(126,34,206,0.35); border-radius:6px; background:var(--surface2); color:var(--text); font-size:0.88rem; font-family:monospace;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px; color:var(--text2);">Optional Secret Token <span style="font-weight:400;">(must match SHARED_SECRET in Code.gs)</span></label>
+          <input type="password" id="tn-secret-input" placeholder="Leave blank if not set in Apps Script"
+            style="width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--text); font-size:0.88rem; font-family:monospace;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px; color:var(--text2);">Master Costing Index Sheet URL <span style="font-weight:400;">(auto-created on first sync)</span></label>
+          <div style="display:flex; gap:6px;">
+            <input type="url" id="tn-master-index-input" readonly placeholder="Click 'Create / Open Master Index' after connecting"
+              style="flex:1; padding:9px 11px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text2); font-size:0.84rem;">
+            <a id="tn-master-index-open" href="#" target="_blank" style="display:none; background:#15803d; color:white; text-decoration:none; padding:9px 12px; border-radius:6px; font-size:0.82rem; font-weight:700; align-items:center; gap:5px; white-space:nowrap;">
+              <i class="fas fa-table"></i> Open
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+        <button onclick="saveTravaNoraConfig()" style="background:#7e22ce; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.86rem;">
+          <i class="fas fa-save"></i> Save TravaNora Settings
+        </button>
+        <button onclick="testTravaNoraGasConnection()" style="background:#0f766e; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.86rem;">
+          <i class="fas fa-plug"></i> Test Connection
+        </button>
+        <button onclick="ensureTravaNoraMasterIndex()" style="background:#1d4ed8; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.86rem;">
+          <i class="fas fa-table"></i> Create / Fetch Master Index Sheet
+        </button>
+        <a href="docs/TRAVANORA_GOOGLE_SCRIPT_SETUP.md" target="_blank" style="background:var(--surface2); border:1px solid var(--border); color:var(--text); text-decoration:none; padding:8px 14px; border-radius:6px; font-weight:600; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px;">
+          <i class="fas fa-book"></i> Setup Guide &amp; Rules
+        </a>
+        <span id="tn-admin-msg" style="align-self:center; font-size:0.84rem; font-weight:600; color:var(--text2); margin-left:6px;"></span>
+      </div>
+
+      <!-- Staff Access Control Checkboxes -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h4 style="margin:0; font-size:0.95rem; font-weight:700; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-user-lock" style="color:#7e22ce;"></i> Staff Allowed to Access TravaNora INQ Hub
+          </h4>
+          <span style="font-size:0.78rem; color:var(--text2);">Unticked users cannot see or open TravaNora quotations.</span>
+        </div>
+        <div id="travanora-access-users-container"
+          style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px;">
+          <!-- Checkboxes populated dynamically from slw_credentials -->
+        </div>
+      </div>
+    </div>
+
     <div class="admin-card" style="margin-top: 30px;">
       <div
         style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
@@ -943,6 +1032,7 @@
           window.USERS = USERS;
           renderUserManagementTable();
           renderStatuses();
+          renderTravaNoraAccessList();
         });
 
         // Listen for user status updates
@@ -1042,11 +1132,270 @@
           refreshEcosystemMonitor();
         });
 
+        // Listen for TravaNora INQ Hub Config (public whitelist + Drive folder)
+        db.collection('slw_settings').doc('travanora_config').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          travaNoraAdminConfig = {
+            gmail: (d.gmail || 'travanoratravel@gmail.com').trim(),
+            driveFolderName: (d.driveFolderName || 'TravaNora Travel Costings').trim(),
+            masterIndexUrl: (d.masterIndexUrl || '').trim(),
+            allowedUsers: Array.isArray(d.allowedUsers) ? Array.from(new Set(['admin', ...d.allowedUsers.map(u => String(u).toLowerCase().trim()).filter(Boolean)])) : ['admin']
+          };
+          const gm = document.getElementById('tn-gmail-input');
+          const fld = document.getElementById('tn-folder-input');
+          const idxInp = document.getElementById('tn-master-index-input');
+          const idxOpen = document.getElementById('tn-master-index-open');
+          if (gm && document.activeElement !== gm) gm.value = travaNoraAdminConfig.gmail;
+          if (fld && document.activeElement !== fld) fld.value = travaNoraAdminConfig.driveFolderName;
+          if (idxInp) idxInp.value = travaNoraAdminConfig.masterIndexUrl;
+          if (idxOpen) {
+            if (travaNoraAdminConfig.masterIndexUrl) {
+              idxOpen.href = travaNoraAdminConfig.masterIndexUrl;
+              idxOpen.style.display = 'inline-flex';
+            } else {
+              idxOpen.style.display = 'none';
+            }
+          }
+          renderTravaNoraAccessList();
+        }, err => console.warn('travanora_config listen error:', err));
+
+        // Listen for TravaNora Private Secrets (Apps Script URL + optional secretToken)
+        db.collection('slw_settings').doc('travanora_secrets').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          travaNoraAdminSecrets = {
+            gasWebhookUrl: (d.gasWebhookUrl || '').trim(),
+            secretToken: (d.secretToken || '').trim()
+          };
+          const urlInp = document.getElementById('tn-gas-url-input');
+          const secInp = document.getElementById('tn-secret-input');
+          const badge = document.getElementById('tn-admin-status-badge');
+          if (urlInp && document.activeElement !== urlInp) urlInp.value = travaNoraAdminSecrets.gasWebhookUrl;
+          if (secInp && document.activeElement !== secInp) secInp.value = travaNoraAdminSecrets.secretToken;
+          if (badge) {
+            if (travaNoraAdminSecrets.gasWebhookUrl) {
+              badge.textContent = '● URL Configured';
+              badge.style.background = 'rgba(21,128,61,0.14)';
+              badge.style.color = '#15803d';
+            } else {
+              badge.textContent = '○ Not Connected';
+              badge.style.background = 'rgba(100,116,139,0.14)';
+              badge.style.color = '#475569';
+            }
+          }
+        }, err => console.warn('travanora_secrets listen error:', err));
+
+        // Listen for TravaNora INQ index count
+        db.collection('slw_settings').doc('travanora_quotation_index').onSnapshot(doc => {
+          const cnt = (doc.exists && Array.isArray(doc.data()?.items)) ? doc.data().items.length : 0;
+          const cntEl = document.getElementById('tn-admin-inq-count');
+          if (cntEl) cntEl.textContent = `${cnt} Quotation${cnt === 1 ? '' : 's'}`;
+        }, err => console.warn('travanora_quotation_index listen error:', err));
+
         // Refresh timestamps every minute
         setInterval(renderStatuses, 60000);
         refreshEcosystemMonitor();
       }
     });
+
+    // ── TRAVANORA INQ HUB ADMIN CONTROLS ──
+    let travaNoraAdminConfig = {
+      gmail: 'travanoratravel@gmail.com',
+      driveFolderName: 'TravaNora Travel Costings',
+      masterIndexUrl: '',
+      allowedUsers: ['admin']
+    };
+    let travaNoraAdminSecrets = {
+      gasWebhookUrl: '',
+      secretToken: ''
+    };
+
+    function renderTravaNoraAccessList() {
+      const container = document.getElementById('travanora-access-users-container');
+      if (!container) return;
+      const allowedSet = new Set((travaNoraAdminConfig.allowedUsers || ['admin']).map(u => String(u).toLowerCase().trim()));
+      allowedSet.add('admin');
+
+      const allUsernames = Array.from(new Set(['admin', ...Object.keys(portalUsers || {})])).sort((a, b) => {
+        if (a === 'admin') return -1;
+        if (b === 'admin') return 1;
+        return a.localeCompare(b);
+      });
+
+      container.innerHTML = allUsernames.map(uname => {
+        const u = (portalUsers && portalUsers[uname]) || (USERS && USERS[uname]) || { name: uname, role: uname === 'admin' ? 'admin' : 'user' };
+        const isLockedAdmin = uname === 'admin';
+        const isAllowed = isLockedAdmin || allowedSet.has(uname.toLowerCase());
+        const safeUname = escapeHtml(uname);
+        const safeName = escapeHtml(u.name || uname);
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:${isAllowed ? 'rgba(126,34,206,0.08)' : 'var(--surface2)'}; border:1px solid ${isAllowed ? 'rgba(126,34,206,0.35)' : 'var(--border)'}; border-radius:8px; cursor:${isLockedAdmin ? 'not-allowed' : 'pointer'};">
+            <span style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <input type="checkbox" ${isAllowed ? 'checked' : ''} ${isLockedAdmin ? 'disabled' : ''} onchange="toggleTravaNoraUserAccess('${safeUname}', this.checked)" style="width:17px; height:17px; accent-color:#7e22ce; cursor:${isLockedAdmin ? 'not-allowed' : 'pointer'};">
+              <span style="display:flex; flex-direction:column; min-width:0;">
+                <span style="font-weight:700; font-size:0.9rem; color:var(--text);">${safeName}</span>
+                <span style="font-size:0.74rem; color:var(--text2); font-family:monospace;">@${safeUname}</span>
+              </span>
+            </span>
+            <span style="font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:999px; background:${isLockedAdmin ? '#6b21a8' : (isAllowed ? '#15803d' : '#64748b')}; color:#fff; white-space:nowrap;">
+              ${isLockedAdmin ? 'OWNER' : (isAllowed ? 'ALLOWED' : 'BLOCKED')}
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function toggleTravaNoraUserAccess(username, isAllowed) {
+      const uname = String(username || '').toLowerCase().trim();
+      if (!uname || uname === 'admin') return;
+      const msgEl = document.getElementById('tn-admin-msg');
+      const nextSet = new Set((travaNoraAdminConfig.allowedUsers || ['admin']).map(u => String(u).toLowerCase().trim()));
+      nextSet.add('admin');
+      if (isAllowed) {
+        nextSet.add(uname);
+      } else {
+        nextSet.delete(uname);
+      }
+      const nextList = Array.from(nextSet);
+      try {
+        await db.collection('slw_settings').doc('travanora_config').set({
+          gmail: travaNoraAdminConfig.gmail || 'travanoratravel@gmail.com',
+          driveFolderName: travaNoraAdminConfig.driveFolderName || 'TravaNora Travel Costings',
+          masterIndexUrl: travaNoraAdminConfig.masterIndexUrl || '',
+          allowedUsers: nextList,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser || 'admin'
+        }, { merge: true });
+        travaNoraAdminConfig.allowedUsers = nextList;
+        renderTravaNoraAccessList();
+        if (msgEl) {
+          msgEl.style.color = isAllowed ? '#15803d' : '#b45309';
+          msgEl.textContent = isAllowed ? `✓ Granted TravaNora Hub access to @${uname}` : `✕ Revoked TravaNora Hub access from @${uname}`;
+        }
+        if (window.slwLogActivity) {
+          window.slwLogActivity(`${isAllowed ? 'Granted' : 'Revoked'} TravaNora INQ Hub access for ${uname}`);
+        }
+      } catch (e) {
+        alert('Failed to update TravaNora access: ' + (e.message || e));
+      }
+    }
+
+    async function saveTravaNoraConfig() {
+      const msgEl = document.getElementById('tn-admin-msg');
+      const gmail = (document.getElementById('tn-gmail-input')?.value || 'travanoratravel@gmail.com').trim();
+      const driveFolderName = (document.getElementById('tn-folder-input')?.value || 'TravaNora Travel Costings').trim();
+      const gasWebhookUrl = (document.getElementById('tn-gas-url-input')?.value || '').trim();
+      const secretToken = (document.getElementById('tn-secret-input')?.value || '').trim();
+      const nowIso = new Date().toISOString();
+
+      if (gasWebhookUrl && !/^https:\/\/script\.google\.com\//i.test(gasWebhookUrl)) {
+        alert('Please enter a valid Google Apps Script Web App URL starting with https://script.google.com/');
+        return;
+      }
+
+      if (msgEl) { msgEl.style.color = '#64748b'; msgEl.textContent = 'Saving...'; }
+      try {
+        const nextAllowed = Array.from(new Set(['admin', ...(travaNoraAdminConfig.allowedUsers || []).map(u => String(u).toLowerCase().trim()).filter(Boolean)]));
+        await db.collection('slw_settings').doc('travanora_config').set({
+          gmail,
+          driveFolderName,
+          masterIndexUrl: travaNoraAdminConfig.masterIndexUrl || '',
+          allowedUsers: nextAllowed,
+          updatedAt: nowIso,
+          updatedBy: currentUser || 'admin'
+        }, { merge: true });
+
+        await db.collection('slw_settings').doc('travanora_secrets').set({
+          gasWebhookUrl,
+          secretToken,
+          updatedAt: nowIso,
+          updatedBy: currentUser || 'admin'
+        }, { merge: true });
+
+        if (msgEl) {
+          msgEl.style.color = '#15803d';
+          msgEl.textContent = '✓ Saved! Settings synced across all authorized devices.';
+        }
+        if (window.slwLogActivity) {
+          window.slwLogActivity('Updated TravaNora INQ Hub Google Script settings');
+        }
+      } catch (e) {
+        if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'Error: ' + (e.message || e); }
+        alert('Error saving TravaNora settings: ' + (e.message || e));
+      }
+    }
+
+    async function testTravaNoraGasConnection() {
+      const msgEl = document.getElementById('tn-admin-msg');
+      const badge = document.getElementById('tn-admin-status-badge');
+      const url = (document.getElementById('tn-gas-url-input')?.value || travaNoraAdminSecrets.gasWebhookUrl || '').trim();
+      if (!url) {
+        alert('Please paste the TravaNora Google Apps Script Web App URL first.');
+        return;
+      }
+      if (msgEl) { msgEl.style.color = '#64748b'; msgEl.textContent = 'Testing connection...'; }
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.status === 'online') {
+          if (badge) {
+            badge.textContent = `● Online (${data.version || 'v5.0'})`;
+            badge.style.background = 'rgba(21,128,61,0.14)';
+            badge.style.color = '#15803d';
+          }
+          if (msgEl) {
+            msgEl.style.color = '#15803d';
+            msgEl.textContent = `✓ Connected to ${data.brand || 'TravaNora'} • Folder: "${data.folderName || 'TravaNora Travel Costings'}"${data.secretProtected ? ' • Secret Lock ON' : ''}`;
+          }
+        } else {
+          throw new Error('Unexpected response from Web App');
+        }
+      } catch (e) {
+        if (badge) {
+          badge.textContent = '✕ Connection Failed';
+          badge.style.background = 'rgba(220,38,38,0.12)';
+          badge.style.color = '#dc2626';
+        }
+        if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'Failed: ' + (e.message || e); }
+      }
+    }
+
+    async function ensureTravaNoraMasterIndex() {
+      const msgEl = document.getElementById('tn-admin-msg');
+      const url = (document.getElementById('tn-gas-url-input')?.value || travaNoraAdminSecrets.gasWebhookUrl || '').trim();
+      const secret = (document.getElementById('tn-secret-input')?.value || travaNoraAdminSecrets.secretToken || '').trim();
+      const folderName = (document.getElementById('tn-folder-input')?.value || 'TravaNora Travel Costings').trim();
+      if (!url) {
+        alert('Please paste and save the TravaNora Apps Script Web App URL first.');
+        return;
+      }
+      if (msgEl) { msgEl.style.color = '#64748b'; msgEl.textContent = 'Creating / locating Master Index Sheet...'; }
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'get_master_index',
+            folderName,
+            secret
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.success || !data.masterIndexUrl) {
+          throw new Error(data?.error || 'Could not create Master Index Sheet.');
+        }
+        await db.collection('slw_settings').doc('travanora_config').set({
+          masterIndexUrl: data.masterIndexUrl,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser || 'admin'
+        }, { merge: true });
+        if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = '✓ Master Costing Index Sheet ready!'; }
+        window.open(data.masterIndexUrl, '_blank');
+      } catch (e) {
+        if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'Error: ' + (e.message || e); }
+        alert('Master Index Sheet error: ' + (e.message || e));
+      }
+    }
 
     let ecoTunnelUrls = { flowbotUrl: '', videoEditorUrl: '' };
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v79';
+const CACHE_NAME = 'bp-tools-v80';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -11,18 +11,19 @@ const ASSETS_TO_CACHE = [
   './js/booking_confirmation_importer.js?v=1.0',
   './js/booking_confirmation_app.js?v=3.3',
   './slw_learning_engine.js?v=1.2',
-  './slw_excel_generator.js?v=49',
+  './slw_excel_generator.js?v=50',
   './js/costing/costing_state.js?v=45',
   './js/costing/costing_master_db.js?v=47',
   './js/costing/costing_ui.js?v=47',
   './js/costing/costing_itinerary_sync.js?v=50',
   './js/costing/costing_calculator.js?v=46',
   './js/costing/costing_presets.js?v=46',
-  './js/costing/costing_inq_hub.js?v=54',
-  './js/costing/costing_sheets.js?v=52',
-  './js/costing/costing_sheet_pull.js?v=1',
-  './js/costing/costing_options.js?v=46',
-  './js/costing/costing_init.js?v=45',
+  './js/costing/costing_workspace.js?v=1',
+  './js/costing/costing_inq_hub.js?v=55',
+  './js/costing/costing_sheets.js?v=54',
+  './js/costing/costing_sheet_pull.js?v=2',
+  './js/costing/costing_options.js?v=47',
+  './js/costing/costing_init.js?v=46',
   './Domarco_Itinerary.html',
   './Evago_Smart_Itinerary.html',
   './archives/Itinerary_Builder_App New.html',

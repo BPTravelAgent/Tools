@@ -25,6 +25,13 @@
         } catch(e) {
             console.warn("initInqQuotationHub error:", e);
         }
+        try {
+            if (typeof window.initTravaNoraHubAccess === 'function') {
+                await window.initTravaNoraHubAccess();
+            }
+        } catch(e) {
+            console.warn("initTravaNoraHubAccess error:", e);
+        }
         renderAll();
         if (typeof renderCostingOptionsUI === 'function') {
             renderCostingOptionsUI();

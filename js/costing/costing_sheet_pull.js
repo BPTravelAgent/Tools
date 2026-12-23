@@ -1193,16 +1193,30 @@
         };
         docData.sizeBytes = new Blob([JSON.stringify(docData)]).size;
 
-        // 2. Save to LocalStorage & Sheet Registry
-        const docPrefix = (typeof SLW_INQ_DOC_PREFIX !== 'undefined') ? SLW_INQ_DOC_PREFIX : 'SLW_INQ_DOC_';
+        // 2. Save to LocalStorage & Sheet Registry (workspace-isolated)
+        const targetWs = commitOptions.workspace || (typeof window.getLoadedOrActiveInqWorkspace === 'function' ? window.getLoadedOrActiveInqWorkspace() : 'slw');
+        const cfg = (typeof window.getInqHubConfig === 'function')
+            ? window.getInqHubConfig(targetWs)
+            : { id: 'slw', collection: 'slw_quotations', indexDoc: 'quotation_index', docPrefix: 'SLW_INQ_DOC_', indexStorageKey: 'SLW_INQ_QUOTATION_INDEX', legacyIndexStorageKey: 'slw_quotation_index' };
+
+        const docPrefix = cfg.docPrefix;
         localStorage.setItem(docPrefix + inqKey, JSON.stringify(docData));
-        rememberGoogleSheetUrl(inqKey, '', docData.googleSheetUrl, docData.googleSheetSyncState);
+        rememberGoogleSheetUrl(inqKey, '', docData.googleSheetUrl, docData.googleSheetSyncState, cfg.id);
 
         // 3. Update Quotation Index
-        const indexStorageKey = (typeof SLW_INQ_INDEX_STORAGE_KEY !== 'undefined') ? SLW_INQ_INDEX_STORAGE_KEY : 'SLW_INQ_QUOTATION_INDEX';
-        if (typeof inqQuotationIndex !== 'undefined' && Array.isArray(inqQuotationIndex)) {
+        const indexStorageKey = cfg.indexStorageKey;
+        let workingIndex = (typeof inqQuotationIndex !== 'undefined' && Array.isArray(inqQuotationIndex) && (window.activeInqHubWorkspace || 'slw') === cfg.id)
+            ? inqQuotationIndex
+            : [];
+        if (workingIndex.length === 0) {
+            try {
+                const rawIdx = localStorage.getItem(indexStorageKey);
+                if (rawIdx) workingIndex = JSON.parse(rawIdx) || [];
+            } catch (e) {}
+        }
+        if (Array.isArray(workingIndex)) {
             const variantSet = new Set(normalizeSheetInqVariants(inqKey));
-            inqQuotationIndex.forEach(item => {
+            workingIndex.forEach(item => {
                 if (item && normalizeSheetInqVariants(item.inq).some(v => variantSet.has(v))) {
                     item.rates = docData.rates;
                     item.cities = docData.cities;
@@ -1219,17 +1233,18 @@
                     }));
                 }
             });
-            localStorage.setItem(indexStorageKey, JSON.stringify(inqQuotationIndex));
+            localStorage.setItem(indexStorageKey, JSON.stringify(workingIndex));
+            if (cfg.legacyIndexStorageKey) localStorage.setItem(cfg.legacyIndexStorageKey, JSON.stringify(workingIndex));
         }
 
         // 4. Sync to Firebase Cloud
         if (typeof db !== 'undefined' && db) {
             try {
                 const cloudDocId = docData.inq || inqKey;
-                await db.collection('slw_quotations').doc(cloudDocId).set(docData, { merge: true });
-                if (typeof inqQuotationIndex !== 'undefined' && Array.isArray(inqQuotationIndex)) {
-                    await db.collection('slw_settings').doc('quotation_index').set({
-                        items: inqQuotationIndex,
+                await db.collection(cfg.collection).doc(cloudDocId).set(docData, { merge: true });
+                if (Array.isArray(workingIndex) && workingIndex.length > 0) {
+                    await db.collection('slw_settings').doc(cfg.indexDoc).set({
+                        items: workingIndex,
                         updatedAt: nowIso
                     }, { merge: true });
                 }
@@ -1309,7 +1324,7 @@
     /**
      * Render Interactive Diff Preview & Self-Learning Modal
      */
-    function showSheetPullReviewModal(inqKey, docData, sheetUrl, parsedResults) {
+    function showSheetPullReviewModal(inqKey, docData, sheetUrl, parsedResults, targetWs = 'slw') {
         const old = document.getElementById('slwSheetPullReviewModal');
         if (old) old.remove();
 
@@ -1445,7 +1460,8 @@
                     learnText,
                     learnOrder,
                     updateMasterPrices,
-                    loadIntoEditor: andLoadEditor
+                    loadIntoEditor: andLoadEditor,
+                    workspace: targetWs
                 });
                 overlay.remove();
             } catch (err) {
@@ -1466,24 +1482,27 @@
     /**
      * Public Trigger: Read Google Sheet edits and open Review & Self-Learning Modal
      */
-    async function pullChangesFromGoogleSheet(inqKey = null, btnEl = null) {
+    async function pullChangesFromGoogleSheet(inqKey = null, btnEl = null, explicitWs = null) {
         const resolvedInq = (inqKey || (typeof activeLoadedInqKey !== 'undefined' ? activeLoadedInqKey : '') || document.getElementById('quickDetailsInqInput')?.value || '').trim();
         if (!resolvedInq) {
             showNotification('⚠️ Please load or save an INQ quotation first before pulling from Google Sheets.', true);
             return;
         }
+        const resolvedWs = explicitWs || ((inqKey && typeof activeLoadedInqKey !== 'undefined' && inqKey === activeLoadedInqKey && window.activeLoadedInqWorkspace) ? window.activeLoadedInqWorkspace : (inqKey ? (window.activeInqHubWorkspace || 'slw') : (typeof window.getLoadedOrActiveInqWorkspace === 'function' ? window.getLoadedOrActiveInqWorkspace() : 'slw')));
+        const cfg = (typeof window.getInqHubConfig === 'function')
+            ? window.getInqHubConfig(resolvedWs)
+            : { id: 'slw', shortLabel: 'BP Travel', collection: 'slw_quotations', docPrefix: 'SLW_INQ_DOC_', folderName: 'BP Travel Costings', filePrefix: '', secretToken: '' };
 
         setSheetButtonBusy(btnEl, true, 'Reading...');
         try {
-            let docData = findLocalInqDocAnyVariant(resolvedInq);
+            let docData = findLocalInqDocAnyVariant(resolvedInq, cfg.id);
             if (!docData && typeof db !== 'undefined' && db) {
                 for (const v of normalizeSheetInqVariants(resolvedInq)) {
-                    const snap = await db.collection('slw_quotations').doc(v).get();
+                    const snap = await db.collection(cfg.collection).doc(v).get();
                     if (snap.exists) {
                         docData = snap.data();
                         try {
-                            const docPrefix = (typeof SLW_INQ_DOC_PREFIX !== 'undefined') ? SLW_INQ_DOC_PREFIX : 'SLW_INQ_DOC_';
-                            localStorage.setItem(docPrefix + v, JSON.stringify(docData));
+                            localStorage.setItem(cfg.docPrefix + v, JSON.stringify(docData));
                         } catch (e) {}
                         break;
                     }
@@ -1491,21 +1510,24 @@
             }
 
             if (!docData) {
-                showNotification(`⚠️ Saved quotation [${resolvedInq}] not found. Save the quotation first!`, true);
+                showNotification(`⚠️ Saved quotation [${resolvedInq}] not found in ${cfg.shortLabel} Hub. Save the quotation first!`, true);
                 return;
             }
 
             const payloadForName = buildHubDocCostingPayload(docData, resolvedInq);
-            const expectedFileName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
+            const expectedRawName = (window.SlwExcelGenerator && typeof window.SlwExcelGenerator.buildCostingDocFilename === 'function')
                 ? window.SlwExcelGenerator.buildCostingDocFilename(payloadForName)
                 : '';
-            let sheetUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(resolvedInq, expectedFileName);
+            const expectedFileName = (cfg.filePrefix && expectedRawName && !expectedRawName.toLowerCase().startsWith(cfg.filePrefix.trim().toLowerCase()))
+                ? (cfg.filePrefix + expectedRawName)
+                : expectedRawName;
+            let sheetUrl = docData.googleSheetUrl || findExistingGoogleSheetUrl(resolvedInq, expectedFileName, cfg.id);
             if (!sheetUrl) {
-                sheetUrl = await lookupGoogleSheetUrlFromCloud(resolvedInq);
+                sheetUrl = await lookupGoogleSheetUrlFromCloud(resolvedInq, cfg.id);
             }
 
-            const webhookUrl = getGoogleSheetsWebhookUrl();
-            showNotification(`📥 Reading manual edits from Google Sheet (${resolvedInq})...`, false, 8000);
+            const webhookUrl = getGoogleSheetsWebhookUrl(cfg.id);
+            showNotification(`📥 Reading manual edits from ${cfg.shortLabel} Google Sheet (${resolvedInq})...`, false, 8000);
 
             const response = await fetch(webhookUrl, {
                 method: 'POST',
@@ -1515,7 +1537,8 @@
                     sheetUrl: sheetUrl ? stripSheetUrlHash(sheetUrl) : null,
                     inq: resolvedInq,
                     fileName: expectedFileName || null,
-                    folderName: 'BP Travel Costings'
+                    folderName: cfg.folderName,
+                    secret: cfg.secretToken || null
                 })
             });
 
@@ -1545,7 +1568,7 @@
                     pricingSummary: docData.pricingSummary || {}
                 }];
 
-            const syncState = findExistingGoogleSheetSyncState(resolvedInq, docData);
+            const syncState = findExistingGoogleSheetSyncState(resolvedInq, docData, cfg.id);
             const parsedResults = [];
 
             pkgsList.forEach((pkg, idx) => {
@@ -1560,7 +1583,7 @@
                 throw new Error('No matching option tabs found inside Google Sheet.');
             }
 
-            showSheetPullReviewModal(resolvedInq, docData, data.sheetUrl || sheetUrl, parsedResults);
+            showSheetPullReviewModal(resolvedInq, docData, data.sheetUrl || sheetUrl, parsedResults, cfg.id);
         } catch (err) {
             console.error('Pull from Google Sheet error:', err);
             showNotification('⚠️ Pull from Sheet error: ' + err.message, true, 8000);
