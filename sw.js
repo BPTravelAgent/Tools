@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v81';
+const CACHE_NAME = 'bp-tools-v82';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -33,7 +33,7 @@ const ASSETS_TO_CACHE = [
   './team_chat.css',
   './team_chat.js',
   './auth_security.js',
-  './js/cloud_vault_radar.js?v=1.0',
+  './js/cloud_vault_radar.js?v=1.1',
   './cloud_radar.html'
 ];
 

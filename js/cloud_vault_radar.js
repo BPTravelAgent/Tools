@@ -572,69 +572,85 @@
     }, 1000);
   }
 
+  const REAL_FIRESTORE_COLS = [
+    "bp_chat_presence",
+    "bp_team_chat",
+    "slw_activity_logs",
+    "slw_confirmations",
+    "slw_credentials",
+    "slw_itinerary_presets",
+    "slw_quotations",
+    "slw_settings",
+    "slw_user_status",
+    "slw_visa_verification_logs"
+  ];
+
   async function probeRdapBrowser(domain) {
     const clean = String(domain || "").trim().toLowerCase().replace(/^www\./, "");
     if (!clean || !clean.includes(".")) return { ok: false, error: "Invalid domain" };
+    const urls = clean.endsWith(".com")
+      ? [`https://rdap.verisign.com/com/v1/domain/${encodeURIComponent(clean)}`, `https://rdap.org/domain/${encodeURIComponent(clean)}`]
+      : [`https://rdap.org/domain/${encodeURIComponent(clean)}`];
+    let lastErr = "Unreachable";
+    for (const url of urls) {
+      try {
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(t);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const events = Array.isArray(data?.events) ? data.events : [];
+        const exp = events.find(e => /expir/i.test(e.eventAction || ""));
+        let registrar = "";
+        for (const ent of (data?.entities || [])) {
+          if (Array.isArray(ent.roles) && ent.roles.includes("registrar")) {
+            const vcard = ent?.vcardArray?.[1];
+            const fn = Array.isArray(vcard) ? vcard.find(x => x[0] === "fn") : null;
+            if (fn?.[3]) { registrar = String(fn[3]); break; }
+          }
+        }
+        return { ok: true, domain: clean, expiryDate: exp?.eventDate ? String(exp.eventDate).slice(0, 10) : "", registrar };
+      } catch (e) {
+        lastErr = e.message;
+      }
+    }
+    return { ok: false, domain: clean, error: lastErr };
+  }
+
+  async function probeGitHubStorage(username) {
+    const u = String(username || "").trim();
+    if (!u || /\s/.test(u)) return { ok: false, error: "Invalid GitHub user" };
     try {
       const controller = new AbortController();
       const t = setTimeout(() => controller.abort(), 7000);
-      const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(clean)}`, { signal: controller.signal });
+      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}/repos?per_page=100`, { signal: controller.signal });
       clearTimeout(t);
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      const events = Array.isArray(data?.events) ? data.events : [];
-      const exp = events.find(e => /expir/i.test(e.eventAction || ""));
-      let registrar = "";
-      for (const ent of (data?.entities || [])) {
-        if (Array.isArray(ent.roles) && ent.roles.includes("registrar")) {
-          const vcard = ent?.vcardArray?.[1];
-          const fn = Array.isArray(vcard) ? vcard.find(x => x[0] === "fn") : null;
-          if (fn?.[3]) { registrar = String(fn[3]); break; }
-        }
-      }
-      return { ok: true, domain: clean, expiryDate: exp?.eventDate ? String(exp.eventDate).slice(0, 10) : "", registrar };
+      const repos = await res.json();
+      if (!Array.isArray(repos)) throw new Error("Unexpected response");
+      const totalKB = repos.reduce((sum, r) => sum + (Number(r.size) || 0), 0);
+      const totalMB = Number((totalKB / 1024).toFixed(2));
+      const latestPush = repos.map(r => r.pushed_at).filter(Boolean).sort().pop() || "";
+      return {
+        ok: true,
+        username: u,
+        repoCount: repos.length,
+        totalMB,
+        latestPush: latestPush ? latestPush.slice(0, 10) : "",
+        repos: repos.map(r => r.name).slice(0, 6)
+      };
     } catch (e) {
-      return { ok: false, domain: clean, error: e.message };
+      return { ok: false, username: u, error: e.message };
     }
   }
 
-  async function runLiveDomainProbes() {
-    state.busy = true;
-    setStatus("Checking live domain RDAP expiration dates...", "info");
-    render();
-    let okCount = 0;
-    const nowIso = new Date().toISOString();
-    await Promise.all(state.assets.map(async (a) => {
-      if (!a.rdapDomain) return;
-      const rdap = await probeRdapBrowser(a.rdapDomain);
-      a.liveStatus = { ...(a.liveStatus || {}), checkedAt: nowIso, rdap };
-      if (rdap.ok) {
-        okCount++;
-        if (rdap.expiryDate && a.autoSyncExpiry !== false) a.expiryDate = rdap.expiryDate;
-        if (rdap.registrar && (!a.provider || /registrar/i.test(a.provider))) a.provider = rdap.registrar;
-      }
-    }));
-    state.lastProbeAt = nowIso;
-    await persistToCloudAndLocal();
-    state.busy = false;
-    setStatus(`✓ Live RDAP check finished (${okCount} domain(s) verified)! Note: SSL certs check automatically in 07_Main_Dashboard.`, "ok");
-    render();
-  }
-
-  async function scanFirestoreUsage() {
-    if (!state.db) {
-      setStatus("Firebase not connected.", "err");
-      render();
-      return;
-    }
-    state.busy = true;
-    setStatus("Scanning Firestore collections (read-only) for real document count & storage estimate...", "info");
-    render();
-    const cols = ["slw_credentials", "slw_settings", "slw_user_status", "slw_activity_logs", "slw_visa_verification_logs", "slw_chat_messages", "slw_master_db", "master_db", "tour_costings"];
+  async function scanFirestoreInternal() {
+    if (!state.db) return null;
     let totalDocs = 0;
     let totalBytes = 0;
     const breakdown = [];
-    for (const c of cols) {
+    for (const c of REAL_FIRESTORE_COLS) {
       try {
         const snap = await state.db.collection(c).limit(500).get();
         let bytes = 0;
@@ -644,20 +660,81 @@
         if (snap.size > 0) {
           totalDocs += snap.size;
           totalBytes += bytes;
-          breakdown.push(`${c}: ${snap.size}${snap.size === 500 ? "+" : ""} docs (${(bytes / 1024).toFixed(1)} KB)`);
+          breakdown.push(`${c}: ${snap.size}${snap.size === 500 ? "+" : ""} (${(bytes / 1024).toFixed(1)} KB)`);
         }
       } catch {}
     }
     const mbEst = Number((totalBytes / (1024 * 1024)).toFixed(3));
-    state.firestoreStats = { totalDocs, totalKB: Number((totalBytes / 1024).toFixed(1)), mbEst, breakdown, scannedAt: new Date().toISOString() };
+    const stats = { totalDocs, totalKB: Number((totalBytes / 1024).toFixed(1)), mbEst, breakdown, scannedAt: new Date().toISOString() };
+    state.firestoreStats = stats;
     const fbAsset = state.assets.find(a => a.id === "fb-slw-portal");
     if (fbAsset) {
-      fbAsset.storageUsedMB = Math.max(fbAsset.storageUsedMB || 0, mbEst);
-      fbAsset.notes = `Live scan (${new Date().toLocaleDateString()}): ${totalDocs} docs ≈ ${state.firestoreStats.totalKB} KB sampled | ${breakdown.slice(0, 4).join(", ")}`;
+      fbAsset.storageUsedMB = mbEst;
+      fbAsset.notes = `Live Firestore scan (${new Date().toLocaleDateString()}): ${totalDocs} docs ≈ ${stats.totalKB} KB | ${breakdown.slice(0, 5).join(", ")}`;
     }
+    return stats;
+  }
+
+  async function runLiveAllSync({ silent = false } = {}) {
+    if (state.busy) return;
+    state.busy = true;
+    if (!silent) {
+      setStatus("Syncing live Domain RDAP expiry, GitHub repo storage & Firestore usage...", "info");
+      render();
+    }
+    const nowIso = new Date().toISOString();
+    let rdapOk = 0;
+    let ghOk = 0;
+
+    await Promise.all([
+      ...state.assets.map(async (a) => {
+        if (a.rdapDomain) {
+          const rdap = await probeRdapBrowser(a.rdapDomain);
+          a.liveStatus = { ...(a.liveStatus || {}), checkedAt: nowIso, rdap };
+          if (rdap.ok) {
+            rdapOk++;
+            if (rdap.expiryDate && a.autoSyncExpiry !== false) a.expiryDate = rdap.expiryDate;
+            if (rdap.registrar && (!a.provider || /registrar|reference/i.test(a.provider))) a.provider = rdap.registrar;
+          }
+        }
+        if (a.category === "hosting" && /github/i.test(a.provider || "") && a.accountHint) {
+          const gh = await probeGitHubStorage(a.accountHint);
+          if (gh.ok) {
+            ghOk++;
+            a.storageUsedMB = gh.totalMB;
+            a.liveStatus = { ...(a.liveStatus || {}), checkedAt: nowIso, github: gh };
+            a.notes = `Live GitHub public API (${new Date().toLocaleDateString()}): ${gh.repoCount} public repo(s), ${gh.totalMB} MB • Last push: ${gh.latestPush || "—"} (private repos excluded)`;
+          }
+        }
+      }),
+      scanFirestoreInternal()
+    ]);
+
+    state.lastProbeAt = nowIso;
     await persistToCloudAndLocal();
     state.busy = false;
-    setStatus(`✓ Firestore scan complete: ${totalDocs} docs (~${state.firestoreStats.totalKB} KB sampled from core collections).`, "ok");
+    const fbTxt = state.firestoreStats ? ` • Firestore: ${state.firestoreStats.totalDocs} docs (${state.firestoreStats.totalKB} KB)` : "";
+    setStatus(`✓ Live sync complete! ${rdapOk} domain(s) RDAP • ${ghOk} GitHub account(s)${fbTxt}. (Supabase DB / Google Drive require private keys, so update those manually via Console links.)`, "ok");
+    render();
+  }
+
+  async function runLiveDomainProbes() {
+    return runLiveAllSync({ silent: false });
+  }
+
+  async function scanFirestoreUsage() {
+    if (!state.db) {
+      setStatus("Firebase not connected.", "err");
+      render();
+      return;
+    }
+    state.busy = true;
+    setStatus("Scanning all 10 real Firestore collections (read-only)...", "info");
+    render();
+    await scanFirestoreInternal();
+    await persistToCloudAndLocal();
+    state.busy = false;
+    setStatus(`✓ Firestore scan complete: ${state.firestoreStats.totalDocs} docs (~${state.firestoreStats.totalKB} KB across ${state.firestoreStats.breakdown.length} active collections).`, "ok");
     render();
   }
 
@@ -676,7 +753,7 @@
       cloudRadar: { schema: SCHEMA_VERSION, assets: state.assets },
       collections: {}
     };
-    const targets = ["slw_settings", "slw_credentials", "slw_user_status", "slw_activity_logs", "slw_visa_verification_logs", "slw_master_db"];
+    const targets = REAL_FIRESTORE_COLS;
     for (const col of targets) {
       try {
         const snap = await state.db.collection(col).get();
@@ -894,7 +971,7 @@
               </div>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-              <button class="cvr-btn cvr-btn-blue" id="cvr-act-rdap" ${state.busy ? "disabled" : ""}><i class="fas fa-sync-alt"></i> Check Live RDAP</button>
+              <button class="cvr-btn cvr-btn-blue" id="cvr-act-rdap" ${state.busy ? "disabled" : ""}><i class="fas fa-sync-alt"></i> ${state.busy ? "Syncing..." : "Sync All Live Data"}</button>
               <button class="cvr-btn cvr-btn-amber" id="cvr-act-fbscan" ${state.busy ? "disabled" : ""}><i class="fas fa-database"></i> Scan Firestore</button>
               <button class="cvr-btn cvr-btn-green" id="cvr-act-fbbackup" ${state.busy ? "disabled" : ""}><i class="fas fa-cloud-download-alt"></i> Backup Firestore JSON</button>
               <button class="cvr-btn cvr-btn-purple" id="cvr-act-add"><i class="fas fa-plus"></i> Add Asset</button>
@@ -968,8 +1045,10 @@
                       <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:#334155">${esc(a.accountHint || "—")}</div>
                       ${a.recoveryHint ? `<div style="font-size:0.71rem;color:#64748b">Rec: ${esc(a.recoveryHint)}</div>` : ""}
                       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">
-                        ${rdap?.ok ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700">RDAP: ${esc(rdap.expiryDate || "OK")}</span>` : ""}
-                        ${ssl?.ok ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700">SSL: ${ssl.daysLeft}d</span>` : ""}
+                        ${rdap?.ok ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700">AUTO RDAP: ${esc(rdap.expiryDate || "OK")}</span>` : ""}
+                        ${ssl?.ok ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:${ssl.daysLeft <= 21 ? "#fee2e2" : "#dcfce7"};color:${ssl.daysLeft <= 21 ? "#dc2626" : "#15803d"};font-weight:700">SSL: ${ssl.daysLeft}d</span>` : ""}
+                        ${a.liveStatus?.github?.ok ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:#ccfbf1;color:#0f766e;font-weight:700">AUTO GH: ${a.liveStatus.github.repoCount} repos • ${a.liveStatus.github.totalMB} MB</span>` : ""}
+                        ${(!a.rdapDomain && a.id !== "fb-slw-portal" && !a.liveStatus?.github?.ok && a.id !== "backup-local-projects") ? `<span style="font-size:0.66rem;padding:1px 6px;border-radius:999px;background:#f1f5f9;color:#64748b;font-weight:600" title="Private cloud quota cannot be read safely from browser without secret API keys">Manual / OAuth</span>` : ""}
                       </div>
                     </td>
                     <td>
@@ -1143,6 +1222,19 @@
 
     render();
 
+    let autoTriggered = false;
+    function maybeAutoSync() {
+      if (autoTriggered || state.busy) return;
+      const lastMs = state.lastProbeAt ? new Date(state.lastProbeAt).getTime() : 0;
+      const stale = !lastMs || (Date.now() - lastMs) > 6 * 3600 * 1000;
+      const hasMissingDates = state.assets.some(a => a.rdapDomain && !a.expiryDate);
+      const hasMissingGh = state.assets.some(a => a.category === "hosting" && /github/i.test(a.provider || "") && !a.storageUsedMB);
+      if (stale || hasMissingDates || hasMissingGh) {
+        autoTriggered = true;
+        runLiveAllSync({ silent: false });
+      }
+    }
+
     if (state.db) {
       state.db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC).onSnapshot((doc) => {
         if (doc.exists) {
@@ -1154,14 +1246,17 @@
             saveLocalCache();
             checkAndNotifyUrgent();
             render();
+            maybeAutoSync();
           }
         } else {
-          // Seed initial Firestore doc once for admin convenience
-          persistToCloudAndLocal();
+          persistToCloudAndLocal().then(() => maybeAutoSync());
         }
       }, (err) => {
         console.warn("Cloud Radar Firestore listen warning:", err);
+        maybeAutoSync();
       });
+    } else {
+      maybeAutoSync();
     }
   }
 
