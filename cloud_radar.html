@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Cloud Vault &amp; Expiry Radar — BP Travel Tools</title>
+  <link rel="icon" type="image/png" href="Dp/Image.png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'Inter', sans-serif; background: #f1f5f9; color: #1e293b; }
+    .topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04); flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f09819; font-weight: 800; font-size: 1.2rem; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #54b732; }
+    .nav-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem; }
+    .nav-btn:hover { background: #e2e8f0; }
+    .wrap { max-width: 1380px; margin: 24px auto; padding: 0 20px 40px; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="admin_dashboard.html">
+      <img src="Dp/Image.png" alt="BP Travel Tools">
+      <span>CLOUD VAULT &amp; EXPIRY RADAR</span>
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="nav-btn" href="admin_dashboard.html"><i class="fas fa-user-shield"></i> Admin Dashboard</a>
+      <a class="nav-btn" href="index.html"><i class="fas fa-home"></i> Home Portal</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="cloud-radar-full-root">
+      <div style="padding:40px;text-align:center;color:#64748b">Loading Cloud Vault &amp; Expiry Radar...</div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase_init.js?v=3.0"></script>
+  <script src="js/cloud_vault_radar.js?v=1.0"></script>
+  <script>
+    (window.bpAuthReady || Promise.resolve(null)).then((authUser) => {
+      const verifiedUser = authUser ? window.bpEmailToUsername(authUser.email) : null;
+      if (verifiedUser !== 'admin') {
+        document.getElementById('cloud-radar-full-root').innerHTML =
+          '<div style="background:#fff;border:1px solid #fecaca;border-radius:12px;padding:40px;text-align:center"><h2>Access Denied</h2><p>Admin login required to access Cloud Vault &amp; Expiry Radar.</p><a class="nav-btn" href="index.html">Back to Login</a></div>';
+        return;
+      }
+      window.BPCloudVaultRadar.init({
+        containerId: 'cloud-radar-full-root',
+        firestoreDb: typeof db !== 'undefined' ? db : null,
+        mode: 'full'
+      });
+    });
+  </script>
+</body>
+
+</html>

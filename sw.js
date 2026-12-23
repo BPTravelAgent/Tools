@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v80';
+const CACHE_NAME = 'bp-tools-v81';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -32,7 +32,9 @@ const ASSETS_TO_CACHE = [
   './Dp/Image.png',
   './team_chat.css',
   './team_chat.js',
-  './auth_security.js'
+  './auth_security.js',
+  './js/cloud_vault_radar.js?v=1.0',
+  './cloud_radar.html'
 ];
 
 // Install event: cache basic assets

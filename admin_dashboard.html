@@ -330,7 +330,11 @@
   <div class="dashboard-container">
     <div class="admin-header">
       <h2><i class="fas fa-user-shield"></i> Admin Monitoring Dashboard</h2>
-      <span style="color:var(--text2); font-size:0.9rem;">Real-time Activity Tracker</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a href="#cloud-vault-radar-section" style="background:#0f172a; color:#fff; text-decoration:none; padding:7px 13px; border-radius:7px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-cloud"></i> Cloud &amp; Expiry Radar</a>
+        <a href="cloud_radar.html" target="_blank" style="background:#0284c7; color:#fff; text-decoration:none; padding:7px 13px; border-radius:7px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-external-link-alt"></i> Full Radar View</a>
+        <span style="color:var(--text2); font-size:0.9rem;">Real-time Activity Tracker</span>
+      </div>
     </div>
     <div class="admin-grid">
       <div class="admin-card">
@@ -492,6 +496,20 @@
           <button onclick="saveHubTunnelUrls()" style="background:var(--green); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;"><i class="fas fa-save"></i> Save Online URLs</button>
           <button onclick="clearHubTunnelUrls()" style="background:var(--surface2); border:1px solid var(--border); padding:8px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;">Use Localhost</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Cloud Storage, Accounts, Domains & Expiry Radar (All 7 Projects) -->
+    <div id="cloud-vault-radar-section" class="admin-card" style="margin-top: 30px; border: 2px solid rgba(2, 132, 199, 0.28);">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px; color:#0369a1;">
+          <i class="fas fa-shield-alt"></i> Cloud Storage, Accounts, Domains &amp; Expiry Radar
+        </h3>
+        <span style="font-size:0.78rem; color:var(--text2);">Real-time countdowns • 2-way JSON sync with 07_Main_Dashboard • Zero raw passwords stored</span>
+      </div>
+      <div id="bp-cloud-radar-root">
+        <div style="padding:20px; text-align:center; color:var(--text2);">Loading Cloud Vault &amp; Expiry Radar...</div>
       </div>
     </div>
 
@@ -717,6 +735,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase_init.js?v=3.0"></script>
   <script src="auth_security.js?v=1.0"></script>
+  <script src="js/cloud_vault_radar.js?v=1.0"></script>
   <script src="team_chat.js?v=3.6"></script>
 
   <script>
@@ -1194,6 +1213,15 @@
         // Refresh timestamps every minute
         setInterval(renderStatuses, 60000);
         refreshEcosystemMonitor();
+
+        // Initialize Cloud Storage, Accounts, Domains & Expiry Radar (Admin-only)
+        if (window.BPCloudVaultRadar) {
+          window.BPCloudVaultRadar.init({
+            containerId: 'bp-cloud-radar-root',
+            firestoreDb: db,
+            mode: 'embedded'
+          });
+        }
       }
     });
 
