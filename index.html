@@ -2586,6 +2586,59 @@
 
   <script>
     /* ═══════════════════════════════════════════
+       SELF-HEALING FIREBASE FALLBACK (if firebase_init.js fails over spotty network/cache)
+       ═══════════════════════════════════════════ */
+    (function ensureFirebaseInit() {
+      if (typeof window.bpUsernameToEmail !== 'function') {
+        window.bpUsernameToEmail = function (username) {
+          const u = String(username || '').trim().toLowerCase();
+          if (!u) return '';
+          return u.includes('@') ? u : (u + '@bptravelagent.local');
+        };
+      }
+      if (typeof window.bpEmailToUsername !== 'function') {
+        window.bpEmailToUsername = function (email) {
+          const e = String(email || '').trim().toLowerCase();
+          if (!e) return '';
+          return e.endsWith('@bptravelagent.local') ? e.slice(0, -'@bptravelagent.local'.length) : e;
+        };
+      }
+      if ((typeof window.db === 'undefined' || typeof window.auth === 'undefined') && typeof firebase !== 'undefined') {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({
+              apiKey: "AIzaSyCpY9ZhcJaRcHOWhPWKBEigb7Tw2_qOYEM",
+              authDomain: "sun-leisure-world-portal.firebaseapp.com",
+              projectId: "sun-leisure-world-portal",
+              storageBucket: "sun-leisure-world-portal.firebasestorage.app",
+              messagingSenderId: "630137017192",
+              appId: "1:630137017192:web:f0dc5a77e74099ec6f7cdd"
+            });
+          }
+          window.db = firebase.firestore();
+          window.auth = typeof firebase.auth === 'function' ? firebase.auth() : null;
+        } catch (e) {
+          console.error('Fallback Firebase init error:', e);
+        }
+      }
+      if (!window.bpAuthReady) {
+        window.bpAuthReady = new Promise((resolve) => {
+          if (!window.auth) { resolve(null); return; }
+          let done = false;
+          const timer = setTimeout(() => { if (!done) { done = true; resolve(window.auth.currentUser || null); } }, 4500);
+          window.auth.onAuthStateChanged((u) => {
+            if (!done) { done = true; clearTimeout(timer); resolve(u); }
+          });
+        });
+      }
+      if (typeof window.slwLogActivity !== 'function') {
+        window.slwLogActivity = function () {};
+      }
+    })();
+    var db = window.db;
+    var auth = window.auth;
+
+    /* ═══════════════════════════════════════════
        USER PROFILES — Authenticated via Firebase Auth
        ═══════════════════════════════════════════ */
     const DEFAULT_USERS = {
@@ -2759,37 +2812,58 @@
 
     // Check Firebase Auth session on load
     window.addEventListener('DOMContentLoaded', async () => {
-      const authUser = auth ? await window.bpAuthReady : null;
-      if (authUser) {
-        const uname = window.bpEmailToUsername(authUser.email);
-        sessionStorage.setItem('slw_user_v3', uname);
-        startPortalRealtimeSync();
-        showMainApp(uname);
-        checkHubEcosystemStatus();
-      } else {
-        sessionStorage.removeItem('slw_user_v3');
-        localStorage.removeItem('slw_user_v3');
-        updateLoginScreenAvatar();
-        renderLoginQuickAccounts();
-      }
+      // Render Quick Select chips immediately so UI is responsive even before network finishes
+      updateLoginScreenAvatar();
+      renderLoginQuickAccounts();
       if (usernameInput) {
         usernameInput.addEventListener('input', updateLoginScreenAvatar);
         usernameInput.addEventListener('change', updateLoginScreenAvatar);
       }
       updateClock();
       setInterval(updateClock, 1000);
+
+      try {
+        const authObj = window.auth || (typeof auth !== 'undefined' ? auth : null);
+        const authUser = authObj ? await window.bpAuthReady : null;
+        if (authUser) {
+          const uname = window.bpEmailToUsername(authUser.email);
+          sessionStorage.setItem('slw_user_v3', uname);
+          startPortalRealtimeSync();
+          showMainApp(uname);
+          checkHubEcosystemStatus();
+        } else {
+          sessionStorage.removeItem('slw_user_v3');
+          localStorage.removeItem('slw_user_v3');
+          updateLoginScreenAvatar();
+          renderLoginQuickAccounts();
+        }
+      } catch (initErr) {
+        console.warn('Auth session check error:', initErr);
+      }
     });
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const user = usernameInput.value.trim().toLowerCase();
-      const pass = passwordInput.value;
-      const email = window.bpUsernameToEmail(user);
-
+      const loginBtn = document.getElementById('login-btn');
+      const origBtnHtml = loginBtn ? loginBtn.innerHTML : '';
       try {
-        const cred = await auth.signInWithEmailAndPassword(email, pass);
-        const signedUser = window.bpEmailToUsername(cred.user.email) || user;
+        const user = (usernameInput.value || '').trim().toLowerCase();
+        const pass = passwordInput.value || '';
+        const email = window.bpUsernameToEmail(user);
+        const authObj = window.auth || (typeof auth !== 'undefined' ? auth : null);
+
+        if (!authObj) {
+          throw { code: 'auth/sdk-unavailable', message: 'Firebase Auth could not load. Check internet connection and refresh.' };
+        }
+
+        if (loginBtn) {
+          loginBtn.disabled = true;
+          loginBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> &nbsp;Signing In...';
+        }
         loginError.classList.remove('show');
+
+        const cred = await authObj.signInWithEmailAndPassword(email, pass);
+        const signedUser = window.bpEmailToUsername(cred.user.email) || user;
 
         sessionStorage.setItem('slw_user_v3', signedUser);
         if (document.getElementById('remember-me').checked) {
@@ -2798,9 +2872,10 @@
           localStorage.removeItem('slw_user_v3');
         }
 
-        if (typeof db !== 'undefined') {
+        const dbObj = window.db || (typeof db !== 'undefined' ? db : null);
+        if (dbObj) {
           const existing = USERS[signedUser];
-          db.collection('slw_credentials').doc(signedUser).set({
+          dbObj.collection('slw_credentials').doc(signedUser).set({
             name: (existing && existing.name) || (signedUser.charAt(0).toUpperCase() + signedUser.slice(1)),
             role: signedUser === 'admin' ? 'admin' : ((existing && existing.role) || 'user')
           }, { merge: true }).catch(console.error);
@@ -2812,10 +2887,23 @@
         showToast('Welcome back, ' + ((USERS[signedUser] && USERS[signedUser].name) || signedUser) + '!', 'success');
         window.slwLogActivity('Logged In');
       } catch (err) {
-        console.warn('Firebase Auth login failed:', err && err.code);
+        console.warn('Firebase Auth login failed:', err && err.code, err);
+        let errMsg = 'Invalid username or password. (Use your portal username, e.g. admin)';
+        const code = (err && err.code) || '';
+        if (code === 'auth/network-request-failed' || code === 'auth/sdk-unavailable') {
+          errMsg = 'Network error connecting to server. Please check your internet / PdaNet connection.';
+        } else if (code === 'auth/too-many-requests') {
+          errMsg = 'Too many failed attempts. Please wait a minute and try again.';
+        }
+        loginError.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + errMsg;
         loginError.classList.add('show');
         passwordInput.value = '';
         passwordInput.focus();
+      } finally {
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = origBtnHtml || '<i class="fas fa-sign-in-alt"></i> &nbsp;Sign In';
+        }
       }
     });
 

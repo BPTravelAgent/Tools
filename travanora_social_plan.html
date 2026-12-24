@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -2954,6 +2954,38 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
   <script src="firebase_init.js?v=3.0"></script>
   <script>
     (function () {
+      if ((typeof window.db === 'undefined' || typeof window.auth === 'undefined') && typeof firebase !== 'undefined') {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({
+              apiKey: "AIzaSyCpY9ZhcJaRcHOWhPWKBEigb7Tw2_qOYEM",
+              authDomain: "sun-leisure-world-portal.firebaseapp.com",
+              projectId: "sun-leisure-world-portal",
+              storageBucket: "sun-leisure-world-portal.firebasestorage.app",
+              messagingSenderId: "630137017192",
+              appId: "1:630137017192:web:f0dc5a77e74099ec6f7cdd"
+            });
+          }
+          window.db = firebase.firestore();
+          window.auth = typeof firebase.auth === 'function' ? firebase.auth() : null;
+        } catch (e) {}
+      }
+      if (typeof window.bpEmailToUsername !== 'function') {
+        window.bpEmailToUsername = function (email) {
+          const e = String(email || '').trim().toLowerCase();
+          return e.endsWith('@bptravelagent.local') ? e.slice(0, -'@bptravelagent.local'.length) : e;
+        };
+      }
+      if (!window.bpAuthReady) {
+        window.bpAuthReady = new Promise((resolve) => {
+          if (!window.auth) { resolve(null); return; }
+          let done = false;
+          const t = setTimeout(() => { if (!done) { done = true; resolve(window.auth.currentUser || null); } }, 4500);
+          window.auth.onAuthStateChanged((u) => { if (!done) { done = true; clearTimeout(t); resolve(u); } });
+        });
+      }
+      var db = window.db;
+
       const gate = document.getElementById('social-auth-gate');
       const gateTitle = document.getElementById('social-gate-title');
       const gateMsg = document.getElementById('social-gate-msg');
