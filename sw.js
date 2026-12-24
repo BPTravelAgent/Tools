@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v84';
+const CACHE_NAME = 'bp-tools-v85';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -30,9 +30,15 @@ const ASSETS_TO_CACHE = [
   './archives/html2canvas.min.js',
   './archives/jspdf.umd.min.js',
   './Dp/Image.png',
+  './TravaNora/Logo.png',
+  './manifest.json',
+  './firebase_init.js?v=3.0',
   './team_chat.css',
+  './team_chat.css?v=3.6',
   './team_chat.js',
+  './team_chat.js?v=3.6',
   './auth_security.js',
+  './auth_security.js?v=1.0',
   './js/cloud_vault_radar.js?v=1.1',
   './cloud_radar.html',
   './travanora_social_plan.html'
@@ -66,28 +72,33 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event: Network-first strategy (bypass HTTP disk cache for same-origin app assets)
+// Fetch event: safe network-first strategy (never returns undefined -> no net::ERR_FAILED)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
-  const fetchPromise = reqUrl.origin === self.location.origin
-    ? fetch(event.request.url, { cache: 'no-cache', credentials: event.request.credentials })
-    : fetch(event.request);
-  event.respondWith(
-    fetchPromise
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.ok) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-        }
-        return networkResponse;
-      })
-      .catch(() => {
-        return caches.match(event.request);
-      })
-  );
+  if (!reqUrl.protocol.startsWith('http')) return;
+
+  event.respondWith((async () => {
+    try {
+      const networkResponse = await fetch(event.request);
+      if (networkResponse && networkResponse.ok && reqUrl.origin === self.location.origin) {
+        const responseClone = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseClone).catch(() => {});
+        });
+      }
+      return networkResponse;
+    } catch (err) {
+      // Offline or transient network failure -> try exact cache, then ignoreSearch cache
+      const cached = await caches.match(event.request) || await caches.match(event.request, { ignoreSearch: true });
+      if (cached) return cached;
+      if (event.request.mode === 'navigate') {
+        const fallback = await caches.match('./index.html');
+        if (fallback) return fallback;
+      }
+      return Response.error();
+    }
+  })());
 });
 
 // Notification click event: focus existing tab or open index.html
