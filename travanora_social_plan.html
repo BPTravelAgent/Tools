@@ -1,0 +1,2365 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravaNora 30-Day Social Media Plan — BP Travel Tools</title>
+  <link rel="icon" type="image/png" href="TravaNora/Logo.png">
+  <link rel="apple-touch-icon" href="TravaNora/Logo.png">
+  <style>
+    :root {
+      --bg: #07101c;
+      --bg-elev: #0d1a2c;
+      --card: #102036;
+      --card-hover: #142843;
+      --border: rgba(148, 179, 214, 0.16);
+      --border-strong: rgba(20, 184, 166, 0.45);
+      --text: #eef4fb;
+      --text-soft: #9bb1cc;
+      --text-muted: #6f86a3;
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --pink: #ec4899;
+      --pink-soft: rgba(236, 72, 153, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fbff;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(13, 148, 136, 0.5);
+      --text: #0f172a;
+      --text-soft: #475569;
+      --text-muted: #64748b;
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.1);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.09);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.09);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.09);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(20, 184, 166, 0.12), transparent 40%),
+        radial-gradient(circle at 92% 4%, rgba(245, 158, 11, 0.09), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 18px 64px; }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, rgba(16, 32, 54, 0.96), rgba(10, 42, 56, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    [data-theme="light"] .hero {
+      background: linear-gradient(135deg, #0b1e36, #0e4a56);
+      color: #eef6fc;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: -80px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, #14b8a6, #f59e0b);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; color: #06131f;
+      box-shadow: 0 8px 20px rgba(20, 184, 166, 0.35);
+      flex-shrink: 0;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .hero-sub { font-size: 13px; color: #b6cbe0; margin-top: 2px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text);
+      cursor: pointer; transition: 0.16s ease;
+    }
+    .btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .btn-primary { background: var(--teal); color: #041918; border-color: var(--teal); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-gold { background: var(--gold); color: #1b1200; border-color: var(--gold); }
+    .btn-hero {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; border-color: rgba(255, 255, 255, 0.2);
+    }
+    .btn-hero:hover { background: rgba(255, 255, 255, 0.18); border-color: #14b8a6; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: var(--red-soft); border-color: var(--red); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 15px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #a7c0da; font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: #fff; margin-top: 2px; line-height: 1.15; }
+    .kpi-note { font-size: 11.5px; color: #90d5cd; margin-top: 3px; }
+
+    .progress-wrap { background: rgba(255,255,255,0.12); height: 10px; border-radius: 99px; overflow: hidden; }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #14b8a6, #f59e0b);
+      border-radius: 99px; transition: width 0.35s ease;
+    }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: #c4d6e8; margin-top: 6px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 8px; border-radius: 14px;
+      margin-bottom: 18px;
+      position: sticky; top: 8px; z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px;
+      border: none; background: transparent;
+      color: var(--text-soft); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.16s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn:hover { background: var(--teal-soft); color: var(--text); }
+    .tab-btn.active { background: var(--teal); color: #051b1a; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Filters */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .search-input {
+      flex: 1; min-width: 220px;
+      padding: 9px 13px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+      font-size: 13px;
+    }
+    .search-input:focus { outline: none; border-color: var(--teal); }
+    .pill {
+      padding: 6px 12px; border-radius: 99px;
+      font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text-soft);
+      cursor: pointer; transition: 0.14s;
+    }
+    .pill:hover { border-color: var(--teal); color: var(--text); }
+    .pill.active { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-reel { background: var(--pink-soft); color: var(--pink); }
+    .b-grid { background: var(--blue-soft); color: var(--blue); }
+    .b-trust { background: var(--purple-soft); color: var(--purple); }
+    .b-event { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-done { background: var(--green-soft); color: var(--green); }
+    .b-week { background: var(--teal-soft); color: var(--teal); }
+    .b-plat { background: rgba(148, 163, 184, 0.12); color: var(--text-soft); font-size: 10.5px; }
+
+    /* Day Cards */
+    .week-heading {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 22px 0 10px; padding: 10px 14px;
+      background: linear-gradient(90deg, var(--teal-soft), transparent);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      font-weight: 800; font-size: 15px;
+    }
+    .week-heading small { font-size: 12px; font-weight: 500; color: var(--text-soft); }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .day-card:hover { border-color: rgba(20, 184, 166, 0.35); }
+    .day-card.completed { border-color: rgba(34, 197, 94, 0.45); }
+    .day-card.today { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+
+    .day-header {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-num {
+      width: 54px; height: 54px; border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; line-height: 1.05;
+    }
+    .day-num span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .day-num strong { font-size: 20px; color: var(--teal); }
+    .day-card.completed .day-num { background: var(--green-soft); border-color: rgba(34, 197, 94, 0.4); }
+    .day-card.completed .day-num strong { color: var(--green); }
+    .day-card.today .day-num { background: var(--gold-soft); border-color: var(--gold); }
+    .day-card.today .day-num strong { color: var(--gold); }
+
+    .day-title-area { min-width: 0; }
+    .day-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .day-date { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .day-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .day-hook { font-size: 12.5px; color: var(--text-soft); margin-top: 2px; }
+
+    .day-right { display: flex; align-items: center; gap: 10px; }
+    .mini-prog { text-align: right; min-width: 68px; }
+    .mini-prog strong { font-size: 13px; }
+    .mini-bar { width: 68px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+    .mini-bar-fill { height: 100%; background: var(--teal); border-radius: 99px; transition: width 0.25s; }
+    .day-card.completed .mini-bar-fill { background: var(--green); }
+    .chev { font-size: 14px; color: var(--text-muted); transition: transform 0.2s; }
+    .day-card.open .chev { transform: rotate(180deg); }
+
+    .day-body { display: none; border-top: 1px solid var(--border); padding: 16px; background: rgba(0, 0, 0, 0.09); }
+    [data-theme="light"] .day-body { background: #f9fcff; }
+    .day-card.open .day-body { display: block; }
+
+    .body-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 900px) {
+      .body-grid { grid-template-columns: 1fr; }
+      .day-header { grid-template-columns: auto 1fr; }
+      .day-right { grid-column: 1 / -1; justify-content: space-between; }
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .box:last-child { margin-bottom: 0; }
+    .box-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; gap: 8px;
+    }
+    .box-head h4 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal); font-weight: 800; }
+
+    .pre-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.55;
+      font-family: inherit;
+    }
+    .hash-box { color: #7dd3fc; font-size: 12.5px; }
+    [data-theme="light"] .hash-box { color: #0369a1; }
+
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    @media (max-width: 520px) { .check-grid { grid-template-columns: 1fr; } }
+    .chk-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer; font-size: 12.5px; font-weight: 600;
+      transition: 0.14s;
+    }
+    .chk-item:hover { border-color: var(--teal); }
+    .chk-item.checked {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--green);
+      text-decoration: line-through;
+    }
+    .chk-item input { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+
+    .times-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .time-chip {
+      font-size: 11.5px; padding: 5px 9px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-soft);
+    }
+    .time-chip strong { color: var(--text); }
+
+    .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .mini-input label { display: block; font-size: 10.5px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+    .mini-input input, .notes-area {
+      width: 100%; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12.5px;
+      font-family: inherit;
+    }
+    .notes-area { min-height: 62px; resize: vertical; }
+
+    /* Resource Cards */
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .res-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: 0.16s;
+    }
+    .res-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+    .res-card h4 { font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .res-card p { font-size: 12.5px; color: var(--text-soft); }
+    .section-title { font-size: 17px; font-weight: 800; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-title:first-child { margin-top: 0; }
+
+    .kw-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .kw-chip {
+      padding: 6px 11px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; cursor: pointer; transition: 0.14s;
+    }
+    .kw-chip:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* KPI Tables & Chart */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    td input[type="number"] {
+      width: 90px; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; font-weight: 600;
+    }
+    .chart-box { width: 100%; overflow-x: auto; padding-top: 8px; }
+
+    /* Playbook */
+    .playbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-soft); }
+    .info-list li strong { color: var(--text); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--teal); color: #031918;
+      padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      opacity: 0; transform: translateY(12px);
+      pointer-events: none; transition: 0.22s ease; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .alert-banner {
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .alert-banner strong { color: var(--gold); }
+
+    @media print {
+      .tabs, .filter-bar, .hero-actions, .btn { display: none !important; }
+      .day-body { display: block !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+    <div id="social-auth-gate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:34px 28px;max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow);">
+      <img src="TravaNora/Logo.png" alt="TravaNora" style="width:62px;height:62px;border-radius:50%;object-fit:contain;background:#fff;padding:4px;margin-bottom:14px;border:2px solid var(--teal);">
+      <h2 id="social-gate-title" style="font-size:20px;margin-bottom:8px;">Verifying Portal Access...</h2>
+      <p id="social-gate-msg" style="font-size:13.5px;color:var(--text-soft);margin-bottom:18px;">Checking your BP Travel Tools permissions for TravaNora 30-Day Social Media Plan.</p>
+      <a id="social-gate-back" href="index.html" class="btn btn-primary" style="display:none;justify-content:center;">← Back to BP Travel Tools</a>
+    </div>
+  </div>
+  <div class="container" id="social-plan-root" style="display:none;">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-logo">TN</div>
+          <div>
+            <h1>TravaNora Travel — 30-Day Growth Command Center</h1>
+            <div class="hero-sub">Dec 24, 2026 → Jan 22, 2027 · Facebook · Instagram (@travanora) · TikTok · Outbound Tours, Air Tickets &amp; Visa Assistance · 📞 071 25 22 808 / 076 91 22 808 · ✉️ info@travanoratravel.com</div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-hero" onclick="jumpToToday()">🎯 Jump to Today</button>
+          <button class="btn btn-hero" onclick="toggleTheme()" id="themeBtn">☀️ Light Mode</button>
+          <button class="btn btn-hero" onclick="window.print()">🖨️ Print Plan</button>
+          <a class="btn btn-hero" href="index.html">← Portal</a>
+          <a class="btn btn-hero" id="social-admin-link" href="admin_dashboard.html" style="display:none;">🛡️ Admin</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Days Completed</div>
+          <div class="kpi-val" id="statDays">0 / 30</div>
+          <div class="kpi-note">All 6 tasks ticked = Day Complete</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Checklist Progress</div>
+          <div class="kpi-val" id="statTasks">0%</div>
+          <div class="kpi-note" id="statTasksSub">0 of 180 tasks done</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Current Streak</div>
+          <div class="kpi-val" id="statStreak">0 🔥</div>
+          <div class="kpi-note">Consecutive completed days</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Logged Leads / DMs</div>
+          <div class="kpi-val" id="statLeads">0</div>
+          <div class="kpi-note">Baseline: 0 Conversations (Dec 24)</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-bar" id="mainProgress"></div></div>
+      <div class="progress-meta">
+        <span>Progress auto-saves in your browser (localStorage)</span>
+        <span id="progressLabel">0% Complete</span>
+      </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="plan">📅 30-Day Plan</button>
+      <button class="tab-btn" data-tab="resources">🎬 Free Video &amp; Tools</button>
+      <button class="tab-btn" data-tab="kpi">📊 KPI Monitor</button>
+      <button class="tab-btn" data-tab="playbook">🚀 Growth Playbook</button>
+      <button class="tab-btn" data-tab="backup">⚙️ Backup &amp; Settings</button>
+    </nav>
+
+    <!-- TAB 1: 30-DAY PLAN -->
+    <section id="tab-plan" class="panel active">
+      <div class="alert-banner">
+        <div>⚡</div>
+        <div>
+          <strong>Real Upcoming Events Built Into Your Calendar:</strong>
+          Dec 24–25 Christmas · Dec 4–<strong>Jan 17 Dubai Shopping Festival (DSF)</strong> · Dec 31–Jan 1 <strong>New Year 2027</strong> ·
+          <strong>Fri Jan 15 Tamil Thai Pongal</strong> (3-day long weekend!) · <strong>Fri Jan 22 Duruthu Poya</strong> (3-day long weekend!) ·
+          Early promos for <strong>Feb 4 Independence Day</strong>, <strong>Feb 6 Chinese New Year 2027</strong> &amp; <strong>Feb 14 Valentine's Day</strong>!
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input type="text" class="search-input" id="searchInput" placeholder="Search destination, topic, holiday (e.g. Dubai, Visa, Thailand, Pongal, Air ticket)..." />
+          <button class="btn btn-sm" onclick="expandAll(true)">Expand Visible</button>
+          <button class="btn btn-sm" onclick="expandAll(false)">Collapse All</button>
+        </div>
+        <div class="filter-row" id="weekFilters">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:700;">Week:</span>
+          <button class="pill active" data-week="all">All (30 Days)</button>
+          <button class="pill" data-week="1">Week 1 · Reset</button>
+          <button class="pill" data-week="2">Week 2 · New Year 2027</button>
+          <button class="pill" data-week="3">Week 3 · Pongal Push</button>
+          <button class="pill" data-week="4">Week 4 · Convert &amp; Scale</button>
+        </div>
+        <div class="filter-row">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:700;">Type:</span>
+          <button class="pill active" data-type="all">All Formats</button>
+          <button class="pill" data-type="reel">🎬 Reels / TikTok</button>
+          <button class="pill" data-type="grid">🖼️ 4-Img Grid / IG Slider</button>
+          <button class="pill" data-type="trust">🛡️ Trust / Event</button>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:700;margin-left:8px;">Status:</span>
+          <button class="pill active" data-status="all">All</button>
+          <button class="pill" data-status="pending">Pending</button>
+          <button class="pill" data-status="done">Completed</button>
+        </div>
+      </div>
+
+      <div id="daysContainer"></div>
+    </section>
+
+    <!-- TAB 2: FREE VIDEO & TOOLS -->
+    <section id="tab-resources" class="panel">
+      <h3 class="section-title">🎥 Free Stock Videos &amp; Photos (No Watermark · Commercial Safe)</h3>
+      <div class="res-grid">
+        <div class="res-card">
+          <div>
+            <h4>Pexels Videos &amp; Photos <span class="badge b-done">FREE</span></h4>
+            <p>Best source for vertical 9:16 Reels/TikTok clips of Thailand, Dubai, Malaysia, Singapore, Vietnam &amp; India. No attribution required.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://www.pexels.com/videos/" target="_blank" rel="noopener noreferrer">Open Pexels Videos ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Pixabay Videos &amp; Music <span class="badge b-done">FREE</span></h4>
+            <p>Thousands of HD &amp; 4K travel B-roll clips, airport/airplane shots, beach drones, plus copyright-safe background music.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://pixabay.com/videos/" target="_blank" rel="noopener noreferrer">Open Pixabay Videos ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Mixkit Free Stock Video <span class="badge b-done">FREE</span></h4>
+            <p>Clean travel footage, transitions, sound effects &amp; ready-made vertical templates made for TikTok/Reels editors.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://mixkit.co/free-stock-video/travel/" target="_blank" rel="noopener noreferrer">Open Mixkit Travel ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Coverr <span class="badge b-done">FREE</span></h4>
+            <p>Cinema-grade curated travel, hotel, city skyline &amp; tropical footage. Zero watermark, free for business marketing.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://coverr.co/stock-video-footage/travel" target="_blank" rel="noopener noreferrer">Open Coverr Travel ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Unsplash <span class="badge b-done">FREE</span></h4>
+            <p>Ultra-sharp travel photos for 4-image Facebook grids, IG carousels &amp; Story backgrounds (especially Dubai, Kyoto, Hanoi, KL).</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://unsplash.com/s/photos/travel" target="_blank" rel="noopener noreferrer">Open Unsplash ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Videezy <span class="badge b-event">CHECK LICENSE</span></h4>
+            <p>Extra city drone shots (Bangkok, Singapore, Dubai). Only pick "Free" clips — check attribution notice if required.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://www.videezy.com/free-video/travel" target="_blank" rel="noopener noreferrer">Open Videezy ↗</a>
+        </div>
+      </div>
+
+      <h3 class="section-title">✂️ Free Video Editing, Design &amp; Audio Tools</h3>
+      <div class="res-grid">
+        <div class="res-card">
+          <div>
+            <h4>CapCut (Mobile / PC) <span class="badge b-reel">BEST FOR REELS</span></h4>
+            <p>Auto captions, viral text hooks, smooth transitions, trending templates, beat sync &amp; export in 1080×1920 (9:16).</p>
+          </div>
+          <a class="btn btn-sm" href="https://www.capcut.com/" target="_blank" rel="noopener noreferrer">Open CapCut ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Canva <span class="badge b-grid">BEST FOR GRIDS</span></h4>
+            <p>Design clean 1080×1080 / 1080×1350 4-image posts, IG carousels, Stories, visa checklists &amp; TravaNora brand templates.</p>
+          </div>
+          <a class="btn btn-sm" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Open Canva ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>VN Video Editor <span class="badge b-done">NO WATERMARK</span></h4>
+            <p>Great alternative to CapCut with zero forced watermarks, keyframe zoom for 4-photo slideshows &amp; crisp exports.</p>
+          </div>
+          <a class="btn btn-sm" href="https://www.vlognow.me/" target="_blank" rel="noopener noreferrer">Open VN Editor ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>TikTok Creative Center <span class="badge b-event">TRENDS</span></h4>
+            <p>Find trending sounds, viral travel hashtags &amp; top-performing ads in your region before creating each week's Reels.</p>
+          </div>
+          <a class="btn btn-sm" href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noopener noreferrer">Open Creative Center ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Meta Sound Collection <span class="badge b-done">SAFE AUDIO</span></h4>
+            <p>100% copyright-safe music &amp; sound effects specifically cleared for Facebook &amp; Instagram commercial business Pages!</p>
+          </div>
+          <a class="btn btn-sm" href="https://www.facebook.com/sound/collection/" target="_blank" rel="noopener noreferrer">Open Sound Collection ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>YouTube Audio Library <span class="badge b-done">SAFE AUDIO</span></h4>
+            <p>Royalty-free upbeat travel tracks &amp; cinematic music for YouTube Shorts, Reels &amp; promo videos.</p>
+          </div>
+          <a class="btn btn-sm" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Studio ↗</a>
+        </div>
+      </div>
+
+      <h3 class="section-title">🚀 Publishing &amp; Management Dashboards</h3>
+      <div class="res-grid">
+        <div class="res-card">
+          <div>
+            <h4>Meta Business Suite</h4>
+            <p>Schedule FB + IG posts, Stories, Reels, view Insights &amp; reply to comments/inbox in one place.</p>
+          </div>
+          <a class="btn btn-sm" href="https://business.facebook.com/" target="_blank" rel="noopener noreferrer">Open Meta Business Suite ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Meta Ads Manager</h4>
+            <p>Manage your clean <strong>TravaNora Travel Ad Account</strong> (LKR, Asia/Colombo) &amp; run WhatsApp/Engagement tests.</p>
+          </div>
+          <a class="btn btn-sm" href="https://adsmanager.facebook.com/" target="_blank" rel="noopener noreferrer">Open Ads Manager ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>TikTok Studio (Upload &amp; Analytics)</h4>
+            <p>Schedule TikTok videos, check watch time, retention graph &amp; best active hours for your followers.</p>
+          </div>
+          <a class="btn btn-sm" href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener noreferrer">Open TikTok Studio ↗</a>
+        </div>
+        <div class="res-card">
+          <div>
+            <h4>Google Trends (Sri Lanka)</h4>
+            <p>Spot which destination Sri Lankans search most right now (e.g. Dubai vs Vietnam vs Thailand visa).</p>
+          </div>
+          <a class="btn btn-sm" href="https://trends.google.com/explore?geo=LK" target="_blank" rel="noopener noreferrer">Open Google Trends LK ↗</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="box-head"><h4>🔍 Click-to-Copy Stock Video Search Keywords (Paste in Pexels / Pixabay)</h4></div>
+        <div class="kw-wrap" id="keywordBank"></div>
+      </div>
+
+      <div class="card">
+        <div class="box-head"><h4>⚠️ Video Copyright &amp; Algorithm Safety Rules (Reach Marawanne Nathiwenna!)</h4></div>
+        <ul class="info-list">
+          <li><strong>Never repost watermarked TikTok videos on Reels!</strong> — Meta detects the TikTok logo and slashes your reach. Always export the clean master video from CapCut/VN and upload natively to FB, IG &amp; TikTok separately.</li>
+          <li><strong>Business accounts &amp; music:</strong> Some copyrighted chart songs are blocked on FB/IG Business pages. Use <strong>Meta Sound Collection</strong>, <strong>Pixabay Music</strong>, or in-app trending audio marked commercial-safe.</li>
+          <li><strong>Golden Rule for Travel Clips:</strong> Cut every <strong>1.5–2.5 seconds</strong>. Slow 10-second static clips lose viewers fast! Export in <strong>1080×1920, 30fps</strong>, clean readable bold text in center safe-zone (not behind buttons!).</li>
+          <li><strong>Passport / Ticket Privacy:</strong> When posting "Visa Approved!" or "Ticket Issued!" proof posts, <strong>ALWAYS blur</strong> passport numbers, QR/barcodes, PNR, full names &amp; contact numbers!</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: KPI MONITOR -->
+    <section id="tab-kpi" class="panel">
+      <div class="alert-banner">
+        <div>📈</div>
+        <div>
+          <strong>Your Real Baseline (from your Insights screenshot: Nov 24 – Dec 23, 2026):</strong>
+          FB Views: <strong>563</strong> · Unique Viewers: <strong>28</strong> · Net Follows: <strong>-1</strong> (+1 / -2) ·
+          Interactions: <strong>5</strong> (non-followers: <strong>0</strong>) · Reels 3s Views: <strong>31</strong> · Conversations: <strong>0</strong>.
+          Update every Wednesday night to watch TravaNora grow!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="box-head">
+          <h4>📊 Interactive Growth Chart (Baseline → Week 4)</h4>
+          <select id="chartMetric" class="btn btn-sm" onchange="renderChart()">
+            <option value="fbViews">Facebook Views</option>
+            <option value="fbFollows">FB New Followers</option>
+            <option value="fbInter">FB Interactions</option>
+            <option value="igViews">Instagram Views</option>
+            <option value="ttViews">TikTok Views</option>
+            <option value="leads">WhatsApp / DM Leads</option>
+            <option value="bookings">Confirmed Bookings</option>
+          </select>
+        </div>
+        <div class="chart-box" id="chartBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="box-head"><h4>📝 Weekly KPI Tracker (Auto-Saves)</h4></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>FB Views</th>
+                <th>FB New Follows</th>
+                <th>FB Interactions</th>
+                <th>IG Views</th>
+                <th>IG Follows</th>
+                <th>TikTok Views</th>
+                <th>TT Follows</th>
+                <th>DM / WA Leads</th>
+                <th>Bookings</th>
+              </tr>
+            </thead>
+            <tbody id="kpiTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="playbook-grid">
+        <div class="card">
+          <div class="box-head"><h4>🎯 Realistic 30-Day Targets (vs Baseline)</h4></div>
+          <ul class="info-list">
+            <li><strong>FB Views / 30d:</strong> 563 → <strong>5,000 – 15,000+</strong> (via 18+ Reels &amp; saves)</li>
+            <li><strong>Unique Viewers:</strong> 28 → <strong>1,500 – 5,000+</strong></li>
+            <li><strong>FB Net Follows:</strong> -1 → <strong>+100 – +400 real followers</strong></li>
+            <li><strong>Non-follower Interactions:</strong> 0 → <strong>100+ comments/shares/saves</strong></li>
+            <li><strong>WhatsApp / DM Inquiries:</strong> 0 → <strong>25 – 60+ qualified leads</strong></li>
+            <li><strong>IG + TikTok Reach:</strong> Consistent cross-posting = <strong>3× total discovery!</strong></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="box-head"><h4>🔎 How to Review Every Sunday (10 Minutes)</h4></div>
+          <ul class="info-list">
+            <li><strong>Step 1:</strong> Find your <strong>#1 Reel by Watch Time &amp; Shares</strong> — make 2 more videos with the exact same hook style next week!</li>
+            <li><strong>Step 2:</strong> Find your <strong>worst post</strong> — ask: Was the hook too slow? Did it look like a flyer?</li>
+            <li><strong>Step 3:</strong> Check which <strong>country</strong> got the most comments (e.g. Dubai vs Thailand vs Vietnam) — double down on that country!</li>
+            <li><strong>Step 4:</strong> Pick the <strong>#1 winning organic Reel</strong> as your candidate for a Rs. 500–1,000/day Ads Manager WhatsApp test!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PLAYBOOK -->
+    <section id="tab-playbook" class="panel">
+      <div class="playbook-grid">
+        <div class="card">
+          <div class="box-head"><h4>📘 Facebook Strategy</h4></div>
+          <ul class="info-list">
+            <li><strong>Audience:</strong> Age 25–55, families, working professionals, business travelers, parents.</li>
+            <li><strong>Winning Formats:</strong> 10–15s Reels + 4-Image Grid (budget/checklist) + Trust posts + Daily Stories.</li>
+            <li><strong>Best Times (LK):</strong> <strong>12:00 PM</strong> or <strong>8:00 PM</strong>.</li>
+            <li><strong>Hashtags:</strong> 3–5 clean targeted tags (don't spam 25 tags on FB!).</li>
+            <li><strong>Growth Lever:</strong> Share genuine Visa/Flight guides in Sri Lanka travel groups + fast comment replies.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="box-head"><h4>📸 Instagram (@travanora) Strategy</h4></div>
+          <ul class="info-list">
+            <li><strong>Audience:</strong> Age 20–40, couples, honeymooners, friend groups, young professionals.</li>
+            <li><strong>Winning Formats:</strong> <strong>True Swipeable 4-Image Carousels</strong> (1080×1350!) + aesthetic Reels + Daily Poll Stories.</li>
+            <li><strong>Best Times (LK):</strong> <strong>12:30 PM</strong> or <strong>7:30 PM</strong>.</li>
+            <li><strong>Hashtags:</strong> 5–10 niche travel tags (#SriLankanTravelers #ColomboToDubai etc.).</li>
+            <li><strong>Growth Lever:</strong> Saves &amp; DM shares! Make slide 1 bold &amp; clean, keep bio link pointing to WhatsApp / travanoratravel.com.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="box-head"><h4>🎵 TikTok Strategy</h4></div>
+          <ul class="info-list">
+            <li><strong>Audience:</strong> Age 18–38, massive discovery engine even with <strong>0 followers!</strong></li>
+            <li><strong>Winning Formats:</strong> Fast-cut 7–15s vertical video (9:16), BIG Sinhala/English hook text in first 1.5s, price comparisons &amp; "mistakes"!</li>
+            <li><strong>Best Times (LK):</strong> <strong>1:00 PM</strong> or <strong>8:30 PM</strong>.</li>
+            <li><strong>Hashtags:</strong> 3–6 tags (#srilanka #srilankantravel #dubaitour #visatips).</li>
+            <li><strong>Growth Lever:</strong> Watch-through rate + debate comments ("Malaysia vs Thailand?") + reply to comments WITH a video!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="box-head"><h4>💬 Comment-to-WhatsApp Conversion Scripts (Copy &amp; Customize!)</h4></div>
+        <div class="body-grid">
+          <div class="box">
+            <div class="box-head">
+              <h4>When someone comments "VISA"</h4>
+              <button class="btn btn-sm" onclick="copyTextById('scVisa')">Copy</button>
+            </div>
+            <pre class="pre-box" id="scVisa">Hi! Thanks for commenting 🙏 TravaNora Travel eken visa checklist &amp; current processing time eka ewanna oyata WhatsApp message ekak danna puluwanda?
+👉 WhatsApp: https://wa.me/94712522808
+(Oyage travel country &amp; expected month eka send karanna — ikmanata guide karannam!)</pre>
+          </div>
+          <div class="box">
+            <div class="box-head">
+              <h4>When someone comments "FLIGHT" / "PRICE"</h4>
+              <button class="btn btn-sm" onclick="copyTextById('scFlight')">Copy</button>
+            </div>
+            <pre class="pre-box" id="scFlight">Hello! Live airfare check karanna me 3 details tika ape WhatsApp ekata ewanna:
+1. Destination (e.g. Bangkok / Dubai / KL)
+2. Travel dates (approx. ok!)
+3. Number of passengers (Adults/Kids)
+👉 WhatsApp: https://wa.me/94712522808 — 15 mins athulatha best fares ewannam!</pre>
+          </div>
+          <div class="box">
+            <div class="box-head">
+              <h4>When someone comments "TRIP" / "VIETNAM" / "DUBAI"</h4>
+              <button class="btn btn-sm" onclick="copyTextById('scTour')">Copy</button>
+            </div>
+            <pre class="pre-box" id="scTour">Super choice! ✈️ Oyaage trip eka tailor karala best package + itinerary eka ewanna WhatsApp ekata "Hi" kiyala message ekak danna:
+👉 https://wa.me/94712522808
+(Couple / Family / Friends group da kiyalath kiyanna — e anuwa best options tika dennam!)</pre>
+          </div>
+          <div class="box">
+            <div class="box-head">
+              <h4>Smart Reply to Debate ("MY" / "TH")</h4>
+              <button class="btn btn-sm" onclick="copyTextById('scDebate')">Copy</button>
+            </div>
+            <pre class="pre-box" id="scDebate">Awesome pick! 🔥 Me aurudde yanna plan ekak thiyenawada? Yana month eka kiyanna — ehema gihilla enna hoda itinerary / ticket tips tikak kiyannam!</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="box-head"><h4>💰 Paid Ads Blueprint (Use Your Clean TravaNora Travel Ad Account — LKR)</h4></div>
+        <ul class="info-list">
+          <li><strong>Rule #1:</strong> Don't press the blue "Boost Post" button blindly. Always use <strong>Meta Ads Manager</strong> (`TravaNora Travel Ad Account`).</li>
+          <li><strong>Rule #2 (Test First):</strong> Only advertise your <strong>#1 organic Reel or 4-image post</strong> that already got good views/comments/saves!</li>
+          <li><strong>Budget:</strong> Start with <strong>LKR 500 – 1,000 / day × 5 days</strong> (Total test: LKR 2,500 – 5,000).</li>
+          <li><strong>Objective:</strong> <strong>Engagement → Messaging apps (WhatsApp)</strong> (best for Sri Lanka travel inquiries!).</li>
+          <li><strong>Targeting:</strong> Location: <strong>Sri Lanka</strong> (Colombo, Gampaha, Kandy, Galle, Kurunegala, Negombo) · Age: <strong>23–50</strong> · Interests: Travel, International travel, Frequent travelers, Airfare, Shopping/Dubai/Thailand/Malaysia/Singapore.</li>
+          <li><strong>Winning Metric:</strong> Check <strong>Cost per Messaging Conversation Started</strong>. Keep ads bringing good WhatsApp leads under ~LKR 150–400; pause weak creatives after 48–72 hours!</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="box-head"><h4>🛡️ TravaNora Page Trust &amp; Setup Checklist (Do Once — Saves in Browser!)</h4></div>
+        <div class="check-grid" id="setupChecklist"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BACKUP -->
+    <section id="tab-backup" class="panel">
+      <div class="playbook-grid">
+        <div class="card">
+          <div class="box-head"><h4>💾 Save &amp; Restore Backup</h4></div>
+          <p style="font-size:13px;color:var(--text-soft);margin-bottom:14px;">
+            Your ticks, notes, daily numbers, and KPIs are automatically saved in this browser's <code>localStorage</code>.
+            Download a JSON backup weekly if you want to move it to another PC or phone!
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportBackup()">⬇️ Export Backup (.json)</button>
+            <label class="btn" style="cursor:pointer;">
+              ⬆️ Import Backup
+              <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="box-head"><h4>🔄 Reset Data</h4></div>
+          <p style="font-size:13px;color:var(--text-soft);margin-bottom:14px;">
+            Clears all checkboxes, notes, daily metrics, and weekly KPI entries back to default. Make a backup first!
+          </p>
+          <button class="btn btn-danger" onclick="resetAll()">🗑️ Reset All Progress</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="box-head"><h4>🗓️ Upcoming Events Quick Reference (Dec 2026 – Feb 2027)</h4></div>
+        <ul class="info-list">
+          <li><strong>Thu Dec 24 – Fri Dec 25, 2026:</strong> Christmas Eve &amp; Christmas Day (Holiday warmth &amp; 2027 dream trip hooks)</li>
+          <li><strong>Dec 4, 2026 – Sun Jan 17, 2027:</strong> Dubai Shopping Festival (32nd Edition) — huge selling hook for Dubai packages &amp; flights!</li>
+          <li><strong>Thu Dec 31, 2026 – Fri Jan 1, 2027:</strong> New Year's Eve &amp; Happy New Year 2027 (Resolution travel!)</li>
+          <li><strong>Fri Jan 15, 2027:</strong> Tamil Thai Pongal Day (Public/Bank/Mercantile Holiday — 3-day Fri–Sun long weekend!)</li>
+          <li><strong>Fri Jan 22, 2027:</strong> Duruthu Full Moon Poya Day (Public/Bank Holiday — 3-day Fri–Sun long weekend!)</li>
+          <li><strong>Thu Feb 4, 2027:</strong> Sri Lanka Independence Day (Start promoting 4-day getaway leave hack!)</li>
+          <li><strong>Sat Feb 6, 2027:</strong> Chinese New Year 2027 — Year of the Goat (Singapore / Malaysia / Thailand festive boom!)</li>
+          <li><strong>Sun Feb 14, 2027:</strong> Valentine's Day (Couple / Honeymoon getaway promo!)</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const STORAGE_KEY = 'travanora_30day_plan_v1';
+
+    const TASK_LABELS = [
+      { key: 'design', label: '🎨 Visual / Video Ready' },
+      { key: 'fb', label: '📘 Posted on Facebook' },
+      { key: 'ig', label: '📸 Posted on Instagram' },
+      { key: 'tt', label: '🎵 Posted on TikTok' },
+      { key: 'story', label: '⏱️ Stories Posted (FB + IG)' },
+      { key: 'engage', label: '💬 Replied Comments / DMs' }
+    ];
+
+    const SETUP_ITEMS = [
+      { key: 's_2fa', label: '2FA (Authenticator) ON for Facebook & IG (@travanora)' },
+      { key: 's_name', label: 'Business Portfolio user fixed to Buddhika Prabod' },
+      { key: 's_bio', label: 'FB & IG Bio updated: Outbound Tours | Air Tickets | Visa · 071 25 22 808 / 076 91 22 808 · info@travanoratravel.com' },
+      { key: 's_wa', label: 'Action Button set to Send WhatsApp Message' },
+      { key: 's_pin', label: 'Trust Intro Post pinned on top of FB Page & IG' },
+      { key: 's_biz', label: 'Business info filled (address, phone, travanoratravel.com)' },
+      { key: 's_admin2', label: 'Backup 2nd trusted Admin added (recommended)' },
+      { key: 's_groups', label: 'Joined 5–10 genuine Sri Lanka Travel / Visa FB Groups' }
+    ];
+
+    const KEYWORDS = [
+      'Bangkok street night vertical',
+      'Dubai skyline sunset drone',
+      'Kuala Lumpur Petronas Towers night',
+      'Singapore Marina Bay Sands night',
+      'Ha Long Bay Vietnam boat drone',
+      'Taj Mahal sunrise India',
+      'Airplane window clouds travel',
+      'Passport boarding pass airport',
+      'Tropical beach Thailand drone',
+      'Shopping mall Dubai luxury',
+      'Da Nang Golden Bridge Vietnam',
+      'Happy couple travel suitcase',
+      'Bangkok tuk tuk night',
+      'Airport departure board',
+      'Luxury hotel pool view'
+    ];
+
+    const DAYS = [
+      {
+        day: 1, week: 1, date: '2026-12-24', dow: 'Thu', label: 'Dec 24, 2026',
+        event: '🎄 Christmas Eve',
+        type: 'trust', format: 'Pinned Intro Post + Short Reel',
+        title: 'Reset Day: Pin Your Trust Post & Christmas Eve Travel Hook',
+        hook: 'Who we are + "2027 eke yanna dream country eka mokadda?"',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'airplane window clouds sunset, passport boarding pass',
+        visual: `PART A (Pinned Trust Post — 1 Clean Branded Image, 1080×1080):
+- TravaNora Travel Logo + Tagline: "Your Trusted Outbound Travel Partner in Sri Lanka"
+- 3 Icons: Outbound Tours (TH · MY · SG · DXB · VN · IN) | Air Tickets | Visa Assistance
+- WhatsApp number + Website (travanoratravel.com) + "Fast Reply Guaranteed!"
+
+PART B (10s Reel / TikTok — 9:16):
+- Clip 1 (0–2s): Night city/airport clouds + Hook text: "2027 eke oyage #1 foreign trip eka kohetada? ✈️"
+- Clip 2 (2–6s): Fast cuts: Dubai → Thailand → Malaysia → Vietnam → Singapore → India
+- Clip 3 (6–10s): Text: "Tours • Air Tickets • Visa Assistance | Follow @travanora!"`,
+        caption: `Merry Christmas Eve to everyone! 🎄✨
+
+2027 eke oyage bucket list eke uda ma tiyena rata mokadda?
+🇹🇭 Thailand | 🇲🇾 Malaysia | 🇸🇬 Singapore | 🇦🇪 Dubai | 🇻🇳 Vietnam | 🇮🇳 India
+
+TravaNora Travel api help karanawa:
+✅ Tailor-made Outbound Tours (Couple / Family / Group)
+✅ Best-value Air Tickets (all airlines)
+✅ Hassle-free Visa Assistance
+
+👇 Comment your 2027 dream country! Api next month packages & visa updates oyaata ewannam!
+📲 WhatsApp: 071 25 22 808 / 076 91 22 808
+📧 info@travanoratravel.com | 🌐 travanoratravel.com`,
+        hashtags: '#TravaNoraTravel #SriLankaTravel #OutboundTours #AirTicketsSriLanka #VisaAssistance #DubaiTour #ThailandTour #Travel2027 #SriLankanTravelers #Colombo',
+        story: 'Christmas Eve greeting + Poll sticker: "2027 First Trip: Dubai 🇦🇪 or Thailand 🇹🇭?"',
+        goal: 'Set strong trust foundation + spark first real comments from non-followers.'
+      },
+      {
+        day: 2, week: 1, date: '2026-12-25', dow: 'Fri', label: 'Dec 25, 2026',
+        event: '🎄 Christmas Day · DSF Live',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Christmas Greeting + Dubai Shopping Festival (Ends Jan 17!)',
+        hook: 'Festive warmth + 4 iconic Dubai spots while DSF is LIVE!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '1:00 PM' },
+        keywords: 'Dubai Burj Khalifa night, Dubai Mall, desert safari sunset, Dubai Marina',
+        visual: `4-IMAGE POST (1080×1080 square for FB Grid / 1080×1350 for IG Carousel):
+- Image 1 (Cover): Warm Christmas greeting + "Dubai Shopping Festival is LIVE! (Until Jan 17, 2027)"
+- Image 2: Burj Khalifa & Dubai Mall lights — "Massive Sales + Fireworks!"
+- Image 3: Desert Safari sunset — "Must-Do Experience for Couples & Families"
+- Image 4: Dubai Marina / Future Museum + CTA: "DM/Comment DUBAI for Jan deals & Visa info!"
+(TikTok: Turn those 4 images into a 10s CapCut beat-sync slideshow!)`,
+        caption: `Merry Christmas! 🎄❤️ Wishing you joy, peace & unforgettable journeys in 2027!
+
+🎁 Christmas Special Travel Alert: Dubai Shopping Festival (DSF) is LIVE right now until January 17, 2027!
+• Huge discounts on shopping & gold
+• Nightly fireworks & drone shows
+• Perfect cool winter weather (18°C–25°C)
+
+Planning a quick January Dubai trip? TravaNora Travel handles your Tour + Air Ticket + Dubai Visa end-to-end!
+
+👇 Comment "DUBAI" for current visa & package details!
+📲 WhatsApp: 071 25 22 808 / 076 91 22 808`,
+        hashtags: '#MerryChristmas #DubaiShoppingFestival #DSF2026 #DubaiTourFromSriLanka #DubaiVisa #TravaNoraTravel #SriLankaToDubai #VisitDubai #AirTickets #TravelDeals',
+        story: 'Christmas greeting card + Countdown sticker: "Dubai Shopping Festival ends Jan 17!"',
+        goal: 'First saveable/shareable 4-image post riding the LIVE Dubai Shopping Festival!'
+      },
+      {
+        day: 3, week: 1, date: '2026-12-26', dow: 'Sat', label: 'Dec 26, 2026',
+        event: 'High-Save Visa Tip',
+        type: 'reel', format: 'Reel / TikTok (10–14s)',
+        title: 'Dubai / Thailand Visa Reject Wenne Me Mistakes 3 Nisa!',
+        hook: 'Pain-point hook = HIGHEST saves & WhatsApp inquiries!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'passport stamp airport, bank statement paper desk, travel documents',
+        visual: `VERTICAL VIDEO (9:16, 10–14s):
+- 0–2s HOOK (big red/yellow bold text): "Visa reject wenne me mistakes 3 nisa! 🚨"
+- 2–5s: "#1 Last-minute apply kirima (rush fees & zero buffer!)"
+- 5–8s: "#2 Mismatched hotel / flight itinerary or missing NOC"
+- 8–11s: "#3 Weak or sudden lump-sum bank balance deposit"
+- 11–14s: "Save this! Comment 'VISA' for our FREE checklist 👇"`,
+        caption: `Visa reject unoth ticket money + time dekama waste wenawa! 😟
+
+Apply karanna kalin me 3 mistakes check karanna:
+1️⃣ Last-minute applying — processing delay ekak awoth flight eka miss wenna puluwan.
+2️⃣ Document mismatches — passport name spelling, NOC letter, hotel/flight details hariyatama match wenna oni.
+3️⃣ Bank statement issues — apply karanna dawasakata kalin loku ganak deposit nokara consistent history ekak tiyaganna.
+
+📌 Next trip ekata Save karala tiyaganna!
+👇 Comment "VISA" — oyage country eka anuwa simple document checklist eka mama WhatsApp/DM karannam!
+
+#TravaNoraTravel — Tours | Air Tickets | Visa Assistance`,
+        hashtags: '#VisaTips #SriLankaVisa #DubaiVisa #ThailandVisa #VisaChecklist #TravelTipsSriLanka #TravaNoraTravel #OutboundTravel #FirstTimeFlyer #TravelHacks',
+        story: 'Quiz Sticker: "When should you apply for a tourist visa? A) 3 days before B) 2–4 weeks before ✅"',
+        goal: 'Drive 10+ saves & trigger "VISA" comments to start real Conversations.'
+      },
+      {
+        day: 4, week: 1, date: '2026-12-27', dow: 'Sun', label: 'Dec 27, 2026',
+        event: 'Sunday Planning Day',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'First-Time Foreign Trip? Which Country Fits Your Style!',
+        hook: 'Compare Malaysia, Thailand, Vietnam, India, Singapore & Dubai at a glance!',
+        times: { fb: '11:30 AM', ig: '12:00 PM', tt: '7:30 PM' },
+        keywords: 'Bangkok skyline, Kuala Lumpur towers, Vietnam lantern street, Singapore marina',
+        visual: `4-IMAGE COMPARISON POST:
+- Slide 1 (Cover): "First Foreign Trip ekata Yanna Hodama Rata Mokadda? 🌏"
+- Slide 2: "Budget Picks 💰: Malaysia · Thailand · India" (Shopping, street food, easy flights)
+- Slide 3: "Trendy & Scenic 🌄: Vietnam" (Hanoi, Ha Long, Da Nang, Ba Na Hills — great value!)
+- Slide 4: "Luxury & Family ✨: Singapore · Dubai" (Iconic attractions, spotless cities) + CTA: "Comment your country!"`,
+        caption: `First foreign trip eka yanna hithana ayata best quick guide ekak! 🌏✈️
+
+💰 Budget Friendly: Malaysia 🇲🇾 | Thailand 🇹🇭 | India 🇮🇳
+→ Great street food, awesome shopping & affordable flights from CMB!
+
+🌄 Trendy & Scenic: Vietnam 🇻🇳
+→ Cool cafés, Ba Na Hills, Ha Long Bay & unbeatable value in 2027!
+
+✨ Modern & Luxury: Singapore 🇸🇬 | Dubai 🇦🇪
+→ Theme parks, iconic skylines, spotless safety & perfect family trips!
+
+👇 Comment your budget vibe (Budget / Scenic / Luxury) — mama oyata match wena best option eka suggest karannam!
+📌 Share this with your travel buddy!`,
+        hashtags: '#FirstTimeTravel #SriLankanTravelers #MalaysiaTour #ThailandTour #VietnamTour #SingaporeTour #DubaiTour #IndiaTour #TravaNoraTravel #TravelGuide',
+        story: 'Question box: "What is your #1 dream destination in 2027?"',
+        goal: 'High shares between friends/couples planning 2027 trips.'
+      },
+      {
+        day: 5, week: 1, date: '2026-12-28', dow: 'Mon', label: 'Dec 28, 2026',
+        event: 'Monday Fare Hack',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'CMB Iden Cheap Air Ticket Ganna Best 3 Tricks!',
+        hook: 'Air ticket searchers LOVE practical fare hacks!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '8:00 PM' },
+        keywords: 'airplane takeoff runway, airport departure board, phone booking flight',
+        visual: `VERTICAL VIDEO (9:16, 10–12s):
+- 0–2s HOOK: "CMB → Bangkok / KL / Dubai cheap ticket ganna tricks 3! ✈️"
+- 2–5s: "1. Tue / Wed fly karanna (weekend fares wadi!)"
+- 5–8s: "2. ±2 days flexible date check karanna — Rs. 20K–40K wenas wenna puluwan!"
+- 8–12s: "3. Direct agent quote check karanna (baggage + seat hidden cost nathuwa!) — Comment 'FLIGHT'"`,
+        caption: `Same flight, same seat — eth samahara aya Rs. 30,000+ wadiyen pay karanawa! ✈️💸
+
+Cheap air ticket book karanna me tricks 3 use karanna:
+1️⃣ Mid-week travel (Tue/Wed) try karanna instead of Fri/Sun.
+2️⃣ Flexible dates (±2 days) check karanna — price difference eka puduma hithenawa!
+3️⃣ Total cost compare karanna — online low fare walata baggage, meal & card fees add weddi wadi wenawa!
+
+👇 Rate ekak check karaganna oni nam: Comment "Destination + Month" *(e.g. "Bangkok – Feb")*!
+📲 Direct WhatsApp Quote: 071 25 22 808 / 076 91 22 808`,
+        hashtags: '#AirTickets #CheapFlightsSriLanka #ColomboAirport #FlightHacks #AirfareDeals #TravaNoraTravel #CMBFlights #BangkokFlights #DubaiFlights #TravelTips',
+        story: 'Sample Live Fare card: "Ask us today’s fare! CMB → KUL | CMB → BKK | CMB → DXB" + Link/WhatsApp sticker',
+        goal: 'Attract active air ticket buyers into Comments & WhatsApp.'
+      },
+      {
+        day: 6, week: 1, date: '2026-12-29', dow: 'Tue', label: 'Dec 29, 2026',
+        event: 'Comment Magnet Debate',
+        type: 'reel', format: 'Reel / TikTok (9–11s)',
+        title: 'Malaysia 🇲🇾 vs Thailand 🇹🇭 — First Trip Kohetada?',
+        hook: 'Debate videos drive crazy comment volume = algorithm boost!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Kuala Lumpur city night, Bangkok tuk tuk street, Thai beach, Malaysian street food',
+        visual: `SPLIT-SCREEN / FAST-CUT REEL (9:16, 10s):
+- 0–2s HOOK: "First Foreign Trip: Malaysia 🇲🇾 da? Thailand 🇹🇭 da?"
+- 2–4s: "Food: Both win! 😋" (Street food flash)
+- 4–6s: "Shopping: Pratunam vs Bukit Bintang 🛍️"
+- 6–8s: "Vibe: Beaches + Nightlife (TH) vs Clean Family + Genting (MY)"
+- 8–10s: "Team MY or Team TH? Comment below! 👇"`,
+        caption: `Hardest question for Sri Lankan travelers! 😂🔥
+
+Team Malaysia 🇲🇾
+• Genting Highlands, Batu Caves, Petronas Towers
+• Easy halal food options & clean metro
+• Great for families & first-timers!
+
+Team Thailand 🇹🇭
+• Bangkok shopping (Pratunam / Chatuchak / MBK)
+• Phuket / Krabi / Pattaya beaches & vibes
+• Unbeatable street food & nightlife!
+
+👇 Oyaa thoranne kohetada? Comment "MY" or "TH"!
+Tag your travel partner to settle the debate! 😄`,
+        hashtags: '#MalaysiaVsThailand #TeamThailand #TeamMalaysia #SriLankaToThailand #SriLankaToMalaysia #TravaNoraTravel #TravelDebate #Bangkok #KualaLumpur #OutboundTours',
+        story: 'Poll Sticker: "Malaysia 🇲🇾 vs Thailand 🇹🇭" + share the debate Reel to Story!',
+        goal: 'Maximize comment count → trigger Facebook & TikTok non-follower push!'
+      },
+      {
+        day: 7, week: 1, date: '2026-12-30', dow: 'Wed', label: 'Dec 30, 2026',
+        event: 'Week 1 Audit & Trust',
+        type: 'trust', format: 'Trust Story + Weekly Insights Review',
+        title: 'Behind the Scenes: How TravaNora Handles Your Trip Stress-Free',
+        hook: 'Show real human trust before New Year 2027 bookings!',
+        times: { fb: '12:00 PM', ig: '7:30 PM', tt: '8:00 PM' },
+        keywords: 'travel agent laptop desk, passport ticket desk, coffee laptop planning',
+        visual: `CLEAN PHOTO / 10s REEL (blur ALL personal info on any real tickets/passports!):
+- Slide/Clip 1: Real desk / itinerary PDF / ticket planning moment — "From 1st WhatsApp chat to boarding!"
+- Slide/Clip 2: "Step 1: Budget & Destination → Step 2: Best Airfare & Hotel"
+- Slide/Clip 3: "Step 3: Visa Documentation → Step 4: 24/7 Support on Trip!"
+- End CTA: "Thank you for an amazing 2026! Ready for 2027?"`,
+        caption: `First foreign trip ekak plan karanakota hithata loku stress ekak enawa — *"Visa hariyaida? Ticket rate eka fair da? Hotel eka hodada?"*
+
+TravaNora Travel api e okkoma 1 place eken handle karanawa:
+1️⃣ Your budget & dates anuwa honest itinerary
+2️⃣ Transparent air ticket options (no hidden surprises)
+3️⃣ Complete visa guidance & document double-check
+4️⃣ Smooth WhatsApp support until you fly back home!
+
+🙏 End of 2026 Week 1! Next month travel plans tiyenawa nam adama chat ekak danna:
+📲 WhatsApp: 071 25 22 808 / 076 91 22 808 | 📧 info@travanoratravel.com | 🌐 travanoratravel.com`,
+        hashtags: '#TravaNoraTravel #TrustedTravelAgency #SriLankaTravelAgent #VisaHelp #AirTickets #TravelPlanning #ThankYou2026 #SafeTravel #OutboundTours #Colombo',
+        story: 'Behind-the-scenes work photo + "Ask me anything about 2027 travel!" Question box',
+        goal: 'WEEK 1 CHECK: Open KPI Monitor tab and log Week 1 FB/IG/TT numbers!'
+      },
+      {
+        day: 8, week: 2, date: '2026-12-31', dow: 'Thu', label: 'Dec 31, 2026',
+        event: '🎆 New Year\'s Eve',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'Goodbye 2026 → Stamp Your Passport in 2027!',
+        hook: 'Emotional New Year energy — highest share night of the year!',
+        times: { fb: '6:30 PM', ig: '7:00 PM', tt: '7:30 PM' },
+        keywords: 'fireworks city night, Dubai Burj Khalifa fireworks, passport airplane sunset',
+        visual: `VERTICAL CELEBRATION REEL (9:16, 12s):
+- 0–2s: Fireworks sky — "2026 eke gihin enna bari unata... ✨"
+- 2–6s: Rapid scenic travel cuts (beach, snowy mountain/skyline, desert, lantern street)
+- 6–10s: "2027 eke passport ekata aluth stamp ekak gahamu! 🛂✈️"
+- 10–12s: "Happy New Year from TravaNora Travel! Tag who you’re taking!"`,
+        caption: `2026 eke postpone wechcha trip eka 2027 eke aththatama yamu! 🎆✈️
+
+Me awurudde oyaa ekka flight eke wadi wenna oni friend / partner / family member tag karanna! 👇
+
+Wish you a bright, adventurous, blessed New Year 2027 from all of us at TravaNora Travel! ❤️
+
+#2027Goals: More memories. More stamps. Less stress.`,
+        hashtags: '#NewYearsEve2026 #Hello2027 #PassportGoals #Travel2027 #TravaNoraTravel #SriLankanTravelers #BucketList2027 #OutboundTours #HappyNewYear #DreamTrip',
+        story: 'Fireworks video + Poll: "First stamp in 2027: Q1 (Jan–Mar) or Q2 (Apr–Jun)?"',
+        goal: 'Ride massive New Year Eve scroll traffic for shares & tags!'
+      },
+      {
+        day: 9, week: 2, date: '2027-01-01', dow: 'Fri', label: 'Jan 1, 2027',
+        event: '🎆 Happy New Year 2027',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Happy New Year 2027! Save This Long-Weekend Travel Cheat Sheet',
+        hook: 'MASSIVE SAVE POST — Sri Lankans save holiday calendars every January!',
+        times: { fb: '10:30 AM', ig: '11:00 AM', tt: '12:00 PM' },
+        keywords: 'calendar desk coffee, sunny beach resort, skyline morning, travel map',
+        visual: `4-IMAGE SAVEABLE POST (1080×1080 / 1080×1350):
+- Slide 1: "Happy New Year 2027! 🎉 Early Year Travel Planner (Sri Lanka)"
+- Slide 2: "JAN 2027 Long Weekends: Fri Jan 15 (Thai Pongal) · Fri Jan 22 (Duruthu Poya)!"
+- Slide 3: "FEB 2027 Escapes: Thu Feb 4 (Independence Day) · Sat Feb 6 (Chinese New Year — SG/MY/TH!) · Feb 14 (Valentine's)"
+- Slide 4: "Book flights 4–6 weeks early to save big! TravaNora Travel — Tours | Tickets | Visa"`,
+        caption: `Happy New Year 2027! 🎉✨
+
+2027 eke travel plan karanawa nam me post eka aniwaryen SAVE karaganna! 📌
+
+🗓️ Upcoming Sri Lanka Holiday Windows (Jan–Feb 2027):
+• Fri, Jan 15 — Tamil Thai Pongal *(3-Day Long Weekend!)*
+• Fri, Jan 22 — Duruthu Full Moon Poya *(3-Day Long Weekend!)*
+• Thu, Feb 4 — Independence Day *(1 day leave = 4-day getaway!)*
+• Sat, Feb 6 — Chinese New Year 2027 *(Amazing vibes in SG / MY / TH!)*
+• Sun, Feb 14 — Valentine’s Day *(Couple getaway window!)*
+
+Early book kaloth flight rates & visa slots lesi!
+👇 Which long weekend are you eyeing? Comment below!`,
+        hashtags: '#HappyNewYear2027 #SriLankaHolidays2027 #LongWeekendTrip #TravelCalendar #ThaiPongal #DuruthuPoya #TravaNoraTravel #PlanAhead #OutboundTours #CheapFlights',
+        story: 'New Year greeting + Repost Slide 2 & 3 with "Save for 2027!" text',
+        goal: 'Top Save-worthy graphic of January! Pin or reshare in travel groups.'
+      },
+      {
+        day: 10, week: 2, date: '2027-01-02', dow: 'Sat', label: 'Jan 2, 2027',
+        event: '🛍️ DSF Final 15 Days',
+        type: 'reel', format: 'Reel / TikTok (10–14s)',
+        title: 'Dubai Shopping Festival — Last 15 Days! (Ends Jan 17)',
+        hook: 'Urgency hook for Dubai tours, flights & shopping lovers!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Dubai mall fountain show, Dubai shopping bags, Dubai skyscraper sunset, gold souk',
+        visual: `URGENCY REEL (9:16, 12s):
+- 0–2s HOOK: "Dubai Shopping Festival iwara wenna thawa dawas 15i! 🛍️⏳"
+- 2–6s: Dubai Mall fountain + shopping bags + fireworks
+- 6–10s: "Ideal weather + crazy sales + night shows (until Jan 17!)"
+- 10–12s: "Comment 'DSF' for quick Dubai Visa + Flight options!"`,
+        caption: `Dubai Shopping Festival (DSF) iwara wenna thawa dawas 15k witarai! *(Ends Jan 17, 2027)* 🇦🇪🛍️
+
+Why January is the BEST time for Dubai:
+✅ Cool pleasant weather (no crazy heat!)
+✅ Huge mall discounts, gold & electronics offers
+✅ Nightly fireworks & outdoor Global Village magic!
+
+👇 Comment "DSF" — available flight options & fast Dubai Visa guidance ewannam!
+*(Even if you plan for Feb/March, message us early for lower fares!)*`,
+        hashtags: '#DubaiShoppingFestival #DSF2027 #DubaiFromSriLanka #DubaiVisa #VisitDubai #GlobalVillageDubai #TravaNoraTravel #ShoppingTrip #AirTickets #DubaiTour',
+        story: 'Countdown Sticker to Jan 17: "DSF Final Days!" + WhatsApp button',
+        goal: 'Capture urgent January Dubai travelers + leads for Feb/Mar Dubai.'
+      },
+      {
+        day: 11, week: 2, date: '2027-01-03', dow: 'Sun', label: 'Jan 3, 2027',
+        event: 'Trending Destination',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Vietnam 5-Day Mini Guide (Sri Lankans’ Fastest Rising Spot!)',
+        hook: 'Vietnam is HUGE trending right now — high saves & inquiries!',
+        times: { fb: '11:30 AM', ig: '12:00 PM', tt: '7:30 PM' },
+        keywords: 'Hanoi old quarter street, Ha Long Bay cruise, Da Nang Golden Bridge, Hoi An lanterns',
+        visual: `4-IMAGE SAVEABLE GUIDE:
+- Slide 1 (Cover): "Why Every Sri Lankan Is Falling in Love With VIETNAM 🇻🇳 (5-Day Highlights)"
+- Slide 2: "Hanoi Old Quarter & Train Street — Culture, Egg Coffee & Great Vibes"
+- Slide 3: "Ha Long Bay Cruise — UNESCO Emerald Islands (Unforgettable Day!)"
+- Slide 4: "Da Nang & Ba Na Hills (Golden Bridge) + Hoi An Lanterns | Comment 'VIETNAM'!"`,
+        caption: `2027 eke trending ma outbound destination eka: VIETNAM 🇻🇳✨
+
+Thailand / Malaysia gihin thiyena ayata aluth experience ekak ganna best choice!
+• Hanoi — vibrant street life & iconic cafés
+• Ha Long Bay — dreamy island cruise
+• Da Nang & Ba Na Hills — Golden Hands Bridge + cool mountain air
+• Hoi An — magical lantern nights!
+
+Affordable food, stunning views & amazing value for couples/friends/families!
+
+👇 Comment "VIETNAM" — full 5-day itinerary & visa support details ewannam!`,
+        hashtags: '#VietnamTour #VietnamFromSriLanka #DaNang #HaLongBay #GoldenBridgeVietnam #HoiAn #VietnamVisa #TravaNoraTravel #TrendingTravel #SriLankanTravelers',
+        story: 'Poll: "Would you visit Vietnam before Thailand? YES 🇻🇳 / NO 🇹🇭"',
+        goal: 'Position TravaNora as a Vietnam specialist — big market gap!'
+      },
+      {
+        day: 12, week: 2, date: '2027-01-04', dow: 'Mon', label: 'Jan 4, 2027',
+        event: 'First-Time Flyer Guide',
+        type: 'reel', format: 'Reel / TikTok (12–15s)',
+        title: 'First Time BIA Airport? 4 Mistakes Not to Make!',
+        hook: 'Every first-time Sri Lankan flyer watches this till the end!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '8:00 PM' },
+        keywords: 'airport terminal walking, suitcase scale luggage, passport check-in, boarding gate',
+        visual: `VERTICAL VIDEO (9:16, 12–15s):
+- 0–2s HOOK: "First time foreign fly karanawa nam me 4 amathaka karanna epa! 🛂"
+- 2–5s: "1. Arrive 3 hrs early (check-in & immigration queues!)"
+- 5–8s: "2. Passport validity 6+ months (check BEFORE booking!)"
+- 8–11s: "3. Power banks ALWAYS in carry-on — NOT checked bag!"
+- 11–15s: "4. Screenshot hotel, return ticket & visa copy offline! Save this! 📌"`,
+        caption: `First foreign flight eka nisa podi bayak tiyenawada? Me 4 golden rules mathaka tiyaganna! ✈️
+
+1️⃣ Arrive 3 hours early at BIA Katunayake — stress nathuwa check-in wenna.
+2️⃣ 6-month Passport rule — expiry date eka ticket book karanna kalin check karanna!
+3️⃣ Power bank & valuables — hand luggage eke witarai danna (checked bag eke prohibited!).
+4️⃣ Offline copies — Return ticket, hotel booking, visa & travel insurance screenshots phone eke save karala print ekakuth ganna.
+
+📌 Next trip ekata Save karaganna & first-time flyer friend kenekta send karanna!`,
+        hashtags: '#BIAAirport #KatunayakeAirport #FirstTimeFlyer #AirportTips #SriLankaTravel #ImmigrationTips #TravelChecklist #TravaNoraTravel #SafeTravel #TravelHacks',
+        story: 'Repost Reel + sticker: "Have a flight question? Ask below!"',
+        goal: 'Very high completion rate & shares on TikTok & Reels!'
+      },
+      {
+        day: 13, week: 2, date: '2027-01-05', dow: 'Tue', label: 'Jan 5, 2027',
+        event: 'India Winter Peak',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'India — Best Value Winter Escape (Jan–Mar Peak Season!)',
+        hook: 'Golden Triangle, Kerala & South India — short flight, huge variety!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Taj Mahal sunrise, Jaipur pink palace, Kerala backwaters boat, Indian spices market',
+        visual: `VERTICAL VIDEO (9:16, 12s):
+- 0–2s HOOK: "Short flight, crazy beauty & budget-friendly! 🇮🇳✨"
+- 2–5s: "Golden Triangle: Delhi · Agra (Taj Mahal) · Jaipur"
+- 5–8s: "Kerala: Backwaters, Munnar hills & relaxing houseboats"
+- 8–12s: "Chennai / Bangalore shopping & pilgrimage! Comment 'INDIA'"`,
+        caption: `January–March kiyanne India yanna hodama cool season eka! 🇮🇳✨
+
+Choose your vibe:
+🏛️ Golden Triangle — Taj Mahal sunrise, Jaipur forts & royal palaces
+🌴 Kerala — Munnar misty tea hills & serene houseboats
+🛍️ Chennai / Bangalore — Saree shopping, food & easy weekend flights
+🙏 Pilgrimage Tours — Comfortable, well-guided family group options
+
+Fast flights from Colombo + smooth India e-Visa assistance via TravaNora Travel!
+👇 Comment "INDIA" — oyage prefer karana city eka ekka details ewannam!`,
+        hashtags: '#IndiaTour #TajMahal #KeralaTour #IndiaVisa #Jaipur #ChennaiShopping #SriLankaToIndia #TravaNoraTravel #FamilyTours #WinterTravel',
+        story: 'Poll: "India dream spot: Taj Mahal 🏛️ / Kerala 🌴 / Shopping 🛍️?"',
+        goal: 'Tap family, senior, shopping & cultural tour buyers in Sri Lanka.'
+      },
+      {
+        day: 14, week: 2, date: '2027-01-06', dow: 'Wed', label: 'Jan 6, 2027',
+        event: 'Week 2 Audit & Q&A',
+        type: 'trust', format: '4-Image FAQ Post + Weekly Check',
+        title: 'Top 4 Questions Sri Lankans Ask Us Every Day (Answered!)',
+        hook: 'Remove buying friction — turns lurkers into WhatsApp leads!',
+        times: { fb: '12:00 PM', ig: '7:30 PM', tt: '8:00 PM' },
+        keywords: 'travel planning desk, phone chat messaging, world map desk',
+        visual: `4-IMAGE FAQ GRAPHIC (clean dark navy + teal/gold TravaNora branding):
+- Slide 1: "Got Travel Questions? We Answered the Top 4! 💬"
+- Slide 2: "Q1: Can you do ONLY Visa or ONLY Air Tickets? → YES! Full packages aren't mandatory."
+- Slide 3: "Q2: How early should I book? → Flights 4–6 wks | Visas 2–4 wks before travel."
+- Slide 4: "Q3: Do you customize for families/honeymoons? → 100%! Q4: How to start? → WhatsApp us!"`,
+        caption: `Api lagata daily ena Top 4 Questions walata clear answers meka! 💬
+
+1️⃣ Only Air Ticket or Only Visa ganna puluwanda?
+→ YES! Full tour package ekak ganna oni na — ticket witarak, visa witarak, hari complete tour eka unath karala denawa!
+
+2️⃣ Kalin book karanna oni kochchara?
+→ Best fares walata 4–6 weeks · Tourist visa processing walata 2–4 weeks kalin.
+
+3️⃣ Couple / Honeymoon / Family customize karanawada?
+→ 100%! Your dates, pace & budget anuwa plan karanawa.
+
+4️⃣ Quote ekak ganna kohomada?
+→ WhatsApp: 071 25 22 808 / 076 91 22 808 — fast, transparent & friendly!
+
+👇 Thawa question ekak tiyenawa nam comment karanna!`,
+        hashtags: '#TravaNoraTravel #TravelFAQ #SriLankaTravelAgency #AirTickets #VisaAssistance #CustomTours #HoneymoonPackages #FamilyHoliday #AskTravaNora #TravelHelp',
+        story: 'Open Q&A sticker: "Drop any ticket/visa question — replying to ALL today!"',
+        goal: 'WEEK 2 CHECK: Log KPIs + pick #1 winning Reel for potential paid boost test!'
+      },
+      {
+        day: 15, week: 3, date: '2027-01-07', dow: 'Thu', label: 'Jan 7, 2027',
+        event: '🛍️ DSF Final 10 Days',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'Dubai 4-Day Must-Do Itinerary (Before Jan 17 or Any Winter Trip!)',
+        hook: 'Fast saveable itinerary = tons of saves & DMs!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Burj Khalifa view, Dubai Desert Safari jeep, Global Village lights, Dubai Frame',
+        visual: `FAST ITINERARY REEL (9:16, 12s):
+- 0–2s HOOK: "Perfect 4-Day Dubai Plan! 🇦🇪 (Save This!)"
+- 2–4s: "Day 1: Dubai Mall + Burj Khalifa + Fountain Show"
+- 4–6s: "Day 2: Old Dubai + Gold Souk + Dubai Frame"
+- 6–8s: "Day 3: Desert Safari + BBQ Dinner & Shows"
+- 8–10s: "Day 4: Miracle Garden / Global Village + Dhow Cruise"
+- 10–12s: "Comment 'DUBAI' for visa + ticket quote!"`,
+        caption: `First time Dubai yanna hithanawa nam me 4-Day Plan eka save karaganna! 🇦🇪✨
+
+• Day 1: Dubai Mall, Burj Khalifa & Fountain Show
+• Day 2: Old Dubai Abra ride, Gold Souk & Dubai Frame
+• Day 3: Thrilling Desert Safari + BBQ Dinner
+• Day 4: Miracle Garden / Global Village + Marina Dhow Cruise
+
+*(DSF runs until Jan 17 — AND Jan–Mar weather is amazing for Dubai!)*
+
+👇 Comment "DUBAI" — customize karapu package & visa guide ewannam!`,
+        hashtags: '#DubaiItinerary #4DaysInDubai #DubaiTour #DubaiVisa #MiracleGarden #DesertSafariDubai #TravaNoraTravel #SriLankaToDubai #TravelItinerary #SaveThisPost',
+        story: 'Ask: "Which Dubai spot is your #1 must-see? Desert Safari / Burj Khalifa / Global Village?"',
+        goal: 'Convert saves into Dubai package & visa inquiries.'
+      },
+      {
+        day: 16, week: 3, date: '2027-01-08', dow: 'Fri', label: 'Jan 8, 2027',
+        event: '📅 1 Week to Thai Pongal!',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Next Friday Is Thai Pongal (Jan 15)! Quick Escape Ideas',
+        hook: 'Tap into the Fri Jan 15 – Sun Jan 17 3-day long weekend mindset!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '7:30 PM' },
+        keywords: 'Chennai temple, Kuala Lumpur food street, Bangkok sunset, tropical resort pool',
+        visual: `4-IMAGE LONG-WEEKEND POST:
+- Slide 1: "Next Week = 3-Day Long Weekend! (Fri Jan 15 Thai Pongal) 🌴"
+- Slide 2: "Quick 3–4 Day Foreign Trips from Colombo (under 4 hrs flight!)"
+- Slide 3: "Top Picks: Chennai/South India · Kuala Lumpur · Bangkok"
+- Slide 4: "Too late for Jan 15? Lock your Feb 4 (Independence Day) getaway NOW!"`,
+        caption: `Next week Friday (Jan 15) Tamil Thai Pongal — 3-day long weekend ekak! 🎉
+
+Short-haul destinations (under 4 hours flight from Colombo):
+✈️ South India (Chennai / Trichy / Kochi) — easy shopping & family escape
+✈️ Kuala Lumpur, Malaysia — Petronas, Genting & amazing food
+✈️ Bangkok, Thailand — weekend shopping & city vibes
+
+*(Last-minute seats fill fast! Plan early for Feb 4 Independence Day & Feb 6 CNY too!)*
+
+👇 Comment "WEEKEND" for quick-getaway fare checks!`,
+        hashtags: '#ThaiPongal2027 #LongWeekend #WeekendGetaway #ColomboFlights #SouthIndia #KualaLumpur #BangkokWeekend #TravaNoraTravel #AirTickets #TravelSriLanka',
+        story: 'Poll: "Next Friday Thai Pongal plans: Resting home / Local trip / Want to fly abroad ✈️"',
+        goal: 'Capture urgent short-haul ticket buyers + seed Feb 4 bookings!'
+      },
+      {
+        day: 17, week: 3, date: '2027-01-09', dow: 'Sat', label: 'Jan 9, 2027',
+        event: 'Family Debate Hook',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'Singapore 🇸🇬 vs Malaysia 🇲🇾 — Which Is Better for Families?',
+        hook: 'Another high-comment country comparison (pairs great with Day 6!)',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Universal Studios Singapore, Gardens by the Bay, Genting Highlands cable car, Legoland Malaysia',
+        visual: `SPLIT-SCREEN REEL (9:16, 11s):
+- 0–2s HOOK: "Family Trip with Kids: Singapore 🇸🇬 vs Malaysia 🇲🇾?"
+- 2–5s: "Singapore: Universal Studios, Gardens by the Bay, super clean!"
+- 5–8s: "Malaysia: Genting, Sunway Lagoon, cheaper hotels & food!"
+- 8–11s: "Pro tip: Combine BOTH in 1 trip (KL → SG by bus/flight)! Comment 'MY+SG'!"`,
+        caption: `Kids ekka family trip ekak plan karanawada? Me compare eka balanna! 👨‍👩‍👧‍👦
+
+🇸🇬 Singapore: Universal Studios, Sentosa, Gardens by the Bay — spotless & super smooth (higher budget).
+🇲🇾 Malaysia: Genting Highlands, Sunway Lagoon, KL Tower — amazing value & shopping!
+
+💡 Pro Tip: Ekama trip eke Malaysia + Singapore COMBO ekak karanna puluwan — Visa + Transport + Hotels okkoma TravaNora api smooth karala denawa!
+
+👇 Comment "SG" or "MY" or "COMBO"!`,
+        hashtags: '#SingaporeVsMalaysia #FamilyTrip #MalaysiaSingaporeCombo #UniversalStudiosSingapore #GentingHighlands #TravaNoraTravel #KidsTravel #VisaAssistance #FamilyHoliday #SriLankanFamilies',
+        story: 'Poll: "Combo trip (KL + SG) interested? Yes! / Next time"',
+        goal: 'Sell high-margin Malaysia + Singapore combo family packages!'
+      },
+      {
+        day: 18, week: 3, date: '2027-01-10', dow: 'Sun', label: 'Jan 10, 2027',
+        event: 'Shopping Guide (Saveable)',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Bangkok Shopping Cheat Sheet (Where to Buy What!)',
+        hook: 'Every Sri Lankan going to Thailand saves this exact mall list!',
+        times: { fb: '11:30 AM', ig: '12:00 PM', tt: '7:30 PM' },
+        keywords: 'Bangkok shopping mall, Chatuchak weekend market, street clothes market, shopping bags',
+        visual: `4-IMAGE SHOPPING GUIDE:
+- Slide 1 (Cover): "Bangkok Shopping Cheat Sheet! 🛍️🇹🇭 (Save Before You Fly)"
+- Slide 2: "Wholesale & Fashion: Pratunam Market + Platinum Fashion Mall"
+- Slide 3: "Weekend Vibes & Souvenirs: Chatuchak Weekend Market + Night Markets"
+- Slide 4: "Electronics & Brands: MBK Center + Siam Paragon / CentralWorld | Don't forget baggage allowance!"`,
+        caption: `Bangkok gihin kohenda shop karanne kiyala confuse da? Save this quick map! 🛍️🇹🇭
+
+👗 Trendy Fashion & Wholesale: Pratunam Market & Platinum Mall
+🎁 Gifts, Decor & Vibes: Chatuchak Weekend Market
+📱 Tech, Accessories & Bags: MBK Center
+✨ Global Brands & Cafés: Siam Paragon & CentralWorld
+
+⚠️ Smart Tip: Extra check-in baggage allowance eka flight book karana welawema add karaganna — airport eke pay karana wada godak laabai!
+
+👇 Comment "BANGKOK" for ticket + baggage + tour help!`,
+        hashtags: '#BangkokShopping #Pratunam #PlatinumMall #Chatuchak #MBKCenter #ThailandTour #SriLankaToBangkok #ShoppingGuide #TravaNoraTravel #SaveThisPost',
+        story: 'Ask: "Favorite shopping country? Bangkok / Dubai / KL / Chennai?"',
+        goal: 'High saves & shares among female/family/reseller shoppers!'
+      },
+      {
+        day: 19, week: 3, date: '2027-01-11', dow: 'Mon', label: 'Jan 11, 2027',
+        event: 'High-Intent Visa Content',
+        type: 'reel', format: 'Reel / TikTok (12–15s)',
+        title: 'Bank Statement Rules for Tourist Visas (Simple Explanation!)',
+        hook: 'Solves the #1 question Sri Lankans privately DM about!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '8:00 PM' },
+        keywords: 'bank document pen desk, calculator money desk, passport application form',
+        visual: `CLEAN EDUCATIONAL REEL (9:16, 14s):
+- 0–2s HOOK: "Tourist visa walata bank statement eka hadaganna 4 simple rules! 📄"
+- 2–5s: "1. Last 3–6 months stamped original / e-statement"
+- 5–8s: "2. Sudden big deposit right before applying = Red flag!"
+- 8–11s: "3. Balance should match your trip length & flights"
+- 11–14s: "4. Add employment letter / BR / payslips for strong approval! Comment 'DOCS'"`,
+        caption: `Tourist visa apply karaddi godak aya ahana #1 question eka: "Bank statement eke kiyak tiyenna onida? Kohomada hadaganne?" 🏦
+
+Quick general rules:
+1️⃣ Last 3–6 months official bank statement (recent date!)
+2️⃣ Avoid sudden lump-sum deposits days before applying — natural salary/business flow is strongest.
+3️⃣ Balance must reasonably cover flights, hotel & daily spend.
+4️⃣ Support it with Employment Letter / Payslips (or Business Registration if self-employed).
+
+*(Requirements vary by country — Thailand, Malaysia, Singapore, Dubai, Vietnam, India!)*
+
+👇 Comment "DOCS" + country name — exact requirements tika ewannam!`,
+        hashtags: '#VisaGuide #BankStatement #TouristVisa #SriLankaVisa #VisaAssistance #TravaNoraTravel #DubaiVisa #SingaporeVisa #ThailandVisa #TravelTips',
+        story: 'Confidential WhatsApp sticker: "Unsure if your documents are ready? Message us privately!"',
+        goal: 'Build authority & generate high-intent visa assistance leads!'
+      },
+      {
+        day: 20, week: 3, date: '2027-01-12', dow: 'Tue', label: 'Jan 12, 2027',
+        event: '💝 Valentine’s Promo (1 Month Out)',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: '1 Month to Valentine’s Day! Top 3 Romantic Foreign Escapes',
+        hook: 'Couples & honeymooners start planning mid-January — sell early!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'romantic couple beach sunset, couple holding hands resort, dinner candlelight city view, honeymoon balcony',
+        visual: `ROMANTIC REEL (9:16, 12s, soft aesthetic music):
+- 0–2s HOOK: "Valentine’s Day ekata 1 month! Surprise them with a passport stamp 💝✈️"
+- 2–5s: "1. Vietnam — Hoi An lanterns & Da Nang beach resorts"
+- 5–8s: "2. Thailand — Krabi / Phuket sunset cruises"
+- 8–12s: "3. Dubai — Desert sunset & Burj Khalifa dinner | Tag your partner! 👇"`,
+        caption: `Flowers fade in 3 days — a trip together lasts forever! 💝✈️
+
+Top 3 Romantic Getaways for Valentine's Day / Honeymoons:
+1️⃣ Vietnam 🇻🇳 — Hoi An lantern nights & misty hills
+2️⃣ Thailand 🇹🇭 — Phuket / Krabi island sunsets & luxury villas
+3️⃣ Dubai 🇦🇪 — Desert dinner under the stars & rooftop views
+
+✨ Book early this month for the best couple resorts & airfares!
+👇 Tag your Valentine & comment "COUPLE" for ideas!`,
+        hashtags: '#ValentinesDay2027 #CoupleGetaway #HoneymoonPackages #SriLankaHoneymoon #RomanticTrip #VietnamForCouples #PhuketSunset #DubaiRomance #TravaNoraTravel #LoveAndTravel',
+        story: 'Countdown to Feb 14: "Surprise trip idea! DM us discreetly 🤫💝"',
+        goal: 'Capture higher-ticket couple & honeymoon bookings for Feb 2027!'
+      },
+      {
+        day: 21, week: 3, date: '2027-01-13', dow: 'Wed', label: 'Jan 13, 2027',
+        event: 'High-Share Scam Safety',
+        type: 'trust', format: '4-Image Grid (FB) / IG Slider',
+        title: '5 Signs of a Fake Travel / Visa Page (Stay Safe Sri Lanka!)',
+        hook: 'MASSIVE shareability in Sri Lanka + positions TravaNora as 100% trustworthy!',
+        times: { fb: '12:00 PM', ig: '7:30 PM', tt: '8:00 PM' },
+        keywords: 'cyber security shield phone, travel agency contract desk, verified checkmark',
+        visual: `4-IMAGE TRUST & SAFETY POST:
+- Slide 1: "Don't Get Scammed! 🚨 5 Warning Signs of Fake Travel Pages"
+- Slide 2: "1. 'Too good to be true' half-price tickets | 2. Zero phone call / WhatsApp transparency"
+- Slide 3: "3. Personal bank account pressure with no receipt/invoice | 4. Fake urgency ('Pay in 10 mins!')"
+- Slide 4: "5. Always verify PNR/ticket number directly on airline website! Fly Safe with TravaNora Travel ✅"`,
+        caption: `Online travel & visa scams godak wadi nisa me post eka yaluwoth ekka share karanna! 🚨🛡️
+
+Pay karanna kalin me 5 checks aniwaryen karanna:
+1️⃣ Unrealistic cheap prices — half-price airfares 99% scams!
+2️⃣ No verifiable contact — real agency ekak call/WhatsApp answer karanawa.
+3️⃣ No proper invoice/quotation — written breakdown ekak illanna.
+4️⃣ Rushed payment pressure — *"Pay in 10 mins"* kiwwoth red flag!
+5️⃣ Always verify your PNR — issue karapu ticket eka airline website eke check karaganna.
+
+✅ At TravaNora Travel, every quote, ticket PNR & visa step is 100% transparent!
+📲 WhatsApp: 071 25 22 808 / 076 91 22 808 | 📧 info@travanoratravel.com | 🌐 travanoratravel.com`,
+        hashtags: '#StaySafeSriLanka #ScamAlert #TravelTipsSriLanka #SafeBooking #TravaNoraTravel #VerifiedTravel #AirTickets #VisaSafety #SriLankaNews #TrustFirst',
+        story: 'Share Slide 1 to Story: "Have you ever seen a fake ticket ad? Stay careful!"',
+        goal: 'WEEK 3 CHECK: Huge shares + Log Week 3 KPIs in KPI Monitor tab!'
+      },
+      {
+        day: 22, week: 4, date: '2027-01-14', dow: 'Thu', label: 'Jan 14, 2027',
+        event: '🧧 Chinese New Year Prep (Feb 6)',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'Chinese New Year 2027 (Feb 6): Magic in Singapore, Malaysia & Thailand!',
+        hook: 'Red lanterns, street shows & festival vibes — book flights 3 weeks out!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Chinese New Year red lanterns night, Singapore Chinatown lights, lion dance festival',
+        visual: `FESTIVE REEL (9:16, 11s):
+- 0–2s HOOK: "Feb 6 = Chinese New Year 2027! 🧧 (Book NOW before fares jump!)"
+- 2–6s: Red lanterns in Singapore Chinatown / KL / Bangkok Yaowarat
+- 6–10s: "Lion dances, night markets & unforgettable street vibes!"
+- 10–12s: "Combine with Feb 4 SL Independence Day! Comment 'CNY'"`,
+        caption: `February 6, 2027 = Chinese New Year (Year of the Goat)! 🧧✨
+
+Want to see Asia at its most colorful?
+• Singapore Chinatown — glowing lantern streets & fireworks
+• Kuala Lumpur — temple celebrations & night feasts
+• Bangkok Chinatown (Yaowarat) — vibrant food & lion dances!
+
+⚠️ Heads up: Flight prices & hotel rates jump fast around CNY week (early Feb)! Combine it with Feb 4 Sri Lanka Independence Day for an epic getaway!
+
+👇 Comment "CNY" for current Feb flight & visa availability!`,
+        hashtags: '#ChineseNewYear2027 #YearOfTheGoat #SingaporeCNY #MalaysiaTravel #BangkokChinatown #Feb4Holiday #TravaNoraTravel #SriLankanTravelers #BookEarly #AirTickets',
+        story: 'Festival lantern visual + Poll: "Ever experienced Chinese New Year abroad? Yes! / Bucket list!"',
+        goal: 'Drive early-bird Feb 4 + Feb 6 booking inquiries!'
+      },
+      {
+        day: 23, week: 4, date: '2027-01-15', dow: 'Fri', label: 'Jan 15, 2027',
+        event: '☀️ Tamil Thai Pongal Day',
+        type: 'trust', format: 'Festive Greeting Post (FB + IG + TT)',
+        title: 'Happy Tamil Thai Pongal! Warm Wishes From TravaNora Travel',
+        hook: 'Clean cultural goodwill — zero hard sell, builds brand love!',
+        times: { fb: '8:30 AM', ig: '9:00 AM', tt: '10:00 AM' },
+        keywords: 'Thai Pongal pot sunrise, golden harvest sunlight, warm festive flowers',
+        visual: `WARM FESTIVE GRAPHIC (1080×1080):
+- Warm gold/amber sunrise aesthetic, traditional Pongal pot motif, clean TravaNora logo
+- Headline: "Happy Tamil Thai Pongal!"
+- Subtext: "May this harvest season bring abundance, joy, peace & unforgettable journeys with your loved ones."`,
+        caption: `Happy Tamil Thai Pongal! ☀️🌾
+
+May this auspicious harvest festival fill your home with peace, prosperity, good health, and joyful new beginnings!
+
+Warm wishes from all of us at TravaNora Travel! ❤️
+
+*(Enjoy the long weekend! Our WhatsApp desk remains open for urgent travel & ticket inquiries.)*`,
+        hashtags: '#ThaiPongal #ThaiPongal2027 #HappyThaiPongal #SriLanka #PongalWishes #TravaNoraTravel #HarvestFestival #JoyAndPeace',
+        story: 'Warm Thai Pongal Story + "Enjoy the long weekend safely!"',
+        goal: 'Genuine cultural goodwill & community engagement (no pushy selling!).'
+      },
+      {
+        day: 24, week: 4, date: '2027-01-16', dow: 'Sat', label: 'Jan 16, 2027',
+        event: '🇦🇪 DSF Ends Tomorrow!',
+        type: 'reel', format: 'Reel / TikTok (10s)',
+        title: 'Bye DSF 2027! Why Jan–March Is STILL Best for Dubai',
+        hook: 'Pivot smoothly from DSF ending tomorrow into Q1 Dubai peak weather!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Dubai Miracle Garden flowers, Dubai sunset beach, Dubai Skyline yacht',
+        visual: `FAST-CUT REEL (9:16, 10s):
+- 0–2s HOOK: "Missed Dubai Shopping Festival? Don’t worry! 🇦🇪"
+- 2–6s: "Jan–March is STILL peak cool weather (20°C–26°C)!"
+- 6–10s: "Lower post-DSF hotel rates + Miracle Garden & Global Village still open! Comment 'DXB'"`,
+        caption: `DSF heta (Jan 17) iwara unath, Dubai yanna hodama season eka thama iwara na! 🇦🇪✨
+
+In fact, late Jan – March is even BETTER for smart travelers:
+✅ Cooler sightseeing weather (Miracle Garden & Global Village still open!)
+✅ Slightly calmer crowds & often better hotel rates post-festival
+✅ Quick, smooth Dubai Visa processing!
+
+👇 Comment "DXB" to check Feb / Mar Dubai fares & packages!`,
+        hashtags: '#Dubai2027 #VisitDubai #MiracleGarden #DubaiWinter #DubaiFromSriLanka #DubaiVisa #TravaNoraTravel #TravelSmart #AirTickets #MiddleEastTravel',
+        story: 'Poll: "Dubai plan in 2027: Feb–Mar / Apr–Jun / Late 2027"',
+        goal: 'Keep Dubai inquiries flowing seamlessly after DSF ends!'
+      },
+      {
+        day: 25, week: 4, date: '2027-01-17', dow: 'Sun', label: 'Jan 17, 2027',
+        event: 'DSF Final Day · Comparison',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Vietnam 🇻🇳 vs Thailand 🇹🇭 — Which Should You Pick in 2027?',
+        hook: '2 of Sri Lanka’s hottest outbound destinations head-to-head!',
+        times: { fb: '11:30 AM', ig: '12:00 PM', tt: '7:30 PM' },
+        keywords: 'Vietnam Ba Na Hills, Ha Long Bay, Phuket island beach, Bangkok city',
+        visual: `4-IMAGE COMPARISON:
+- Slide 1: "Vietnam 🇻🇳 vs Thailand 🇹🇭 — 2027 Showdown!"
+- Slide 2: "Nature & Scenic: Vietnam (Ha Long, Ba Na Hills, Cool Highlands) vs Thailand (Beaches & Islands!)"
+- Slide 3: "Shopping & Nightlife: Thailand wins! | Cafés & Value: Vietnam wins!"
+- Slide 4: "Which one is on YOUR 2027 list? Comment VN or TH!"`,
+        caption: `2027 eke Sri Lankans lata loku ma choice ekak: Vietnam 🇻🇳 da? Thailand 🇹🇭 da?
+
+• Go to Thailand if you love: Shopping malls, vibrant nightlife, island hopping (Phuket/Krabi/Pattaya) & lively streets!
+• Go to Vietnam if you love: Cool scenic landscapes, café culture, Golden Bridge, Ha Long Bay & exploring somewhere NEW!
+
+👇 Comment "VN" or "TH" — oyage pick ekata match wena sample itinerary ekak ewannam!`,
+        hashtags: '#VietnamVsThailand #Thailand2027 #Vietnam2027 #OutboundTours #SriLankanTravelers #TravaNoraTravel #Bangkok #DaNang #TravelComparison #HolidayIdeas',
+        story: 'Poll Sticker: "VN 🇻🇳 or TH 🇹🇭 for 2027?"',
+        goal: 'Drive comments, debates & itinerary requests.'
+      },
+      {
+        day: 26, week: 4, date: '2027-01-18', dow: 'Mon', label: 'Jan 18, 2027',
+        event: '📅 Feb 4 Leave Hack!',
+        type: 'reel', format: 'Reel / TikTok (10–12s)',
+        title: 'Take ONLY 1 Day Leave → Get a 4-Day Foreign Trip! (Feb 4 Hack)',
+        hook: 'Office workers in Sri Lanka LOVE leave hacks — viral share potential!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '8:00 PM' },
+        keywords: 'office laptop coffee closing, airplane takeoff blue sky, Bangkok skyline pool',
+        visual: `TEXT-HOOK REEL (9:16, 11s):
+- 0–2s HOOK: "Office leave 1k dala 4-Day Foreign Trip ekak? 🤯"
+- 2–6s: "Thu Feb 4 = Independence Day Holiday 🇱🇰"
+- 6–9s: "Take Fri Feb 5 off = Thu + Fri + Sat + Sun (4 FULL days!)"
+- 9–11s: "Perfect for KL, Bangkok, Singapore or Chennai! Comment 'FEB4'"`,
+        caption: `Work karana ayata golden leave hack ekak! 🤯✈️
+
+• Thu, Feb 4 — Independence Day (Public Holiday)
+• Fri, Feb 5 — Take just 1 day leave!
+• Sat–Sun, Feb 6–7 — Weekend *(PLUS Feb 6 is Chinese New Year in SG/MY/TH!)*
+
+= 4 FULL DAYS abroad with only 1 annual leave day!
+
+Best 4-day options from Colombo: Malaysia · Thailand · Singapore · South India
+*(Only 2.5 weeks left — apply visa & grab tickets NOW!)*
+
+👇 Comment "FEB4" — best quick-escape fares check karala kiyannam!`,
+        hashtags: '#LeaveHack #Feb4Holiday #IndependenceDay2027 #4DayTrip #WorkAndTravel #SriLankanTravelers #TravaNoraTravel #QuickEscape #ColomboToKL #ColomboToBangkok',
+        story: 'Tag-a-coworker sticker: "Send this to the friend who needs a break!"',
+        goal: 'Huge shares among Colombo office workers + urgent ticket/visa leads!'
+      },
+      {
+        day: 27, week: 4, date: '2027-01-19', dow: 'Tue', label: 'Jan 19, 2027',
+        event: 'Ticket Mistake Alert',
+        type: 'reel', format: 'Reel / TikTok (12–14s)',
+        title: '4 Air Ticket Mistakes That Cost Extra Rs. 30,000+!',
+        hook: 'Loss-aversion hook stops thumbs instantly!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'passport spelling ticket, heavy suitcase airport, airplane gate waiting',
+        visual: `FAST REEL (9:16, 13s):
+- 0–2s HOOK: "Ticket book karaddi me mistakes 4 nisa Rs. 30,000+ loss wenna puluwan! 💸"
+- 2–5s: "1. Name typo (not matching passport exactly!)"
+- 5–8s: "2. Zero checked baggage (buying at airport = 2×–3× price!)"
+- 8–11s: "3. Missing transit visa check on layovers!"
+- 11–14s: "4. Non-refundable tickets before visa approval! Book smart with TravaNora ✅"`,
+        caption: `Online ticket click karanna kalin me 4 pricey mistakes check karanna! ✈️💸
+
+1️⃣ Name spelling mismatch — passport eke wage exact order eka danna (correction fees expensive!).
+2️⃣ No baggage selected — airport counter eke pay kaloth 2–3× wadi!
+3️⃣ Ignoring transit visa rules — cheap connecting flights samahara wita transit visa illanawa!
+4️⃣ Buying non-refundable before visa — visa delay unoth ticket eka loss wenna puluwan!
+
+✅ Ticket eka confirm karanna kalin double-check karaganna oni nam TravaNora Travel ekata WhatsApp ekak danna!`,
+        hashtags: '#AirTicketTips #FlightMistakes #BaggageFees #TransitVisa #ColomboFlights #TravaNoraTravel #BookSmart #SriLankaTravel #CheapFlights #TravelHacks',
+        story: 'Quiz: "Should you buy a non-refundable ticket before visa approval? YES / NO ✅"',
+        goal: 'Show expertise so viewers stop booking risky online tickets & use TravaNora!'
+      },
+      {
+        day: 28, week: 4, date: '2027-01-20', dow: 'Wed', label: 'Jan 20, 2027',
+        event: 'Saveable Packing Guide',
+        type: 'grid', format: '4-Image Grid (FB) / IG Slider',
+        title: 'Ultimate Packing Checklist: Thailand / Malaysia / Vietnam / Dubai',
+        hook: 'Evergreen bookmark magnet — keeps getting saves for months!',
+        times: { fb: '12:00 PM', ig: '12:30 PM', tt: '7:30 PM' },
+        keywords: 'open suitcase packing travel, universal power adapter, sunscreen sunglasses beach, travel pouch',
+        visual: `4-IMAGE CLEAN CHECKLIST:
+- Slide 1: "Don't Forget Anything! 🧳 Outbound Packing Checklist (Save This!)"
+- Slide 2: "Documents (Carry-On): Passport, Visa Print, Return Ticket, Hotel Booking, Travel Insurance, Cards/Cash"
+- Slide 3: "Tech & Comfort: Universal Adapter, Power Bank (carry-on!), eSIM/Roaming, Basic Meds"
+- Slide 4: "Clothes by Country: Breathable cotton (TH/MY/SG) · Modest layers (temples/Dubai) · Light jacket (Ba Na Hills/Genting!)"`,
+        caption: `Trip ekata dawas 2k tiyala bag eka pack karaddi amathaka wena dewal tika! 🧳✨
+
+Must-pack essentials:
+📄 Carry-on Folder: Passport (6+ mo valid), Visa print, Return ticket, Hotel booking, Insurance
+🔌 Tech: Universal adapter, Power bank (always hand luggage!), phone charger, eSIM
+👕 Smart Clothing: Walking shoes + temple-friendly modest outfit + light jacket (Genting / Ba Na Hills / Dubai night breeze!)
+
+📌 SAVE this so you never leave anything behind!
+👇 Anything else you ALWAYS pack? Drop it in the comments!`,
+        hashtags: '#PackingChecklist #TravelEssentials #ThailandPacking #DubaiPacking #VietnamTrip #OutboundTravel #TravaNoraTravel #SaveThisPost #FirstTimeFlyer #TravelTips',
+        story: 'Checklist poll: "Team Pack 1 Week Before vs Team Pack Last Night 😂"',
+        goal: 'Evergreen saves + light relatable engagement!'
+      },
+      {
+        day: 29, week: 4, date: '2027-01-21', dow: 'Thu', label: 'Jan 21, 2027',
+        event: 'Conversion Showcase Reel',
+        type: 'reel', format: 'Reel / TikTok (10–14s)',
+        title: 'Pick Your 2027 Escape! (All 6 Destinations in 12 Seconds)',
+        hook: 'High-energy conversion reel — great candidate to boost as a WhatsApp ad!',
+        times: { fb: '7:30 PM', ig: '8:00 PM', tt: '8:30 PM' },
+        keywords: 'Thailand beach drone, Kuala Lumpur towers, Singapore night skyline, Dubai desert sunset, Vietnam boats, Taj Mahal India',
+        visual: `HIGH-ENERGY 6-DESTINATION REEL (9:16, 12s, upbeat beat sync):
+- 0–1.5s HOOK: "Which country is calling YOU in 2027? 👇"
+- 1.5–3.2s: "1. Thailand 🇹🇭"
+- 3.2–4.9s: "2. Malaysia 🇲🇾"
+- 4.9–6.6s: "3. Singapore 🇸🇬"
+- 6.6–8.3s: "4. Dubai 🇦🇪"
+- 8.3–10.0s: "5. Vietnam 🇻🇳"
+- 10.0–12.0s: "6. India 🇮🇳 | Comment the NUMBER & get custom details! 📲"`,
+        caption: `Where are you flying next? Drop the number! 👇✈️
+
+1️⃣ Thailand 🇹🇭 (Shopping + Beaches)
+2️⃣ Malaysia 🇲🇾 (Family + City + Genting)
+3️⃣ Singapore 🇸🇬 (Theme Parks + Luxury)
+4️⃣ Dubai 🇦🇪 (Skyline + Desert + Shopping)
+5️⃣ Vietnam 🇻🇳 (Scenic + Bridges + Culture)
+6️⃣ India 🇮🇳 (Heritage + Shopping + Nature)
+
+TravaNora Travel: Outbound Tours | Air Tickets | Visa Assistance
+📲 WhatsApp: 071 25 22 808 / 076 91 22 808 | 📧 info@travanoratravel.com | 🌐 travanoratravel.com
+
+👇 Comment 1, 2, 3, 4, 5, or 6 — api e rate details / itinerary ewannam!`,
+        hashtags: '#TravaNoraTravel #PickYourDestination #Travel2027 #Thailand #Malaysia #Singapore #Dubai #Vietnam #India #SriLankanTravelers',
+        story: 'Reshare Reel + direct WhatsApp link sticker: "Tell us your #1 number!"',
+        goal: 'Strong Month-1 conversion reel (also ideal first paid ad test!).'
+      },
+      {
+        day: 30, week: 4, date: '2027-01-22', dow: 'Fri', label: 'Jan 22, 2027',
+        event: '🌕 Duruthu Full Moon Poya Day',
+        type: 'trust', format: 'Poya Blessing + 30-Day Audit!',
+        title: 'Duruthu Poya Blessings + Celebrate Your 30-Day Milestone!',
+        hook: 'Respectful Poya greeting on page + internal full 30-day analytics review!',
+        times: { fb: '8:00 AM', ig: '8:30 AM', tt: '9:00 AM' },
+        keywords: 'full moon night calm sky, white lotus flower peaceful, golden candle temple light',
+        visual: `CALM RESPECTFUL POYA GRAPHIC (1080×1080):
+- Serene full moon / white lotus minimal aesthetic + small TravaNora Travel logo
+- "May the blessings of Duruthu Full Moon Poya Day bring peace, wisdom & serenity to you and your family."
+- ZERO hard selling on Poya day! (Very respected in Sri Lanka!)`,
+        caption: `Wishing you and your loved ones a peaceful and blessed Duruthu Full Moon Poya Day! 🌕🙏
+
+May this sacred day bring calm, clarity, good health, and meaningful journeys ahead.
+
+— TravaNora Travel`,
+        hashtags: '#DuruthuPoya #DuruthuFullMoonPoya #SriLanka #PoyaDay #PeaceAndBlessings #TravaNoraTravel',
+        story: 'Calm Poya Story greeting. (No sales pitch today!)',
+        goal: '🏆 DAY 30 AUDIT: Compare Week 4 KPIs vs Dec 24 baseline! Double down on top 3 winning hooks for Month 2 + launch LKR 500–1,000/day Ads Manager test!'
+      }
+    ];
+
+    const DEFAULT_KPI = {
+      baseline: { label: 'Baseline (Nov 24–Dec 23)', fbViews: 563, fbFollows: -1, fbInter: 5, igViews: 0, igFollows: 0, ttViews: 0, ttFollows: 0, leads: 0, bookings: 0, locked: true },
+      w1: { label: 'Week 1 (Dec 24–Dec 30)', fbViews: '', fbFollows: '', fbInter: '', igViews: '', igFollows: '', ttViews: '', ttFollows: '', leads: '', bookings: '' },
+      w2: { label: 'Week 2 (Dec 31–Jan 6)', fbViews: '', fbFollows: '', fbInter: '', igViews: '', igFollows: '', ttViews: '', ttFollows: '', leads: '', bookings: '' },
+      w3: { label: 'Week 3 (Jan 7–Jan 13)', fbViews: '', fbFollows: '', fbInter: '', igViews: '', igFollows: '', ttViews: '', ttFollows: '', leads: '', bookings: '' },
+      w4: { label: 'Week 4 (Jan 14–Jan 22)', fbViews: '', fbFollows: '', fbInter: '', igViews: '', igFollows: '', ttViews: '', ttFollows: '', leads: '', bookings: '' }
+    };
+
+    const WEEK_INFO = {
+      1: { title: 'Week 1 · Reset, Holidays & High-Save Basics', sub: 'Dec 24 – Dec 30, 2026 · Rebuild algorithm momentum & wake up non-followers' },
+      2: { title: 'Week 2 · New Year 2027 Surge', sub: 'Dec 31, 2026 – Jan 6, 2027 · Capture peak resolution energy, DSF & Vietnam trend' },
+      3: { title: 'Week 3 · Thai Pongal & Authority Push', sub: 'Jan 7 – Jan 13, 2027 · Drive trust, visa leads, Valentine’s early birds & combo tours' },
+      4: { title: 'Week 4 · Pongal, CNY, Feb 4 & Scale', sub: 'Jan 14 – Jan 22, 2027 · Convert high-intent leads, leave hacks & Day 30 audit' }
+    };
+
+    let state = loadState();
+    let filters = { week: 'all', type: 'all', status: 'all', search: '' };
+    let openDays = new Set([1]);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            theme: parsed.theme || 'dark',
+            tasks: parsed.tasks || {},
+            notes: parsed.notes || {},
+            metrics: parsed.metrics || {},
+            setup: parsed.setup || {},
+            kpi: Object.assign(JSON.parse(JSON.stringify(DEFAULT_KPI)), parsed.kpi || {})
+          };
+        }
+      } catch (e) {}
+      return { theme: 'dark', tasks: {}, notes: {}, metrics: {}, setup: {}, kpi: JSON.parse(JSON.stringify(DEFAULT_KPI)) };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function copyText(text, label = 'Copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Select & press Ctrl+C'); }
+      document.body.removeChild(ta);
+    }
+    function copyTextById(id) {
+      const el = document.getElementById(id);
+      if (el) copyText(el.textContent, 'Script copied!');
+    }
+
+    function getDayTaskCount(dayNum) {
+      const t = state.tasks[dayNum] || {};
+      return TASK_LABELS.filter(x => !!t[x.key]).length;
+    }
+
+    function isDayComplete(dayNum) {
+      return getDayTaskCount(dayNum) === TASK_LABELS.length;
+    }
+
+    function getLocalTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function updateSummary() {
+      let doneDays = 0;
+      let doneTasks = 0;
+      const totalTasks = DAYS.length * TASK_LABELS.length;
+      let totalLeads = 0;
+
+      DAYS.forEach(d => {
+        const c = getDayTaskCount(d.day);
+        doneTasks += c;
+        if (c === TASK_LABELS.length) doneDays++;
+        const m = state.metrics[d.day];
+        if (m && m.leads) totalLeads += Number(m.leads) || 0;
+      });
+
+      // Also include weekly KPI leads if higher
+      let kpiLeads = 0;
+      ['w1','w2','w3','w4'].forEach(k => { kpiLeads += Number(state.kpi[k]?.leads) || 0; });
+      const shownLeads = Math.max(totalLeads, kpiLeads);
+
+      // Streak from Day 1 forward OR highest contiguous completed ending at latest completed day
+      let streak = 0;
+      let maxRun = 0;
+      let cur = 0;
+      DAYS.forEach(d => {
+        if (isDayComplete(d.day)) { cur++; maxRun = Math.max(maxRun, cur); } else { cur = 0; }
+      });
+      streak = maxRun;
+
+      const pct = Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('statDays').textContent = `${doneDays} / 30`;
+      document.getElementById('statTasks').textContent = `${pct}%`;
+      document.getElementById('statTasksSub').textContent = `${doneTasks} of ${totalTasks} tasks done`;
+      document.getElementById('statStreak').textContent = `${streak} 🔥`;
+      document.getElementById('statLeads').textContent = shownLeads;
+      document.getElementById('mainProgress').style.width = `${pct}%`;
+      document.getElementById('progressLabel').textContent = `${pct}% Complete (${doneDays}/30 days finished)`;
+    }
+
+    function renderDays() {
+      const container = document.getElementById('daysContainer');
+      const todayStr = getLocalTodayStr();
+      const q = filters.search.trim().toLowerCase();
+
+      const filtered = DAYS.filter(d => {
+        if (filters.week !== 'all' && String(d.week) !== filters.week) return false;
+        if (filters.type !== 'all' && d.type !== filters.type) return false;
+        const comp = isDayComplete(d.day);
+        if (filters.status === 'done' && !comp) return false;
+        if (filters.status === 'pending' && comp) return false;
+        if (q) {
+          const hay = [d.title, d.hook, d.event, d.format, d.caption, d.hashtags, d.visual, d.keywords, d.label].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-soft);">No days match your current filter. Try clearing your search!</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastWeek = null;
+
+      filtered.forEach(d => {
+        if (d.week !== lastWeek) {
+          lastWeek = d.week;
+          const wi = WEEK_INFO[d.week];
+          html += `<div class="week-heading"><span>${wi.title}</span><small>${wi.sub}</small></div>`;
+        }
+        const count = getDayTaskCount(d.day);
+        const comp = count === TASK_LABELS.length;
+        const pct = Math.round((count / TASK_LABELS.length) * 100);
+        const isToday = d.date === todayStr;
+        const isOpen = openDays.has(d.day);
+        const typeBadge = d.type === 'reel' ? '<span class="badge b-reel">🎬 Reel / TikTok</span>'
+          : d.type === 'grid' ? '<span class="badge b-grid">🖼️ 4-Img Grid / IG Slider</span>'
+          : '<span class="badge b-trust">🛡️ Trust / Event</span>';
+
+        const taskHtml = TASK_LABELS.map(t => {
+          const checked = !!(state.tasks[d.day] && state.tasks[d.day][t.key]);
+          return `<label class="chk-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask(${d.day}, '${t.key}', this.checked)" />
+            <span>${t.label}</span>
+          </label>`;
+        }).join('');
+
+        const dm = state.metrics[d.day] || {};
+        const note = state.notes[d.day] || '';
+
+        html += `
+        <article class="day-card ${comp ? 'completed' : ''} ${isToday ? 'today' : ''} ${isOpen ? 'open' : ''}" id="day-${d.day}">
+          <div class="day-header" onclick="toggleDay(${d.day})">
+            <div class="day-num">
+              <span>Day</span>
+              <strong>${d.day}</strong>
+            </div>
+            <div class="day-title-area">
+              <div class="day-meta">
+                <span class="day-date">${d.dow}, ${d.label}</span>
+                ${isToday ? '<span class="badge b-event">📍 TODAY</span>' : ''}
+                ${typeBadge}
+                <span class="badge b-event">${escapeHtml(d.event)}</span>
+                <span class="badge b-plat">FB · IG · TT</span>
+                ${comp ? '<span class="badge b-done">✅ DONE</span>' : ''}
+              </div>
+              <div class="day-title">${escapeHtml(d.title)}</div>
+              <div class="day-hook">${escapeHtml(d.hook)}</div>
+            </div>
+            <div class="day-right">
+              <div class="mini-prog">
+                <strong>${count}/${TASK_LABELS.length}</strong>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <span class="chev">▼</span>
+            </div>
+          </div>
+
+          <div class="day-body">
+            <div class="times-row">
+              <span class="time-chip">📘 FB: <strong>${d.times.fb}</strong></span>
+              <span class="time-chip">📸 IG: <strong>${d.times.ig}</strong></span>
+              <span class="time-chip">🎵 TikTok: <strong>${d.times.tt}</strong></span>
+              <span class="time-chip">🎬 Free Footage Search: <strong>${escapeHtml(d.keywords)}</strong>
+                <button class="btn btn-sm" style="margin-left:6px;padding:2px 7px;" onclick="event.stopPropagation();copyText('${escapeHtml(d.keywords).replace(/'/g,"\\'")}', 'Search keyword copied!')">Copy</button>
+              </span>
+            </div>
+
+            <div class="box" style="margin-bottom:12px;">
+              <div class="box-head">
+                <h4>✅ Daily Execution Checklist</h4>
+                <button class="btn btn-sm" onclick="markAllDay(${d.day}, ${!comp})">${comp ? 'Uncheck All' : 'Mark Day Complete'}</button>
+              </div>
+              <div class="check-grid">${taskHtml}</div>
+            </div>
+
+            <div class="body-grid">
+              <div>
+                <div class="box">
+                  <div class="box-head">
+                    <h4>🎬 Visual / Video Script (${escapeHtml(d.format)})</h4>
+                    <button class="btn btn-sm" onclick="copyDayField(${d.day}, 'visual', 'Script copied!')">Copy Script</button>
+                  </div>
+                  <pre class="pre-box">${escapeHtml(d.visual)}</pre>
+                </div>
+                <div class="box">
+                  <div class="box-head"><h4>⏱️ Story Idea &amp; Daily Goal</h4></div>
+                  <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:6px;"><strong style="color:var(--text);">Story:</strong> ${escapeHtml(d.story)}</p>
+                  <p style="font-size:12.5px;color:var(--text-soft);"><strong style="color:var(--teal);">Goal:</strong> ${escapeHtml(d.goal)}</p>
+                </div>
+              </div>
+
+              <div>
+                <div class="box">
+                  <div class="box-head">
+                    <h4>📝 Caption / Description</h4>
+                    <button class="btn btn-primary btn-sm" onclick="copyDayField(${d.day}, 'caption', 'Caption copied!')">Copy Caption</button>
+                  </div>
+                  <pre class="pre-box">${escapeHtml(d.caption)}</pre>
+                </div>
+                <div class="box">
+                  <div class="box-head">
+                    <h4>#️⃣ Hashtags</h4>
+                    <button class="btn btn-sm" onclick="copyDayField(${d.day}, 'hashtags', 'Hashtags copied!')">Copy Hashtags</button>
+                  </div>
+                  <pre class="pre-box hash-box">${escapeHtml(d.hashtags)}</pre>
+                </div>
+                <div class="box">
+                  <div class="box-head"><h4>📊 Quick Results Log &amp; Notes</h4></div>
+                  <div class="metrics-row">
+                    <div class="mini-input">
+                      <label>Views (FB+IG+TT)</label>
+                      <input type="number" min="0" value="${dm.views ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'views', this.value)" />
+                    </div>
+                    <div class="mini-input">
+                      <label>Comments/Saves</label>
+                      <input type="number" min="0" value="${dm.eng ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'eng', this.value)" />
+                    </div>
+                    <div class="mini-input">
+                      <label>DM / WA Leads</label>
+                      <input type="number" min="0" value="${dm.leads ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'leads', this.value)" />
+                    </div>
+                  </div>
+                  <textarea class="notes-area" placeholder="Notes (e.g. boosted Rs. 500, best hook, feedback, follow-ups)..." onchange="setDayNote(${d.day}, this.value)">${escapeHtml(note)}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleDay(dayNum) {
+      if (openDays.has(dayNum)) openDays.delete(dayNum);
+      else openDays.add(dayNum);
+      const card = document.getElementById(`day-${dayNum}`);
+      if (card) card.classList.toggle('open');
+    }
+
+    function expandAll(open) {
+      if (open) DAYS.forEach(d => openDays.add(d.day));
+      else openDays.clear();
+      renderDays();
+    }
+
+    function jumpToToday() {
+      switchTab('plan');
+      const todayStr = getLocalTodayStr();
+      const found = DAYS.find(d => d.date === todayStr) || DAYS[0];
+      filters = { week: 'all', type: 'all', status: 'all', search: '' };
+      document.getElementById('searchInput').value = '';
+      syncFilterPills();
+      openDays.add(found.day);
+      renderDays();
+      setTimeout(() => {
+        const el = document.getElementById(`day-${found.day}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function toggleTask(dayNum, key, val) {
+      if (!state.tasks[dayNum]) state.tasks[dayNum] = {};
+      state.tasks[dayNum][key] = val;
+      saveState();
+      updateSummary();
+      renderDays();
+    }
+
+    function markAllDay(dayNum, val) {
+      if (!state.tasks[dayNum]) state.tasks[dayNum] = {};
+      TASK_LABELS.forEach(t => state.tasks[dayNum][t.key] = val);
+      saveState();
+      updateSummary();
+      renderDays();
+      showToast(val ? `Day ${dayNum} marked complete! 🎉` : `Day ${dayNum} unchecked`);
+    }
+
+    function setDayMetric(dayNum, key, val) {
+      if (!state.metrics[dayNum]) state.metrics[dayNum] = {};
+      state.metrics[dayNum][key] = val === '' ? '' : Number(val);
+      saveState();
+      updateSummary();
+    }
+
+    function setDayNote(dayNum, val) {
+      state.notes[dayNum] = val;
+      saveState();
+    }
+
+    function copyDayField(dayNum, field, label) {
+      const d = DAYS.find(x => x.day === dayNum);
+      if (d) copyText(d[field], label);
+    }
+
+    function renderKeywords() {
+      document.getElementById('keywordBank').innerHTML = KEYWORDS.map(k =>
+        `<span class="kw-chip" onclick="copyText('${k.replace(/'/g,"\\'")}', 'Keyword copied: ${k.replace(/'/g,"\\'")}')">🔍 ${escapeHtml(k)}</span>`
+      ).join('');
+    }
+
+    function renderSetupChecklist() {
+      document.getElementById('setupChecklist').innerHTML = SETUP_ITEMS.map(item => {
+        const checked = !!state.setup[item.key];
+        return `<label class="chk-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSetup('${item.key}', this.checked)" />
+          <span>${escapeHtml(item.label)}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function toggleSetup(key, val) {
+      state.setup[key] = val;
+      saveState();
+      renderSetupChecklist();
+    }
+
+    function renderKpiTable() {
+      const keys = ['baseline', 'w1', 'w2', 'w3', 'w4'];
+      const fields = ['fbViews','fbFollows','fbInter','igViews','igFollows','ttViews','ttFollows','leads','bookings'];
+      document.getElementById('kpiTableBody').innerHTML = keys.map(k => {
+        const row = state.kpi[k] || DEFAULT_KPI[k];
+        return `<tr>
+          <td><strong>${escapeHtml(row.label)}</strong></td>
+          ${fields.map(f => {
+            if (row.locked) return `<td><strong>${row[f]}</strong></td>`;
+            return `<td><input type="number" value="${row[f] ?? ''}" placeholder="0" onchange="setKpi('${k}','${f}',this.value)" /></td>`;
+          }).join('')}
+        </tr>`;
+      }).join('');
+    }
+
+    function setKpi(period, field, val) {
+      if (!state.kpi[period]) state.kpi[period] = Object.assign({}, DEFAULT_KPI[period]);
+      state.kpi[period][field] = val === '' ? '' : Number(val);
+      saveState();
+      updateSummary();
+      renderChart();
+    }
+
+    function renderChart() {
+      const metric = document.getElementById('chartMetric').value;
+      const keys = ['baseline','w1','w2','w3','w4'];
+      const labels = ['Baseline','Week 1','Week 2','Week 3','Week 4'];
+      const vals = keys.map(k => Number(state.kpi[k]?.[metric]) || 0);
+      const maxVal = Math.max(10, ...vals.map(v => Math.abs(v)));
+      const w = 720, h = 220, padL = 50, padR = 25, padT = 28, padB = 38;
+      const innerW = w - padL - padR, innerH = h - padT - padB;
+      const slot = innerW / keys.length;
+      const barW = Math.min(68, slot * 0.56);
+
+      const bars = vals.map((v, i) => {
+        const bh = Math.max(v > 0 ? 6 : 2, (Math.max(0, v) / maxVal) * innerH);
+        const x = padL + i * slot + (slot - barW) / 2;
+        const y = padT + innerH - bh;
+        const fill = i === 0 ? '#64748b' : '#14b8a6';
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="8" fill="${fill}" opacity="${i === 0 ? '0.65' : '0.92'}"></rect>
+          <text x="${x + barW/2}" y="${y - 7}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${v}</text>
+          <text x="${x + barW/2}" y="${h - 12}" text-anchor="middle" fill="#9bb1cc" font-size="12">${labels[i]}</text>`;
+      }).join('');
+
+      document.getElementById('chartBox').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:860px;height:auto;color:var(--text);">
+          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="rgba(148,179,214,0.28)" stroke-width="1.5" />
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(148,179,214,0.12)" stroke-dasharray="4 4" />
+          <line x1="${padL}" y1="${padT + innerH/2}" x2="${w - padR}" y2="${padT + innerH/2}" stroke="rgba(148,179,214,0.12)" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#6f86a3" font-size="11">${maxVal}</text>
+          <text x="${padL - 8}" y="${padT + innerH/2 + 4}" text-anchor="end" fill="#6f86a3" font-size="11">${Math.round(maxVal/2)}</text>
+          <text x="${padL - 8}" y="${padT + innerH + 4}" text-anchor="end" fill="#6f86a3" font-size="11">0</text>
+          ${bars}
+        </svg>`;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+      if (name === 'kpi') renderChart();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState();
+      applyTheme();
+    }
+
+    function syncFilterPills() {
+      document.querySelectorAll('[data-week]').forEach(p => p.classList.toggle('active', p.dataset.week === filters.week));
+      document.querySelectorAll('[data-type]').forEach(p => p.classList.toggle('active', p.dataset.type === filters.type));
+      document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === filters.status));
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `travanora_30day_backup_${getLocalTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup downloaded!');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            theme: parsed.theme || 'dark',
+            tasks: parsed.tasks || {},
+            notes: parsed.notes || {},
+            metrics: parsed.metrics || {},
+            setup: parsed.setup || {},
+            kpi: Object.assign(JSON.parse(JSON.stringify(DEFAULT_KPI)), parsed.kpi || {})
+          };
+          saveState();
+          applyTheme();
+          updateSummary();
+          renderDays();
+          renderSetupChecklist();
+          renderKpiTable();
+          renderChart();
+          showToast('Backup restored! ✅');
+        } catch (err) {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll() {
+      if (!confirm('Are you sure you want to reset ALL checkboxes, notes, and KPIs?')) return;
+      if (!confirm('Final confirmation: This cannot be undone unless you exported a backup!')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      applyTheme();
+      updateSummary();
+      renderDays();
+      renderSetupChecklist();
+      renderKpiTable();
+      renderChart();
+      showToast('All data reset.');
+    }
+
+    // Wire events
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-week]').forEach(p => p.addEventListener('click', () => { filters.week = p.dataset.week; syncFilterPills(); renderDays(); }));
+    document.querySelectorAll('[data-type]').forEach(p => p.addEventListener('click', () => { filters.type = p.dataset.type; syncFilterPills(); renderDays(); }));
+    document.querySelectorAll('[data-status]').forEach(p => p.addEventListener('click', () => { filters.status = p.dataset.status; syncFilterPills(); renderDays(); }));
+    document.getElementById('searchInput').addEventListener('input', e => { filters.search = e.target.value; renderDays(); });
+
+    // Init
+    applyTheme();
+    updateSummary();
+    renderDays();
+    renderKeywords();
+    renderSetupChecklist();
+    renderKpiTable();
+    renderChart();
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase_init.js?v=3.0"></script>
+  <script>
+    (function () {
+      const gate = document.getElementById('social-auth-gate');
+      const gateTitle = document.getElementById('social-gate-title');
+      const gateMsg = document.getElementById('social-gate-msg');
+      const gateBack = document.getElementById('social-gate-back');
+      const root = document.getElementById('social-plan-root');
+      const adminLink = document.getElementById('social-admin-link');
+
+      function denyAccess(title, msg) {
+        if (root) root.style.display = 'none';
+        if (gate) gate.style.display = 'flex';
+        if (gateTitle) gateTitle.textContent = title;
+        if (gateMsg) gateMsg.textContent = msg;
+        if (gateBack) gateBack.style.display = 'inline-flex';
+      }
+
+      function grantAccess(user) {
+        if (gate) gate.style.display = 'none';
+        if (root) root.style.display = 'block';
+        if (adminLink && user === 'admin') adminLink.style.display = 'inline-flex';
+        if (typeof renderChart === 'function') renderChart();
+      }
+
+      (window.bpAuthReady || Promise.resolve(null)).then(async (authUser) => {
+        if (!authUser) {
+          denyAccess('Login Required', 'Please log in through BP Travel Tools to access this page.');
+          return;
+        }
+        const verifiedUser = (window.bpEmailToUsername ? window.bpEmailToUsername(authUser.email) : '').toLowerCase().trim();
+        if (verifiedUser === 'admin') {
+          grantAccess(verifiedUser);
+          return;
+        }
+        try {
+          const visDoc = await db.collection('slw_settings').doc('tool_visibility').get();
+          if (visDoc.exists && visDoc.data()['tool-travanora-social-plan'] === false) {
+            denyAccess('Access Restricted', 'This tool is currently hidden by the Admin.');
+            return;
+          }
+          const cfgDoc = await db.collection('slw_settings').doc('social_plan_config').get();
+          const allowed = (cfgDoc.exists && Array.isArray(cfgDoc.data()?.allowedUsers))
+            ? cfgDoc.data().allowedUsers.map(u => String(u).toLowerCase().trim())
+            : ['admin'];
+          if (allowed.includes(verifiedUser)) {
+            grantAccess(verifiedUser);
+          } else {
+            denyAccess('Access Denied', 'You do not have permission to view the TravaNora 30-Day Social Media Plan. Ask Admin (@admin) to enable your access.');
+          }
+        } catch (err) {
+          console.error('Social plan permission check failed:', err);
+          denyAccess('Permission Check Failed', 'Could not verify your access right now. Please try again or contact Admin.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

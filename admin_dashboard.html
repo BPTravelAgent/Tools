@@ -613,6 +613,40 @@
       </div>
     </div>
 
+    <!-- TravaNora 30-Day Social Media Plan Access Control -->
+    <div class="admin-card" style="margin-top: 30px; border: 2px solid rgba(20, 184, 166, 0.35);">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:10px; color:#0f766e;">
+            <img src="TravaNora/Logo.png" alt="TravaNora" style="width:28px; height:28px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid rgba(20,184,166,0.35); padding:2px;">
+            TravaNora 30-Day Social Media Plan — Access Control
+          </h3>
+          <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text2);">
+            Choose which team members can see the main portal card and open the 30-Day FB / IG / TikTok Growth Command Center.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="social-plan-admin-msg" style="font-size:0.82rem; font-weight:600; color:var(--text2);"></span>
+          <a href="travanora_social_plan.html" target="_blank" style="background:#0d9488; color:white; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fas fa-external-link-alt"></i> Open 30-Day Plan
+          </a>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h4 style="margin:0; font-size:0.95rem; font-weight:700; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-user-lock" style="color:#0d9488;"></i> Staff Allowed to View 30-Day Social Media Plan
+          </h4>
+          <span style="font-size:0.78rem; color:var(--text2);">Unticked users cannot see the card or open <code>travanora_social_plan.html</code>.</span>
+        </div>
+        <div id="social-plan-access-users-container"
+          style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px;">
+          <!-- Checkboxes populated dynamically from slw_credentials -->
+        </div>
+      </div>
+    </div>
+
     <div class="admin-card" style="margin-top: 30px;">
       <div
         style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
@@ -863,6 +897,7 @@
       { id: 'tool-quotation', name: 'Airfare Quotation' },
       { id: 'tool-itinerary', name: 'Tour Itinerary Builder' },
       { id: 'tool-travanora-itinerary', name: 'TravaNora Itinerary Builder' },
+      { id: 'tool-travanora-social-plan', name: 'TravaNora 30-Day Social Plan' },
       { id: 'tool-group-tour', name: 'Group Tour Builder' },
       { id: 'tool-costing', name: 'Tour Costing Builder' },
       { id: 'tool-booking-confirmation', name: 'Booking Confirmation Voucher' },
@@ -1052,6 +1087,7 @@
           renderUserManagementTable();
           renderStatuses();
           renderTravaNoraAccessList();
+          renderSocialPlanAccessList();
         });
 
         // Listen for user status updates
@@ -1210,6 +1246,17 @@
           if (cntEl) cntEl.textContent = `${cnt} Quotation${cnt === 1 ? '' : 's'}`;
         }, err => console.warn('travanora_quotation_index listen error:', err));
 
+        // Listen for TravaNora 30-Day Social Plan Access Config
+        db.collection('slw_settings').doc('social_plan_config').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          socialPlanAdminConfig = {
+            allowedUsers: Array.isArray(d.allowedUsers)
+              ? Array.from(new Set(['admin', ...d.allowedUsers.map(u => String(u).toLowerCase().trim()).filter(Boolean)]))
+              : ['admin']
+          };
+          renderSocialPlanAccessList();
+        }, err => console.warn('social_plan_config listen error:', err));
+
         // Refresh timestamps every minute
         setInterval(renderStatuses, 60000);
         refreshEcosystemMonitor();
@@ -1224,6 +1271,78 @@
         }
       }
     });
+
+    // ── TRAVANORA 30-DAY SOCIAL PLAN ACCESS CONTROLS ──
+    let socialPlanAdminConfig = {
+      allowedUsers: ['admin']
+    };
+
+    function renderSocialPlanAccessList() {
+      const container = document.getElementById('social-plan-access-users-container');
+      if (!container) return;
+      const allowedSet = new Set((socialPlanAdminConfig.allowedUsers || ['admin']).map(u => String(u).toLowerCase().trim()));
+      allowedSet.add('admin');
+
+      const allUsernames = Array.from(new Set(['admin', ...Object.keys(portalUsers || {})])).sort((a, b) => {
+        if (a === 'admin') return -1;
+        if (b === 'admin') return 1;
+        return a.localeCompare(b);
+      });
+
+      container.innerHTML = allUsernames.map(uname => {
+        const u = (portalUsers && portalUsers[uname]) || (USERS && USERS[uname]) || { name: uname, role: uname === 'admin' ? 'admin' : 'user' };
+        const isLockedAdmin = uname === 'admin';
+        const isAllowed = isLockedAdmin || allowedSet.has(uname.toLowerCase());
+        const safeUname = escapeHtml(uname);
+        const safeName = escapeHtml(u.name || uname);
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:${isAllowed ? 'rgba(20,184,166,0.1)' : 'var(--surface2)'}; border:1px solid ${isAllowed ? 'rgba(20,184,166,0.4)' : 'var(--border)'}; border-radius:8px; cursor:${isLockedAdmin ? 'not-allowed' : 'pointer'};">
+            <span style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <input type="checkbox" ${isAllowed ? 'checked' : ''} ${isLockedAdmin ? 'disabled' : ''} onchange="toggleSocialPlanUserAccess('${safeUname}', this.checked)" style="width:17px; height:17px; accent-color:#0d9488; cursor:${isLockedAdmin ? 'not-allowed' : 'pointer'};">
+              <span style="display:flex; flex-direction:column; min-width:0;">
+                <span style="font-weight:700; font-size:0.9rem; color:var(--text);">${safeName}</span>
+                <span style="font-size:0.74rem; color:var(--text2); font-family:monospace;">@${safeUname}</span>
+              </span>
+            </span>
+            <span style="font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:999px; background:${isLockedAdmin ? '#0f766e' : (isAllowed ? '#15803d' : '#64748b')}; color:#fff; white-space:nowrap;">
+              ${isLockedAdmin ? 'OWNER' : (isAllowed ? 'ALLOWED' : 'BLOCKED')}
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function toggleSocialPlanUserAccess(username, isAllowed) {
+      const uname = String(username || '').toLowerCase().trim();
+      if (!uname || uname === 'admin') return;
+      const msgEl = document.getElementById('social-plan-admin-msg');
+      const nextSet = new Set((socialPlanAdminConfig.allowedUsers || ['admin']).map(u => String(u).toLowerCase().trim()));
+      nextSet.add('admin');
+      if (isAllowed) {
+        nextSet.add(uname);
+      } else {
+        nextSet.delete(uname);
+      }
+      const nextList = Array.from(nextSet);
+      try {
+        await db.collection('slw_settings').doc('social_plan_config').set({
+          allowedUsers: nextList,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser || 'admin'
+        }, { merge: true });
+        socialPlanAdminConfig.allowedUsers = nextList;
+        renderSocialPlanAccessList();
+        if (msgEl) {
+          msgEl.style.color = isAllowed ? '#15803d' : '#b45309';
+          msgEl.textContent = isAllowed ? `✓ Allowed @${uname} to view Social Plan` : `✕ Blocked @${uname} from Social Plan`;
+        }
+        if (window.slwLogActivity) {
+          window.slwLogActivity(`${isAllowed ? 'Granted' : 'Revoked'} TravaNora 30-Day Social Plan access for ${uname}`);
+        }
+      } catch (e) {
+        alert('Failed to update Social Plan access: ' + (e.message || e));
+      }
+    }
 
     // ── TRAVANORA INQ HUB ADMIN CONTROLS ──
     let travaNoraAdminConfig = {

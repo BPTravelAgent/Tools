@@ -2161,6 +2161,28 @@
           </div>
         </a>
 
+        <!-- Tool 3C: TravaNora 30-Day Social Media Plan -->
+        <a class="tool-card card-teal" href="travanora_social_plan.html" target="_blank" id="tool-travanora-social-plan"
+          onclick="window.slwLogActivity('Opened TravaNora 30-Day Social Plan')"
+          style="border-color: rgba(20, 184, 166, 0.35);">
+          <div class="tool-icon"
+            style="background: linear-gradient(135deg, #071b2d 0%, #0d9488 65%, #f59e0b 100%); color: #ffffff; padding: 6px;">
+            <img src="TravaNora/Logo.png" alt="TravaNora"
+              style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 2px;">
+          </div>
+          <h3>TravaNora 30-Day Social Plan</h3>
+          <p>Daily FB, Instagram &amp; TikTok content calendar with scripts, captions, hashtags, tick tracker, KPI
+            monitor &amp; free stock video links.</p>
+          <div class="tool-features">
+            <span class="feature-tag" style="background: rgba(20, 184, 166, 0.14); color: #0f766e;">30-Day Plan</span>
+            <span class="feature-tag">FB · IG · TikTok</span>
+            <span class="feature-tag">KPI Tracker</span>
+          </div>
+          <div class="tool-action" style="color: #0d9488;">
+            Open Growth Plan <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
         <!-- Tool 4: Group Tour Builder -->
         <div class="tool-card card-gold" id="tool-group-tour">
           <div class="tool-icon">
@@ -2577,6 +2599,8 @@
     let unsubCredentials = null;
     let unsubVisibility = null;
     let unsubHubUrls = null;
+    let unsubSocialPlanConfig = null;
+    let socialPlanAllowedUsers = ['admin'];
     let hubCustomUrls = { flowbotUrl: '', videoEditorUrl: '' };
 
     // Read any locally cached avatars into USERS initially
@@ -2591,6 +2615,7 @@
       if (typeof unsubCredentials === 'function') { unsubCredentials(); unsubCredentials = null; }
       if (typeof unsubVisibility === 'function') { unsubVisibility(); unsubVisibility = null; }
       if (typeof unsubHubUrls === 'function') { unsubHubUrls(); unsubHubUrls = null; }
+      if (typeof unsubSocialPlanConfig === 'function') { unsubSocialPlanConfig(); unsubSocialPlanConfig = null; }
     }
 
     function startPortalRealtimeSync() {
@@ -2647,13 +2672,23 @@
           checkHubEcosystemStatus();
         }, err => console.warn('hub_urls sync:', err));
       }
+
+      if (!unsubSocialPlanConfig) {
+        unsubSocialPlanConfig = db.collection('slw_settings').doc('social_plan_config').onSnapshot(doc => {
+          const d = doc.exists ? (doc.data() || {}) : {};
+          socialPlanAllowedUsers = Array.isArray(d.allowedUsers)
+            ? Array.from(new Set(['admin', ...d.allowedUsers.map(u => String(u).toLowerCase().trim()).filter(Boolean)]))
+            : ['admin'];
+          applyToolVisibility();
+        }, err => console.warn('social_plan_config sync:', err));
+      }
     }
 
     let latestVisibilityData = {};
 
     function applyToolVisibility() {
       const toolIds = [
-        'tool-airasia', 'tool-quotation', 'tool-itinerary', 'tool-travanora-itinerary', 'tool-group-tour',
+        'tool-airasia', 'tool-quotation', 'tool-itinerary', 'tool-travanora-itinerary', 'tool-travanora-social-plan', 'tool-group-tour',
         'tool-costing', 'tool-booking-confirmation', 'tool-database', 'tool-ai-assistant', 'tool-passport-scanner',
         'tool-domarco', 'tool-evago', 'tool-visa-check', 'tool-vn-visa', 'tool-pdf-editor',
         'tool-passport-scanner-v2', 'tool-travanora-web', 'tool-flowbot', 'tool-video-editor'
@@ -2663,6 +2698,11 @@
         if (el) {
           if (currentUser === 'admin') {
             el.style.display = ''; // Admin sees everything
+          } else if (id === 'tool-travanora-social-plan') {
+            const uname = String(currentUser || '').toLowerCase().trim();
+            const isGloballyVisible = latestVisibilityData[id] !== false;
+            const isUserAllowed = socialPlanAllowedUsers.includes(uname);
+            el.style.display = (isGloballyVisible && isUserAllowed) ? '' : 'none';
           } else {
             if (latestVisibilityData[id] === false) {
               el.style.display = 'none';

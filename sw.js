@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-tools-v82';
+const CACHE_NAME = 'bp-tools-v83';
 
 const ASSETS_TO_CACHE = [
   '.',
@@ -34,7 +34,8 @@ const ASSETS_TO_CACHE = [
   './team_chat.js',
   './auth_security.js',
   './js/cloud_vault_radar.js?v=1.1',
-  './cloud_radar.html'
+  './cloud_radar.html',
+  './travanora_social_plan.html'
 ];
 
 // Install event: cache basic assets
