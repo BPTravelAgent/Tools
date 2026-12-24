@@ -449,6 +449,118 @@
       .day-body { display: block !important; }
       body { background: #fff !important; color: #000 !important; }
     }
+  
+    /* === V2 ADVANCED AI STUDIO & USER-FRIENDLY ENHANCEMENTS === */
+    .today-spotlight {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(245, 158, 11, 0.1));
+      border: 1.5px solid rgba(20, 184, 166, 0.45);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+    @media (max-width: 780px) { .today-spotlight { grid-template-columns: 1fr; } }
+    .today-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gold); margin-bottom: 4px;
+    }
+    .today-title { font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .today-sub { font-size: 12.5px; color: var(--text-soft); margin-top: 3px; }
+    .today-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+    @media (max-width: 780px) { .today-actions { justify-content: flex-start; } }
+
+    .subtabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 14px;
+      padding: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .subtab-btn {
+      padding: 7px 12px; border-radius: 8px;
+      border: none; background: transparent;
+      color: var(--text-soft); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.14s ease;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .subtab-btn:hover { color: var(--text); background: var(--teal-soft); }
+    .subtab-btn.active { background: var(--teal); color: #041918; }
+    .subpane { display: none; }
+    .subpane.active { display: block; animation: fadeIn 0.16s ease; }
+
+    .prompt-box {
+      background: linear-gradient(180deg, rgba(7, 16, 28, 0.92), rgba(10, 25, 42, 0.95));
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.6px;
+      white-space: pre-wrap;
+      color: #e2f2ff;
+      line-height: 1.58;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] .prompt-box {
+      background: #0d1d31;
+      color: #e8f3ff;
+    }
+    .vo-box {
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.58;
+    }
+
+    .studio-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 900px) { .studio-grid { grid-template-columns: 1fr; } }
+    .field-group { margin-bottom: 12px; }
+    .field-group label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-soft); margin-bottom: 5px;
+    }
+    .field-group select, .field-group input[type="text"] {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; font-family: inherit;
+    }
+    .field-group select:focus, .field-group input[type="text"]:focus {
+      outline: none; border-color: var(--teal);
+    }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      cursor: pointer; transition: 0.14s; background: var(--bg);
+    }
+    .swatch:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .swatch-color { height: 48px; }
+    .swatch-meta { padding: 8px 10px; font-size: 12px; }
+    .swatch-meta strong { display: block; color: var(--text); }
+    .swatch-meta span { color: var(--text-muted); font-family: monospace; font-size: 11px; }
+
+    .confetti-piece {
+      position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+      pointer-events: none; z-index: 2000;
+      animation: confettiFall 1.9s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(96vh) rotate(540deg); opacity: 0; }
+    }
+
+    .badge-ai { background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(20,184,166,0.2)); color: #5eead4; border: 1px solid rgba(20,184,166,0.35); }
+    [data-theme="light"] .badge-ai { color: #0f766e; }
+
   </style>
 </head>
 <body>
@@ -484,7 +596,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Days Completed</div>
           <div class="kpi-val" id="statDays">0 / 30</div>
-          <div class="kpi-note">All 6 tasks ticked = Day Complete</div>
+          <div class="kpi-note">6/6 ticks = Confetti + Day Done!</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Total Checklist Progress</div>
@@ -513,6 +625,7 @@
     <!-- Nav Tabs -->
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="plan">📅 30-Day Plan</button>
+      <button class="tab-btn" data-tab="aistudio">🤖 AI Prompt Studio</button>
       <button class="tab-btn" data-tab="resources">🎬 Free Video &amp; Tools</button>
       <button class="tab-btn" data-tab="kpi">📊 KPI Monitor</button>
       <button class="tab-btn" data-tab="playbook">🚀 Growth Playbook</button>
@@ -521,6 +634,7 @@
 
     <!-- TAB 1: 30-DAY PLAN -->
     <section id="tab-plan" class="panel active">
+      <div class="today-spotlight" id="todaySpotlight"></div>
       <div class="alert-banner">
         <div>⚡</div>
         <div>
@@ -559,6 +673,177 @@
       </div>
 
       <div id="daysContainer"></div>
+    </section>
+
+    
+    <!-- TAB 6: AI PROMPT STUDIO -->
+    <section id="tab-aistudio" class="panel">
+      <div class="alert-banner">
+        <div>🤖</div>
+        <div>
+          <strong>Be #1 Visual Brand in Sri Lanka:</strong>
+          Every Day Card in your <strong>30-Day Plan</strong> now has ready-to-copy <strong>Google Flow (Veo) 10s Video Prompt</strong>, <strong>AI Image Prompt</strong>, and <strong>10s Voiceover Script</strong>! Use this Studio to invent unlimited extra viral ideas in seconds.
+        </div>
+      </div>
+
+      <!-- Interactive Prompt Builder -->
+      <div class="card">
+        <div class="box-head">
+          <h4>✨ Live TravaNora AI Prompt Builder (Google Flow / Veo / Midjourney / Nano Banana / Imagen)</h4>
+          <button class="btn btn-primary btn-sm" onclick="copyTextById('genOutput', 'AI Prompt copied!')">📋 Copy Generated Prompt</button>
+        </div>
+        <div class="studio-grid">
+          <div>
+            <div class="field-group">
+              <label>1. Destination / Topic</label>
+              <select id="genDest" onchange="buildCustomPrompt()">
+                <option value="Thailand (Bangkok nightlife, Pratunam shopping, Phuket/Krabi emerald islands)">🇹🇭 Thailand (Bangkok + Islands)</option>
+                <option value="Dubai (Burj Khalifa, Dubai Mall Fountain, Desert Safari, Marina yacht)">🇦🇪 Dubai (Skyline + Desert)</option>
+                <option value="Malaysia (Kuala Lumpur Petronas Towers, Genting Highlands, Batu Caves)">🇲🇾 Malaysia (KL + Genting)</option>
+                <option value="Vietnam (Da Nang Golden Bridge, Ha Long Bay cruise, Hoi An lanterns)">🇻🇳 Vietnam (Golden Bridge + Ha Long)</option>
+                <option value="Singapore (Marina Bay Sands, Gardens by the Bay Supertrees, Sentosa)">🇸🇬 Singapore (Family + Luxury)</option>
+                <option value="Malaysia + Singapore Combo Tour (Petronas Towers + Gardens by the Bay)">🇲🇾+🇸🇬 Malaysia &amp; Singapore Combo</option>
+                <option value="India (Taj Mahal sunrise, Jaipur palaces, Kerala backwaters, Chennai)">🇮🇳 India (Taj Mahal + Kerala)</option>
+                <option value="CMB Katunayake Airport departure experience, passports &amp; boarding pass">✈️ Air Tickets / CMB Airport</option>
+                <option value="Tourist Visa approval documents, passport &amp; luxury boutique desk">🛂 Visa Assistance / Authority</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>2. Creative Vibe (Make People Stop Scrolling!)</label>
+              <select id="genVibe" onchange="buildCustomPrompt()">
+                <option value="luxury">👑 Ultra-Luxury Cinematic (High Trust &amp; Prestige)</option>
+                <option value="viral">🔥 Fast-Cut Viral Hook (Max Reach &amp; TikTok)</option>
+                <option value="honeymoon">💝 Romantic Couple / Honeymoon Dream</option>
+                <option value="family">👨‍👩‍👧‍👦 Warm Family Joy (Kids &amp; Parents)</option>
+                <option value="authority">🛡️ Expert Authority / Scam-Safe / Visa Trust</option>
+                <option value="pov">🎥 First-Time Flyer POV (Ultra-Relatable)</option>
+                <option value="urgent">⏳ Festive / Flash Deal Urgency</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>3. Output Type</label>
+              <select id="genType" onchange="buildCustomPrompt()">
+                <option value="flow10">🎥 Google Flow / Veo — 10s Video Prompt</option>
+                <option value="image">🖼️ AI Image Prompt (Hero / 4-Img Cover)</option>
+                <option value="i2v">🎞️ Image-to-Video Motion Prompt (Animate a Photo)</option>
+                <option value="vo">🗣️ 10s Singlish/English Voiceover + On-Screen Text</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>4. Aspect Ratio</label>
+              <select id="genRatio" onchange="buildCustomPrompt()">
+                <option value="9:16 vertical">9:16 Vertical (Reels · TikTok · Shorts · Stories)</option>
+                <option value="4:5 vertical">4:5 Vertical (Instagram Carousel / FB Portrait)</option>
+                <option value="1:1 square">1:1 Square (Facebook 4-Image Grid)</option>
+                <option value="16:9 widescreen">16:9 Widescreen (YouTube / Website Banner)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>5. Optional Offer / Custom Twist</label>
+              <input type="text" id="genTwist" placeholder="e.g. 4N/5D from LKR 185,000 · Feb 4 Long Weekend" oninput="buildCustomPrompt()" />
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <pre class="prompt-box" id="genOutput" style="min-height:285px;flex:1;"></pre>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a class="btn btn-primary btn-sm" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Open Google Flow ↗</a>
+              <a class="btn btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini / Imagen ↗</a>
+              <a class="btn btn-sm" href="https://ideogram.ai/" target="_blank" rel="noopener noreferrer">Ideogram (Text-Safe) ↗</a>
+              <a class="btn btn-sm" href="https://klingai.com/" target="_blank" rel="noopener noreferrer">Kling AI ↗</a>
+              <a class="btn btn-sm" href="https://www.capcut.com/" target="_blank" rel="noopener noreferrer">Finish in CapCut ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Flow 10s Master Guideline -->
+      <div class="card">
+        <div class="box-head"><h4>🎬 Google Flow (Veo) — 10-Second Viral Video Master Formula</h4></div>
+        <div class="playbook-grid">
+          <div class="box">
+            <div class="box-head"><h4>⏱️ The 3-Act 10s Structure</h4></div>
+            <ul class="info-list">
+              <li><strong>0–3s (Scroll-Stop Hook):</strong> Dramatic motion (drone dive, snap cut, macro zoom, sunset burst). NEVER start with a slow wide static shot!</li>
+              <li><strong>3–7s (Hero Emotion):</strong> Show the exact dream — infinity pool, lantern street, shopping bags, desert sunset, joyful Sri Lankan travelers.</li>
+              <li><strong>7–10s (Clean CTA / Loop):</strong> Leave clean dark/sky space at top or bottom for crisp Canva/CapCut headline + "Comment VISA / DUBAI / TRIP!"</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="box-head"><h4>💎 Pro Workflow (Zero AI Errors!)</h4></div>
+            <ul class="info-list">
+              <li><strong>Never ask Flow/Veo to render long Sinhala text!</strong> AI video often spells text wrong. Always put <code>no text, no watermark</code> in the prompt and add sharp bold Sinhala/English text in <strong>CapCut</strong>!</li>
+              <li><strong>Chain clips for ultra-viral pacing:</strong> Generate <strong>2× 5s–8s clips</strong> (or 10s clip), slice every <strong>1.5–2.5s</strong> in CapCut, add beat-sync sound + clean voiceover!</li>
+              <li><strong>Best Settings:</strong> Always pick <strong>9:16 portrait</strong>, export <strong>1080×1920</strong>, keep important action inside center 70% safe zone (avoid TikTok/Reels right-side icons!).</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="box-head"><h4>🔥 Camera Move Words That Wow</h4></div>
+            <ul class="info-list">
+              <li><strong>FPV drone fly-through</strong> — breathtaking speed past landmarks</li>
+              <li><strong>Smooth gimbal push-in</strong> — luxury boutique prestige</li>
+              <li><strong>Whip-pan transition</strong> — snappy country-to-country debates</li>
+              <li><strong>Golden hour rim lighting</strong> — instant million-dollar movie look</li>
+              <li><strong>Shallow depth of field macro</strong> — passports, documents, coffee</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand Vibe Identity Kit -->
+      <div class="card">
+        <div class="box-head"><h4>🎨 Signature TravaNora Brand Vibe (Consistent #1 Identity Across Every Post!)</h4></div>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px;">
+          Goal: Any Sri Lankan scrolling FB / IG / TikTok should instantly feel <strong>"Whoa — that's TravaNora Travel!"</strong> in 0.5 seconds. Click any color swatch to copy its HEX code into Canva/CapCut:
+        </p>
+        <div class="swatch-row">
+          <div class="swatch" onclick="copyText('#07182B', 'Copied #07182B Midnight Navy!')">
+            <div class="swatch-color" style="background:#07182B;"></div>
+            <div class="swatch-meta"><strong>Midnight Navy</strong><span>#07182B · Sky / Base</span></div>
+          </div>
+          <div class="swatch" onclick="copyText('#14B8A6', 'Copied #14B8A6 Ocean Teal!')">
+            <div class="swatch-color" style="background:#14B8A6;"></div>
+            <div class="swatch-meta"><strong>Ocean Teal</strong><span>#14B8A6 · Accents / Fresh</span></div>
+          </div>
+          <div class="swatch" onclick="copyText('#F59E0B', 'Copied #F59E0B Sunset Gold!')">
+            <div class="swatch-color" style="background:#F59E0B;"></div>
+            <div class="swatch-meta"><strong>Sunset Gold</strong><span>#F59E0B · Luxury / CTAs</span></div>
+          </div>
+          <div class="swatch" onclick="copyText('#FFFFFF', 'Copied #FFFFFF Crisp White!')">
+            <div class="swatch-color" style="background:#FFFFFF;border-bottom:1px solid #cbd5e1;"></div>
+            <div class="swatch-meta"><strong>Crisp White</strong><span>#FFFFFF · Clean Headlines</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Tool Links -->
+      <h3 class="section-title">🧰 Best AI Video, Image &amp; Voice Tools (Verified Links)</h3>
+      <div class="res-grid">
+        <div class="res-card">
+          <div><h4>Google Flow (Veo) <span class="badge badge-ai">TOP VIDEO AI</span></h4><p>Best cinematic 8–10s AI travel clips with native SFX &amp; camera control. Paste any Day Card’s Flow prompt directly!</p></div>
+          <a class="btn btn-primary btn-sm" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Open Google Flow ↗</a>
+        </div>
+        <div class="res-card">
+          <div><h4>Google Gemini / Imagen <span class="badge b-done">IMAGES</span></h4><p>Generate ultra-clean photorealistic 4:5 &amp; 1:1 travel cover images and refine Sinhala/Singlish hooks fast.</p></div>
+          <a class="btn btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Open Gemini ↗</a>
+        </div>
+        <div class="res-card">
+          <div><h4>Kling AI <span class="badge badge-ai">IMAGE→VIDEO</span></h4><p>Great for animating any static Unsplash/Canva photo into silky 5–10s drone motion clips.</p></div>
+          <a class="btn btn-sm" href="https://klingai.com/" target="_blank" rel="noopener noreferrer">Open Kling AI ↗</a>
+        </div>
+        <div class="res-card">
+          <div><h4>Ideogram <span class="badge b-grid">POSTERS</span></h4><p>Strongest AI image generator when you DO want crisp English poster text embedded cleanly into graphics.</p></div>
+          <a class="btn btn-sm" href="https://ideogram.ai/" target="_blank" rel="noopener noreferrer">Open Ideogram ↗</a>
+        </div>
+        <div class="res-card">
+          <div><h4>Runway <span class="badge b-reel">CINEMATIC</span></h4><p>High-end Gen-3/Gen-4 travel motion shots, camera-control panning, and dramatic transitions.</p></div>
+          <a class="btn btn-sm" href="https://runwayml.com/" target="_blank" rel="noopener noreferrer">Open Runway ↗</a>
+        </div>
+        <div class="res-card">
+          <div><h4>ElevenLabs <span class="badge b-event">VOICEOVER</span></h4><p>Ultra-natural English &amp; multilingual voiceovers for luxury reels (tip: your real Sinhala voice builds EVEN MORE local trust!).</p></div>
+          <a class="btn btn-sm" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">Open ElevenLabs ↗</a>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: FREE VIDEO & TOOLS -->
@@ -1911,6 +2196,296 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
       document.getElementById('progressLabel').textContent = `${pct}% Complete (${doneDays}/30 days finished)`;
     }
 
+
+    // === V2 AI PROMPTS DATA (30 BESPOKE DAYS) ===
+    const AI_PROMPTS = {
+  "1": {
+    "vo": "0–2s: \"2027 eke oyaage passport ekata aluth stamp ekak gahamu da?\"\n2–6s: \"Dubai… Thailand… Malaysia… Vietnam… Singapore… India!\"\n6–10s: \"Tours, air tickets & visa — okkoma ekama place eken! Follow TravaNora Travel!\"",
+    "video": "9:16 vertical photorealistic cinematic travel commercial, 10 seconds, 4K film look.\nSignature TravaNora Travel palette: deep midnight navy sky, ocean teal water highlights, warm sunset gold rim light.\n[0–3s HOOK] Extreme close-up of a crisp boarding pass and maroon passport held beside an airplane window at golden hour sunrise, cloud sea glowing amber, slow push-in, gentle cabin hum + warm whoosh SFX.\n[3–7s HERO MONTAGE] Seamless whip-pan transitions through Dubai Burj Khalifa twilight, glowing Bangkok night street, Kuala Lumpur Petronas Towers reflection, and Ha Long Bay emerald drone reveal.\n[7–10s FINALE] Smiling young Sri Lankan couple rolling sleek carry-on luggage down a bright airport concourse toward golden sunlight, clean lower-third space for logo/text overlay.\nStyle: ultra-sharp lens, natural skin tones, stabilized gimbal, no gibberish text, no logos, no watermark, upbeat warm cinematic travel music cue.",
+    "image": "Luxury editorial travel agency hero poster photo, 1:1 square (or 4:5 vertical for IG), photorealistic.\nA stylish flat-lay & layered scene on dark midnight navy slate marble: sleek passport (no readable personal text), blank cream boarding pass, tiny golden model airplane, sunglasses, and subtle glowing portal arches framing tiny vistas of Dubai skyline, Bangkok lights, and Ha Long Bay emerald waters.\nLighting: dramatic warm sunset gold rim light with soft ocean teal ambient glow.\nComposition: clean uncluttered dark navy top-third negative space designed for adding crisp white headline text and TravaNora logo. Ultra-high resolution, magazine ad quality, no text, no watermark."
+  },
+  "2": {
+    "vo": "0–2s: \"Merry Christmas! Dubai Shopping Festival eka dan LIVE!\"\n2–6s: \"Fireworks, crazy discounts, saha cool winter weather!\"\n6–10s: \"January 17 wenakam witarai — comment DUBAI for fast visa & deals!\"",
+    "video": "9:16 vertical luxury travel reel, 10 seconds, cinematic 4K.\n[0–3s HOOK] Low-angle sweeping drone tilt-up revealing Burj Khalifa sparkling with warm golden festive lights against a deep midnight blue sky, soft golden bokeh confetti drifting in foreground, crisp bass boom SFX.\n[3–7s HERO] Smooth tracking shot inside a glittering luxury Dubai mall promenade with festive gold arches, cutting seamlessly to a golden sunset Desert Safari 4x4 cresting a sweeping sand dune kicking up backlit amber sand.\n[7–10s FINALE] Romantic twilight aerial pull-back over Dubai Marina glowing teal-and-gold water reflections with fireworks blooming gently above, clean dark sky space for text.\nColor grade: TravaNora signature midnight navy, champagne gold, subtle teal shadows. Photorealistic, zero distorted text, no watermark.",
+    "image": "Photorealistic luxury travel carousel cover image, 4:5 vertical, Christmas-meets-Dubai theme.\nForeground: glowing warm gold fairy-light frame on a sleek balcony overlooking the illuminated Burj Khalifa & dancing Dubai Fountain at twilight, deep midnight blue sky with subtle gold firework bursts, hints of ocean teal water reflections.\nComposition: generous dark negative space in the upper 30% for headline typography (\"DUBAI SHOPPING FESTIVAL LIVE\"). Ultra-crisp editorial photography, warm inviting holiday mood, no text, no watermark."
+  },
+  "3": {
+    "vo": "0–2s: \"Visa reject unoth ticket sallith loss!\"\n2–6s: \"Last-minute apply, document mismatch, saha bank balance mistakes!\"\n6–10s: \"Save this! Comment VISA — mama checklist eka WhatsApp karannam!\"",
+    "video": "9:16 vertical sleek editorial storytelling reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Dramatic macro overhead shot on a dark midnight navy desk: a gloved/clean hand holding a passport and crisp blank visa folder, warm amber desk lamp casts sharp shadow, subtle tense heartbeat pulse SFX.\n[3–7s HERO] Smooth dolly pan across neatly arranged travel documents, blank bank statement sheets, calculator, coffee cup, and boarding pass under cool teal and warm gold accent lighting — transitioning from cluttered to perfectly organized.\n[7–10s FINALE] Satisfying crisp slow-motion shot of a travel folder snapping neatly shut beside a glowing smartphone and model airplane, camera glides upward leaving clean dark area for CTA text.\nHigh contrast, ultra-clean commercial photography, zero readable fake text/names, no watermark.",
+    "image": "Minimalist high-authority travel studio photograph, 4:5 vertical.\nDark midnight navy tabletop featuring a crisp closed travel document organizer, passport sleeve, sleek metallic pen, boarding pass silhouette, and subtle glowing amber warning light accent turning into calming teal check-glow.\nComposition: bold dark clean space on top half for high-impact hook text overlay. Ultra-clean agency branding aesthetic, tack-sharp depth of field, no readable text, no fake stamps, no watermark."
+  },
+  "4": {
+    "vo": "0–2s: \"First foreign trip eka — koheta yannada hithaganna barida?\"\n2–6s: \"Budget nam MY, TH, India! Scenic nam Vietnam! Luxury nam SG, Dubai!\"\n6–10s: \"Oyaage vibe eka comment karanna — best match eka dennam!\"",
+    "video": "9:16 vertical dynamic travel showcase, 10 seconds, seamless match-cut style, 4K.\n[0–3s HOOK] Young South Asian traveler spinning gently on a bright balcony holding a sunglasses case — instant snap-cut as sunglasses lower to reveal panoramic Bangkok street lights glowing gold & teal.\n[3–7s HERO] Rapid rhythmic 1-second match-cuts: Petronas Towers KL twilight reflection → Da Nang Golden Bridge floating above clouds → Taj Mahal pink sunrise mist → Singapore Marina Bay laser sky.\n[7–10s FINALE] Wide soaring drone reveal over turquoise tropical sea and golden horizon, space in center-top for bold text hook.\nRich TravaNora teal-and-gold color grade, crisp gimbal motion, no gibberish text, no watermark.",
+    "image": "Editorial split-panel travel collage poster background (4 clean square quadrants), 1:1 square, photorealistic.\nTop-left: vibrant Kuala Lumpur Petronas Towers twilight blue & gold. Top-right: lantern-lit Bangkok street energy. Bottom-left: emerald Ha Long Bay Vietnam mist at sunrise. Bottom-right: futuristic Singapore Gardens by the Bay glowing teal & gold.\nThin clean dark navy grid lines dividing panels, harmonious TravaNora navy-teal-gold color grading, sharp focus, zero text, zero watermark."
+  },
+  "5": {
+    "vo": "0–2s: \"Same flight eka — samahara aya Rs. 30,000 wadiyen pay karanawa!\"\n2–6s: \"Tue/Wed fly karanna, flexible dates check karanna, total baggage balance balanna!\"\n6–10s: \"Destination saha month eka comment karanna — live fare dennam!\"",
+    "video": "9:16 vertical crisp commercial reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Dramatic low-angle slow-motion shot of a commercial jetliner roaring into a golden sunset sky directly above the camera, lens flare catching wings, deep cinematic jet whoosh SFX.\n[3–7s HERO] Smooth transition into modern sunlit airport departure lounge — clean flight wing window view above teal twilight clouds, sleek smartphone screen glowing warmly in traveler's hand (abstract blue/gold interface, no readable text).\n[7–10s FINALE] Tranquil aerial shot gliding forward through glowing golden clouds toward horizon, clean center space for CTA overlay.\nSignature navy/teal/amber cinematic grade, ultra-smooth motion, no readable fake numbers/text, no watermark.",
+    "image": "Ultra-crisp luxury aviation photograph, 4:5 vertical.\nCommercial airplane wing viewed through an oval cabin window flying above a dramatic sea of deep navy twilight clouds lit along the horizon by intense warm sunset gold and soft ocean teal light. Subtle cabin interior rim light.\nLarge clean sky space in center for headline typography (\"CHEAP FLIGHT HACKS FROM CMB\"). Photorealistic, razor sharp, no text, no logos, no watermark."
+  },
+  "6": {
+    "vo": "0–2s: \"First trip — Malaysia da? Thailand da?\"\n2–6s: \"Malaysia: Genting & family vibe! Thailand: Shopping, beaches & street food!\"\n6–10s: \"Team MY da? Team TH da? Comment karala battle eka iwara karamu!\"",
+    "video": "9:16 vertical split-energy travel debate reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Fast horizontal whip-pan from gleaming Kuala Lumpur Petronas Towers against midnight blue sky straight into neon-gold Bangkok tuk-tuk gliding through lively wet night avenue, energetic snare hit SFX.\n[3–7s HERO] Alternating rhythmic 1-second flashes: lush misty Genting Highlands cable car above clouds ↔ turquoise Krabi Thailand longtail boat cruising emerald bay ↔ steaming Malaysian satay skewers ↔ glowing Bangkok night market.\n[7–10s FINALE] Dynamic diagonal split visual holding KL skyline on left (cool teal) and Bangkok sunset beach on right (warm gold), clean center divider for \"MY vs TH\" overlay.\nCrisp stabilized shots, zero distorted text, no watermark.",
+    "image": "Dramatic vertical split-screen travel photograph, 4:5 aspect ratio.\nLeft half: Kuala Lumpur Petronas Towers glowing crisp silver and ocean teal against a deep midnight blue twilight sky.\nRight half: vibrant tropical Thailand railay/krabi beach limestone cliffs and traditional longtail boat glowing in warm sunset gold.\nClean subtle lightning/glow seam down the exact center dividing both worlds seamlessly, top area darker for crisp white headline text. Photorealistic, no text, no watermark."
+  },
+  "7": {
+    "vo": "0–2s: \"First foreign trip eka stress nathuwa plan karaganne kohomada?\"\n2–6s: \"Itinerary, best ticket, hotel, visa — okkoma ekama reliable team eken!\"\n6–10s: \"TravaNora Travel — WhatsApp karanna, api okkoma handle karannam!\"",
+    "video": "9:16 vertical warm trustworthy brand film, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Warm sunlit morning shot in a sleek modern travel boutique desk: minimalist navy notebook, brass airplane figurine, steaming espresso, and traveler's hands neatly placing two passports in a leather folio.\n[3–7s HERO] Smooth lateral slide past glowing laptop screen showing dreamy blurred resort destination photos, transitioning to happy South Asian friends/family smiling joyfully walking past a bright airport boarding gate.\n[7–10s FINALE] Golden hour sunset view from an aircraft ascending over Sri Lankan coastline fading into clouds, warm hopeful mood, clean overlay area.\nWarm gold + calm teal grading, human warmth, authentic trust feel, no readable text, no watermark.",
+    "image": "Warm luxury travel agency workspace flat-lay photograph, 1:1 square.\nSleek dark navy desk surface with a soft cream leather passport holder, gold pen, miniature brass globe, warm ceramic coffee cup, sunglasses, and subtle teal botanical leaf shadow under golden morning window sunlight.\nCalm, trustworthy, boutique concierge atmosphere. Clean negative space in center-top for brand message. Photorealistic editorial style, no text, no watermark."
+  },
+  "8": {
+    "vo": "0–2s: \"2026 eke miss wechcha trip eka…\"\n2–6s: \"2027 eke aththatama yamu! Aluth countries, aluth memories!\"\n6–10s: \"Happy New Year from TravaNora Travel! Oyaa ekka yana kenawa tag karanna!\"",
+    "video": "9:16 vertical breathtaking New Year's Eve celebration reel, 10 seconds, cinematic 4K.\n[0–3s HOOK] Grand golden and teal fireworks bursting slowly above a dazzling metropolitan skyline reflected in mirror-calm dark blue water, sparkling ember particles drifting toward camera, resonant celebration boom SFX.\n[3–7s HERO] Dynamic euphoric montage: silhouettes of happy young travelers holding sparklers on a breezy rooftop → airplane soaring past glowing sunset clouds → tropical lantern sky floating over calm river.\n[7–10s FINALE] Slow-motion zoom toward brilliant starlight horizon transitioning to deep midnight navy twilight canvas ideal for \"HELLO 2027\" text.\nEpic cinematic color grade (navy + gold + teal sparkles), photorealistic, zero fake numbers/text, no watermark.",
+    "image": "Spectacular New Year's Eve travel celebration photo, 4:5 vertical.\nView from a glamorous twilight rooftop overlooking a futuristic city skyline with sweeping golden and ocean-teal fireworks blooming overhead in a starry midnight navy sky. Foreground shows out-of-focus warm bokeh string lights and a traveler's silhouette holding a passport pouch looking toward the fireworks.\nGenerous clean sky space for \"HELLO 2027\" headline. Ultra-sharp photorealistic, no text, no watermark."
+  },
+  "9": {
+    "vo": "0–2s: \"Happy New Year 2027! Me awurudde long weekends tika save karaganna!\"\n2–6s: \"Thai Pongal, Duruthu Poya, Feb 4, saha Chinese New Year!\"\n6–10s: \"Kalin book karoth loku saving ekak! Save this post now!\"",
+    "video": "9:16 vertical sleek 2027 travel-planner reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Crisp sunlit overhead shot of a luxury leather 2027 desk planner opening smoothly beside a gold fountain pen, tropical sunglasses, and iced latte — warm sunlight rays sweeping across page.\n[3–7s HERO] Quick uplifting travel flashes: emerald tropical pool floating breakfast → vibrant lantern festival street → misty mountain viewpoint → sunlit luxury hotel balcony overlooking turquoise ocean.\n[7–10s FINALE] Gentle camera rise above an open sleek suitcase beside bright window sunlight, clean calm space for call-to-action.\nRefined bright-gold & teal-navy palette, clean smooth motion, zero gibberish text, no watermark.",
+    "image": "Clean minimalist 2027 luxury travel planner flat-lay, 4:5 vertical.\nDeep midnight navy linen background with a minimalist cream open journal, shiny gold pen, sleek sunglasses, miniature golden airplane charm, and tropical green palm shadow catching warm morning light.\nHigh negative space inside the central frame to cleanly place Sri Lanka Jan–Feb 2027 long weekend dates in Canva. Studio editorial sharpness, no text, no watermark."
+  },
+  "10": {
+    "vo": "0–2s: \"Dubai Shopping Festival iwara wenna thawa dawas 15i!\"\n2–6s: \"Crazy sales, fireworks, desert sunset, saha cool winter weather!\"\n6–10s: \"Comment DUBAI — fast visa & best Jan fare check karannam!\"",
+    "video": "9:16 vertical high-energy luxury shopping & travel reel, 10 seconds, 4K.\n[0–3s HOOK] Fast drone dive toward illuminated Dubai Fountain water jets erupting in golden arcs in front of towering Burj Khalifa against electric twilight sky, cinematic bass drop SFX.\n[3–7s HERO] Rapid sleek cuts: fashionable luxury shopping bags swinging along glittering marble mall corridor → golden drone sweeps over Dubai skyline at dusk → vibrant colorful illuminated outdoor Global Village arches bustling joyfully at night.\n[7–10s FINALE] Sunset silhouette of Arabian camels crossing golden dunes with glowing warm sky leaving dark top space for \"LAST 15 DAYS\" text.\nDeep navy + molten gold + subtle teal shadows, photorealistic, no distorted text, no watermark.",
+    "image": "Opulent Dubai night lifestyle photograph, 4:5 vertical.\nSweeping view of Downtown Dubai and shimmering gold fountain lagoon at blue hour, subtle glowing firework trails and warm bokeh fairy lights in lower foreground. High-energy shopping festival glamour without clutter.\nClean deep midnight navy sky space at top for bold yellow/gold countdown headline. Ultra-sharp commercial photography, no text, no watermark."
+  },
+  "11": {
+    "vo": "0–2s: \"2027 eke trending ma trip eka: VIETNAM!\"\n2–6s: \"Ha Long Bay cruise, Da Nang Golden Bridge, saha Hoi An lantern nights!\"\n6–10s: \"Comment VIETNAM — full 5-day itinerary & visa details ewannam!\"",
+    "video": "9:16 vertical breathtaking cinematic Vietnam reel, 10 seconds, 4K.\n[0–3s HOOK] Epic soaring FPV drone fly-through past massive mossy stone hands holding the curved Golden Bridge above drifting soft morning clouds in Ba Na Hills, magical mist glow, airy flute-chime whoosh SFX.\n[3–7s HERO] Smooth water-skimming drone glide across emerald Ha Long Bay weaving between towering limestone karst islands and a classic white wooden cruise boat → transition to glowing golden silk lanterns reflecting on Hoi An river at twilight.\n[7–10s FINALE] Atmospheric cozy Vietnamese rooftop café shot overlooking charming misty old town rooftops at sunset.\nDreamy ocean-teal water + warm lantern gold aesthetic, photorealistic, no text, no watermark.",
+    "image": "Breathtaking vertical travel magazine cover photo of Vietnam, 4:5 vertical.\nDramatic aerial view combining the iconic curved Golden Bridge held by giant stone hands emerging through misty morning clouds in Da Nang, bathed in warm golden sunrise rays contrasting against deep cool emerald mountains.\nGenerous clean misty sky space at top for bold title overlay (\"VIETNAM 5-DAY GUIDE\"). Ultra-detailed photorealistic photography, no text, no watermark."
+  },
+  "12": {
+    "vo": "0–2s: \"First time BIA airport yaddi me mistakes 4 karanna epa!\"\n2–6s: \"3 hours early, 6-month passport rule, power bank carry-on, offline copies!\"\n6–10s: \"Save karaganna — first-time flyer friend kenekta yawanna!\"",
+    "video": "9:16 vertical crisp POV travel-guide reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Dynamic POV walking shot pushing a sleek matte-navy spinner suitcase across glowing polished airport terminal tiles toward panoramic departure windows glowing with dawn light, brisk airport ambiance SFX.\n[3–7s HERO] Clean fast macro cuts: traveler placing compact power bank neatly into backpack (not checked bag) → friendly glance at digital passport check → sleek boarding gate window showing aircraft parked on misty morning tarmac.\n[7–10s FINALE] Joyful traveler stepping onto jet bridge bathed in warm sunrise flare, clean background for \"SAVE THIS CHECKLIST\" overlay.\nModern cool-teal glass + warm amber sunrise lighting, ultra-smooth stabilized POV, no readable text, no watermark.",
+    "image": "Stylish airport travel guide cover image, 4:5 vertical.\nFirst-person cinematic shot from inside a sleek modern airport lounge looking out through floor-to-ceiling windows at a parked passenger jet under soft golden sunrise clouds. Traveler holds a clean leather passport cover and black carry-on handle in foreground.\nCalm uncluttered teal-navy upper sky area for crisp checklist title overlay. Magazine quality, photorealistic, no text, no watermark."
+  },
+  "13": {
+    "vo": "0–2s: \"Short flight, amazing culture, budget-friendly — INDIA!\"\n2–6s: \"Taj Mahal sunrise, Jaipur palaces, Kerala backwaters, saha Chennai shopping!\"\n6–10s: \"Comment INDIA — best itinerary & e-Visa help dennam!\"",
+    "video": "9:16 vertical royal cinematic India travel reel, 10 seconds, 4K.\n[0–3s HOOK] Enchanting slow drone reveal through soft rose-gold sunrise mist unveiling the white marble Taj Mahal mirrored seamlessly in its long reflecting pool, warm sitar swell SFX.\n[3–7s HERO] Smooth golden match-cuts: majestic amber-lit palace arches of Jaipur → serene emerald Kerala backwater canal with wooden houseboat gliding beneath arching palms → colorful vibrant silk sarees shimmering gently inside heritage market.\n[7–10s FINALE] Warm tranquil golden sunset reflection over calm Kerala waters silhouetted by palms, open sky space for text overlay.\nRich amber gold + emerald teal aesthetic, cinematic photorealism, no text, no watermark.",
+    "image": "Majestic travel photography poster of India, 4:5 vertical.\nIconic Taj Mahal at serene golden-peach sunrise framed symmetrically by elegant sandstone archway silhouette in foreground, misty glowing atmosphere reflected cleanly in tranquil turquoise reflecting pool.\nGenerous soft open sunrise sky above for crisp typography (\"INDIA WINTER ESCAPES\"). High-resolution editorial photography, no text, no watermark."
+  },
+  "14": {
+    "vo": "0–2s: \"Only visa? Only air ticket? Full package oni na!\"\n2–6s: \"Family, honeymoon, business — TravaNora api okkoma tailor karanawa!\"\n6–10s: \"Question ekak tiyenawada? Comment karanna — ikmanata reply karanawa!\"",
+    "video": "9:16 vertical clean brand concierge reel, 10 seconds, photorealistic 4K.\n[0–3s HOOK] Smooth slider close-up of a sleek modern office desk with deep navy backdrop, teal accent lamp, crisp white desk globe rotating slowly under warm golden light.\n[3–7s HERO] Fast reassuring visuals: gloved-clean hand stamping tidy travel itinerary ribbon → happy couple reviewing phone messages smiling warmly in cozy sunlit café → sleek airplane cruising over sparkling turquoise coast.\n[7–10s FINALE] Warm inviting view of open laptop + glowing smartphone resting beside fresh coffee & tropical postcard silhouette, clean space for Q&A CTA.\nPolished TravaNora navy-teal-gold palette, sharp commercial look, no fake readable text, no watermark.",
+    "image": "Clean modern boutique travel FAQ graphic background, 4:5 vertical.\nDeep midnight navy velvety gradient backdrop illuminated on lower edge by soft warm golden glow and crisp geometric ocean-teal glass accents with blurred bokeh travel symbols (tiny silhouette plane, compass ring) floating delicately around edges.\nLarge spotless dark central canvas for crisp white FAQ text blocks designed in Canva. Ultra-modern agency branding, no text, no watermark."
+  },
+  "15": {
+    "vo": "0–2s: \"Perfect 4-Day Dubai plan eka save karaganna!\"\n2–6s: \"Burj Khalifa, Gold Souk, Desert Safari, Miracle Garden & Dhow Cruise!\"\n6–10s: \"Comment DUBAI — customized quote & visa guide ewannam!\"",
+    "video": "9:16 vertical ultra-glossy Dubai itinerary reel, 10 seconds, 4K.\n[0–3s HOOK] Aerial sunrise hyper-glide soaring right past glistening Burj Khalifa spire piercing soft golden desert clouds, cinematic chord rise SFX.\n[3–7s HERO] Rapid 1-second powerhouse highlights: golden traditional Abra boat crossing sparkling creek → thrilling desert dune-bashing spray backlit amber → blooming floral heart arches in Miracle Garden → luxury glowing yacht sailing Dubai Marina night skyline.\n[7–10s FINALE] Wide radiant golden-hour pull-back over Palm Jumeirah crescent glowing ocean teal, open sky for \"4-DAY DUBAI PLAN\" overlay.\nHigh-end commercial tourism look, zero distorted text, no watermark.",
+    "image": "Epic vertical Dubai collage-free hero view, 4:5 vertical.\nSweeping twilight panoramic view from a desert ridge looking toward distant glittering golden skyline of Dubai rising over silky amber dunes, subtle glowing evening sky fading from rich gold horizon to deep midnight navy zenith.\nLarge clean upper sky for bold 4-day itinerary title. Photorealistic 8K magazine aesthetic, no text, no watermark."
+  },
+  "16": {
+    "vo": "0–2s: \"Next Friday Thai Pongal! 3-day long weekend ekak!\"\n2–6s: \"Short flights under 4 hours — Chennai, Kuala Lumpur, Bangkok!\"\n6–10s: \"Seats ikmanata iwara wenawa — comment WEEKEND for quick fares!\"",
+    "video": "9:16 vertical sunny quick-escape travel reel, 10 seconds, 4K.\n[0–3s HOOK] Joyful shot of a traveler zipping shut a stylish compact cabin suitcase beside a sunlit balcony overlooking palm trees and morning sky, crisp zipper + uplifting chime SFX.\n[3–7s HERO] Fast breezy cuts: bright tropical infinity pool reflecting blue clouds → Kuala Lumpur sunset city view from rooftop lounge → vibrant Bangkok rooftop iced drink overlooking glowing river → golden South Indian temple gopuram catching warm sun.\n[7–10s FINALE] Relaxed traveler putting on sunglasses in a sunny airplane window seat, pure weekend-freedom energy, open upper area for text.\nBright golden-hour warmth paired with crisp teal skies, photorealistic, no text, no watermark.",
+    "image": "Vibrant long-weekend getaway cover image, 4:5 vertical.\nSun-drenched tropical infinity pool edge overlooking a glittering Southeast Asian city skyline at golden afternoon hour, sleek sunglasses, iced mocktail with mint garnish, and woven hat resting on crisp navy towel edge.\nClean airy bright sky space in upper third for bold headline (\"3-DAY LONG WEEKEND ESCAPES\"). Crisp editorial travel photography, no text, no watermark."
+  },
+  "17": {
+    "vo": "0–2s: \"Kids ekka family trip — Singapore da? Malaysia da?\"\n2–6s: \"Pro tip: Ekama trip eke MY + SG combo ekak karanna puluwan!\"\n6–10s: \"Comment COMBO — full family plan eka ewannam!\"",
+    "video": "9:16 vertical heartwarming family travel reel, 10 seconds, 4K.\n[0–3s HOOK] Joyful slow-motion shot of a smiling South Asian family holding hands walking toward the glittering futuristic Supertree Grove in Gardens by the Bay Singapore at twilight, warm wonder-filled music cue.\n[3–7s HERO] Quick happy cuts: colorful cable car gliding gracefully over lush green misty Genting Highlands → sparkling theme-park castle fountain in golden sun → awe-struck child pointing at glowing giant illuminated ocean aquarium glass.\n[7–10s FINALE] Golden sunset city overlook silhouette of parents lifting smiling child joyfully against glowing blue-and-gold skyline.\nRich teal twilight & warm gold family joy tone, authentic photorealism, no text, no watermark.",
+    "image": "Heartwarming luxury family vacation photograph, 4:5 vertical.\nJoyful South Asian parents and young child viewed from slightly behind walking hand-in-hand across an elevated twilight walkway admiring glowing teal-and-gold illuminated Gardens by the Bay Supertrees in Singapore.\nClear open deep navy sky above for clean typography (\"SINGAPORE vs MALAYSIA FAMILY TRIP\"). Sharp, emotional, editorial realism, no text, no watermark."
+  },
+  "18": {
+    "vo": "0–2s: \"Bangkok gihin kohenda shop karanne?\"\n2–6s: \"Fashion nam Pratunam & Platinum! Gifts nam Chatuchak! Tech nam MBK!\"\n6–10s: \"Save karaganna — extra baggage add karanna amathaka karanna epa!\"",
+    "video": "9:16 vertical vibrant Bangkok shopping reel, 10 seconds, 4K.\n[0–3s HOOK] Dynamic overhead sweeping shot over glowing colorful stalls of a lively Bangkok night market illuminated by warm amber strings and neon teal signs, playful energetic beat SFX.\n[3–7s HERO] Fast stylish cuts: sleek fashion racks and shopping bags inside sunlit modern Bangkok mall → smiling shopper holding refreshing iced Thai milk tea → colorful souvenir lamps & handcrafted bags at bustling weekend market.\n[7–10s FINALE] Happy evening taxi view gliding past glittering Bangkok skyline billboards (softly blurred, no gibberish text) with trunk full of shopping bags.\nRich golden neon & cool twilight contrast, energetic stabilized camera, no readable text, no watermark.",
+    "image": "Vibrant Bangkok shopping aesthetic flat-lay/lifestyle photo, 4:5 vertical.\nChic traveler's hand holding neat matte-white & gold shopping bags walking along an elegant glowing Bangkok mall terrace overlooking sparkling evening city lights, warm bokeh teal and amber street reflections behind.\nClean darker upper band for bold guide text (\"BANGKOK SHOPPING CHEAT SHEET\"). Crisp modern commercial photography, no text, no watermark."
+  },
+  "19": {
+    "vo": "0–2s: \"Visa walata bank statement eke kiyak tiyenna onida?\"\n2–6s: \"3–6 months natural flow, zero sudden lump-sums, plus NOC / BR!\"\n6–10s: \"Comment DOCS + country name — exact guide eka dennam!\"",
+    "video": "9:16 vertical sleek executive explainer reel, 10 seconds, 4K.\n[0–3s HOOK] Crisp overhead macro shot: crisp blank white financial document folder sliding across polished dark navy marble table alongside a shiny metallic pen and passport sleeve, sharp confident click SFX.\n[3–7s HERO] Smooth slow orbit over clean neatly aligned stacked sheets, sleek brass calculator, coffee cup, and soft glowing emerald-teal LED edge light creating unmistakable professional trust.\n[7–10s FINALE] Hand places a sleek gold check-ribbon marker on top of folder and closes it decisively, camera lifts slightly revealing clean empty navy backdrop for text overlay.\nHigh-trust boutique financial/travel aesthetic, zero readable fake numbers, no watermark.",
+    "image": "Executive travel visa consultation studio image, 4:5 vertical.\nDark midnight navy tabletop bathed in crisp soft teal rim light and warm amber key lamp. Center-bottom showcases a sleek open document portfolio, silver pen, blank cream sheets, and minimalist globe — crisp, calm, authoritative mood.\nGenerous smooth dark navy top area for crisp bold headline (\"BANK STATEMENT RULES FOR VISA\"). Photorealistic, no text, no fake numbers, no watermark."
+  },
+  "20": {
+    "vo": "0–2s: \"Valentine’s Day ekata 1 month! Mal wenuwata passport stamp ekak?\"\n2–6s: \"Hoi An lanterns… Phuket sunsets… saha Dubai desert dinners!\"\n6–10s: \"Oyaage partner wa tag karala comment COUPLE!\"",
+    "video": "9:16 vertical dreamy romantic travel reel, 10 seconds, cinematic 4K.\n[0–3s HOOK] Warm glowing candlelit wooden boat drifting calmly down lantern-lit Hoi An Vietnam river at blue hour while a stylish South Asian couple smiles lovingly holding hands, soft romantic piano chime SFX.\n[3–7s HERO] Sweeping golden match-cuts: luxury private pool villa breakfast floating in turquoise Phuket sea → silhouette of couple clinking glasses beside glowing golden desert sunset dunes in Dubai → breezy beach walk barefoot along amber wet sand.\n[7–10s FINALE] Drone pulls gracefully backward above romantic glowing seaside lantern dinner table overlooking calm twilight sea, clean sky for \"1 MONTH TO VALENTINE'S\" overlay.\nDreamy rose-gold, warm amber & midnight teal grade, photorealistic, no text, no watermark.",
+    "image": "Ultra-romantic luxury honeymoon cover photo, 4:5 vertical.\nIntimate sunset table for two adorned with warm fairy lights, flickering candles, and delicate roses set directly on golden sand beside calm ocean-teal waves in Thailand/Vietnam. Subtle glowing amber sunset melting into deep twilight navy sky.\nClean serene upper twilight sky for romantic headline typography. Magazine editorial luxury photography, no text, no watermark."
+  },
+  "21": {
+    "vo": "0–2s: \"Fake travel page ekakin salli loss wenna epa!\"\n2–6s: \"Half-price tickets, quick-pay pressure, saha PNR check karaganna!\"\n6–10s: \"Share karanna yaluwonta — safe travel with TravaNora!\"",
+    "video": "9:16 vertical crisp protective awareness reel, 10 seconds, 4K.\n[0–3s HOOK] High-contrast dramatic close-up of a glowing smartphone held in shadow on deep navy background casting soft red-amber alert light, subtle alert pulse SFX turning smoothly into calm protective ocean-teal glow.\n[3–7s HERO] Smooth panning macro shots: magnifying glass resting on blank printed travel invoice → clean hands verifying boarding pass beside laptop → calm smiling travel advisor greeting couple warmly across tidy modern desk.\n[7–10s FINALE] Sleek translucent teal glass shield light-reflection sweep across calm dark navy horizon — strong \"SAFE & VERIFIED\" mood with clear space for text.\nSharp editorial awareness style, zero readable fake details, no watermark.",
+    "image": "High-impact public safety editorial background, 4:5 vertical.\nDramatic moody dark midnight navy scene featuring a sleek matte smartphone illuminated by subtle translucent teal shield glow alongside an amber-rimmed glass magnifying lens over a minimalist cream itinerary card.\nBold uncluttered top half ideal for warning headline (\"5 SIGNS OF FAKE TRAVEL PAGES\"). Crisp, serious, ultra-trustworthy aesthetic, no text, no watermark."
+  },
+  "22": {
+    "vo": "0–2s: \"Feb 6 Chinese New Year! SG, Malaysia, Thailand dan fire wenawa!\"\n2–6s: \"Red lanterns, night markets, lion dances — tickets danma book karanna!\"\n6–10s: \"Comment CNY — Feb 4 ekka combo getaway check karamu!\"",
+    "video": "9:16 vertical dazzling festive Asia reel, 10 seconds, 4K.\n[0–3s HOOK] Magical upward crane shot soaring beneath hundreds of glowing crimson-and-gold Chinese New Year lanterns swaying gently over bustling Chinatown avenue at deep blue hour, soft celebratory drum chime SFX.\n[3–7s HERO] Dynamic golden-lit cuts: vibrant swirling traditional lion dance sparks → glowing festive heritage arches in Singapore Chinatown → bustling lantern reflection gliding along Bangkok street food alley at night.\n[7–10s FINALE] Sweeping wide skyline shot glowing ruby-gold lanterns in foreground with dark navy sky space above for \"BOOK EARLY FOR FEB 6\" text.\nVibrant crimson gold + TravaNora midnight navy shadows, photorealistic, no text, no watermark.",
+    "image": "Stunning festive Chinese New Year travel photography, 4:5 vertical.\nSymmetrical enchanting perspective looking down a glowing historic Southeast Asian Chinatown street adorned overhead with cascading warm red and gold silk lanterns twinkling against a deep midnight blue evening sky, soft golden wet-pavement reflections below.\nClean darker upper band for headline text (\"CHINESE NEW YEAR 2027\"). Ultra-crisp editorial shot, no text, no watermark."
+  },
+  "23": {
+    "vo": "0–2s: \"Happy Tamil Thai Pongal!\"\n2–6s: \"May this harvest season bring joy, prosperity & beautiful journeys!\"\n6–10s: \"Warm wishes from TravaNora Travel!\"",
+    "video": "9:16 vertical serene golden festive greeting reel, 10 seconds, 4K.\n[0–3s HOOK] Slow graceful push-in toward a traditional decorative brass/clay Pongal pot overflowing gently with golden-lit steam framed by fresh green banana leaves, sugarcane stalks, and glowing marigold garlands at dawn sunrise.\n[3–7s HERO] Warm sunlit golden particles floating lazily over vibrant traditional floral kolam artwork on sunlit stone courtyard, serene peaceful dawn ambiance SFX.\n[7–10s FINALE] Radiant golden sun cresting calmly over lush green fields, soft warm glow fading nicely so greeting text stands out clearly.\nWarm saffron gold, fresh emerald green & soft cream tone — respectful, joyful, zero sales push! No text, no watermark.",
+    "image": "Warm respectful Tamil Thai Pongal greeting artwork background, 1:1 square.\nTraditional decorated Pongal pot resting beside fresh sugarcane stalks, lush banana leaf, and bright golden marigold flowers illuminated by glowing warm sunrise rays against a clean softly blurred amber-cream sky.\nSpacious serene upper canvas for crisp \"Happy Tamil Thai Pongal!\" greeting text and TravaNora logo. Rich photorealistic warmth, no text, no watermark."
+  },
+  "24": {
+    "vo": "0–2s: \"DSF heta iwara unata Dubai season eka thama iwara na!\"\n2–6s: \"Late Jan – March: cool weather, Miracle Garden & better hotel rates!\"\n6–10s: \"Comment DXB — Feb/Mar smart Dubai fares check karamu!\"",
+    "video": "9:16 vertical breezy luxury Dubai post-festival reel, 10 seconds, 4K.\n[0–3s HOOK] Soaring bright blue-hour drone gliding over lush rainbow floral arches of Dubai Miracle Garden bursting with blooms catching soft golden afternoon rays, sparkling airy harp chime SFX.\n[3–7s HERO] Smooth uplifting cuts: luxury white yacht cruising tranquil ocean-teal waters beside Palm Jumeirah → crisp sunlight reflecting off golden skyscrapers → relaxed coffee & pastry on chic marina terrace overlooking boats.\n[7–10s FINALE] Radiant calm sunset melting across Arabian horizon framing iconic skyline silhouette, clean space for \"BEST SEASON CONTINUES\" overlay.\nFresh ocean-teal + champagne-gold daylight palette, photorealistic, no text, no watermark.",
+    "image": "Bright aspirational Dubai winter travel photo, 4:5 vertical.\nSun-filled view from a luxury white yacht deck cruising glistening turquoise-teal Dubai Marina waters with sunlit glass skyscrapers gleaming against a crisp pale blue sky fading to warm golden horizon.\nAiry upper sky space for bold clean headline (\"JAN–MAR: BEST DUBAI WEATHER\"). Razor-sharp lifestyle photography, no text, no watermark."
+  },
+  "25": {
+    "vo": "0–2s: \"2027 Showdown — Vietnam da? Thailand da?\"\n2–6s: \"Beaches & shopping = Thailand! Misty hills & cafés = Vietnam!\"\n6–10s: \"Comment VN or TH — sample itinerary eka ewannam!\"",
+    "video": "9:16 vertical high-contrast travel showdown reel, 10 seconds, 4K.\n[0–3s HOOK] Quick cinematic wipe transition comparing emerald mist-covered limestone cliffs of Ha Long Bay Vietnam (left, cool ocean teal) against glowing golden sunset tropical bay of Phi Phi / Krabi Thailand (right, warm amber gold).\n[3–7s HERO] Punchy 1-second flashes: dreamy cozy Hanoi balcony egg coffee ↔ vibrant Bangkok night skyline rooftop ↔ glowing Hoi An lanterns ↔ turquoise Thai boat snorkeling bay.\n[7–10s FINALE] Balanced vertical split hero resting symmetrically on calm reflective water horizons leaving clean center band for \"VN vs TH\" overlay.\nRazor-sharp color symmetry, exhilarating pace, no gibberish text, no watermark.",
+    "image": "Stunning vertical split-world travel comparison image, 4:5 vertical.\nLeft side: misty emerald Ha Long Bay Vietnam with a single serene wooden boat gliding through cool teal morning fog.\nRight side: vibrant tropical Thailand island lagoon illuminated by rich golden sunset light with traditional longtail boat.\nSleek seamless center divide with soft midnight gradient at top for headline (\"VIETNAM vs THAILAND 2027\"). Editorial photorealism, no text, no watermark."
+  },
+  "26": {
+    "vo": "0–2s: \"Office leave 1k dala 4-Day Foreign Trip ekak?\"\n2–6s: \"Thu Feb 4 Holiday + Fri Feb 5 Leave + Weekend = 4 FULL DAYS abroad!\"\n6–10s: \"KL, Bangkok, Singapore, Chennai — comment FEB4 before fares jump!\"",
+    "video": "9:16 vertical relatable office-to-airport transformation reel, 10 seconds, 4K.\n[0–3s HOOK] Crisp relatable shot of a stylish South Asian professional closing a sleek laptop with a joyful sigh on a bright Thursday afternoon desk — instant cinematic finger-snap transition!\n[3–7s HERO] Snap-cut straight into rolling suitcase zooming across sparkling airport glass concourse → ascending airplane wing glowing over golden afternoon clouds → sipping iced tropical coconut beside turquoise rooftop pool overlooking modern skyline!\n[7–10s FINALE] Radiant wide sunset terrace smile overlooking glowing cityscape, clean open space for \"1 LEAVE = 4 DAYS!\" text.\nEnergetic joyful contrast (calm office → explosive teal/gold freedom), photorealistic, no text, no watermark.",
+    "image": "Relatable aspirational travel meme/guide cover photo, 4:5 vertical.\nCreative split depth visual: foreground sleek desk edge with a closed laptop and coffee cup transitioning dramatically into an open sunlit portal overlooking a gleaming tropical rooftop pool and Bangkok/KL skyline at sunset.\nCrisp dark sky space at top for bold hook text (\"1 DAY LEAVE = 4-DAY TRIP!\"). Ultra-sharp modern ad creativity, no text, no watermark."
+  },
+  "27": {
+    "vo": "0–2s: \"Ticket book karaddi me mistakes 4 nisa Rs. 30,000+ loss!\"\n2–6s: \"Name typo, no baggage, transit visa, non-refundable before visa!\"\n6–10s: \"Safe widihata book karanna — TravaNora Travel ekata WhatsApp karanna!\"",
+    "video": "9:16 vertical sharp cautionary airline reel, 10 seconds, 4K.\n[0–3s HOOK] Dramatic close-up of a heavy packed suitcase resting on a metallic airport baggage scale glowing subtle warning amber, crisp scale beep SFX.\n[3–7s HERO] Fast slick cuts: traveler pausing thoughtfully beside airport transfer signage looking at sleek phone → closeup of boarding pass held gently beside passport in sunlit terminal → calm aircraft parked under teal storm-free dusk sky.\n[7–10s FINALE] Smooth optimistic drone pull-away from airplane smoothly taking off into golden clear horizon leaving uncluttered space for \"BOOK SMART\" overlay.\nSharp commercial clarity, midnight navy & amber warning palette, no fake readable text, no watermark.",
+    "image": "Eye-catching cautionary flight guide cover photo, 4:5 vertical.\nDramatic moody airport check-in angle showcasing a sleek matte-navy suitcase, clean boarding pass silhouette, and passport resting near subtle glowing amber light reflecting on glossy terminal floor. Aircraft tail softly blurred outside glass window against deep twilight blue sky.\nSpacious dark top area for bold headline (\"4 TICKET MISTAKES TO AVOID\"). Editorial sharpness, no text, no watermark."
+  },
+  "28": {
+    "vo": "0–2s: \"Trip ekata kalin pack karaddi amathaka wena dewal tika!\"\n2–6s: \"Passport folder, universal adapter, power bank carry-on, saha light jacket!\"\n6–10s: \"Me post eka aniwaryen SAVE karaganna — safe travels!\"",
+    "video": "9:16 vertical crisp aesthetic ASMR packing reel, 10 seconds, 4K.\n[0–3s HOOK] Satisfying sunlit overhead shot of an open luxury navy hardshell suitcase on crisp white hotel linen bed, neat packing cubes dropping gently inside with soft crisp tap SFX.\n[3–7s HERO] Smooth satisfying close-ups: sunglasses & compact travel adapter clicking neatly into sleek pouch → leather passport document wallet slipping smoothly into carry-on pocket → folded airy linen shirt & light neutral jacket tucked crisply.\n[7–10s FINALE] Suitcase zips shut cleanly in golden sunlight with sunglasses set on top — calm wanderlust joy with clean space for \"SAVE CHECKLIST\" text.\nBright airy whites + signature TravaNora navy, teal & gold accents, zero text, no watermark.",
+    "image": "Editorial flat-lay packing essentials photograph, 4:5 vertical.\nClean overhead shot of an open deep navy hardshell suitcase neatly organized on crisp bright stone flooring with beige packing cubes, sleek leather passport cover, universal adapter, sunglasses, sunscreen bottle, compact camera, and woven sun hat arranged harmoniously.\nClean smooth corner/top band for title (\"ULTIMATE PACKING CHECKLIST\"). Pinterest-viral magazine aesthetic, no text, no watermark."
+  },
+  "29": {
+    "vo": "0–2s: \"2027 eke oyaata call karana country eka mokadda?\"\n2–6s: \"1 Thailand, 2 Malaysia, 3 Singapore, 4 Dubai, 5 Vietnam, 6 India!\"\n6–10s: \"Number eka comment karanna — custom itinerary & fare ewannam!\"",
+    "video": "9:16 vertical showstopping flagship brand reel, 10 seconds, 4K — built for PAID AD scaling!\n[0–1.5s HOOK] Electrifying drone punch-in above glowing tropical clouds parting to reveal dazzling sunrise, heavy cinematic pulse SFX.\n[1.5–8.5s RAPID 6-WORLD BEAT DROP] Razor-sharp 1.1s drone drops synced on beat: 1) turquoise Thailand beach → 2) sparkling KL Petronas twilight → 3) futuristic Singapore Marina Bay night → 4) golden Dubai Burj Khalifa sunset → 5) emerald Vietnam Golden Bridge clouds → 6) rosy Taj Mahal sunrise mist!\n[8.5–10s FINALE] Grand majestic pull-back over glowing golden aircraft wing gliding above deep navy-teal horizon — pure #1 travel agency aura, clean dark center for \"COMMENT 1–6\" CTA.\nUltimate cinema color grade, ultra-sharp, zero gibberish text, no watermark.",
+    "image": "Iconic flagship travel brand hero image, 4:5 vertical (ideal for Meta WhatsApp ad!).\nEpic surreal-yet-photorealistic luxury perspective: traveler standing calmly on a sleek minimalist viewing terrace gazing toward a breathtaking golden-hour horizon illuminated by sweeping clouds, miniature aircraft soaring upward leaving subtle golden light trail, deep midnight navy sky fading into rich ocean teal and sunset gold.\nClean commanding negative space at upper center for bold white headline (\"PICK YOUR 2027 ESCAPE\"). World-class commercial campaign aesthetic, no text, no watermark."
+  },
+  "30": {
+    "vo": "0–2s: \"Duruthu Full Moon Poya Day blessings to everyone.\"\n2–6s: \"May peace, wisdom & clarity guide every step of your journey.\"\n6–10s: \"Warm wishes from TravaNora Travel.\"",
+    "video": "9:16 vertical peaceful serene Poya blessing reel, 10 seconds, 4K.\n[0–3s HOOK] Calm hypnotic slow-motion reveal of a radiant silvery-gold full moon illuminating tranquil rippling dark midnight blue water with soft mist drifting peacefully, gentle temple chime ambience.\n[3–7s HERO] Slow serene glide past pristine white lotus blossoms floating gracefully beside flickering warm golden oil lamps reflected cleanly across glassy water.\n[7–10s FINALE] Tranquil upward drift toward luminous full moon centered softly in uncluttered starry sky, pure calmness and dignity.\nDeep peaceful midnight blue, gentle pearl white, delicate soft gold glow. Zero hard-sell, zero text, no watermark.",
+    "image": "Serene respectful Duruthu Full Moon Poya greeting backdrop, 1:1 square.\nGlowing luminous golden-white full moon suspended peacefully above calm dark midnight navy water, delicate white lotus flowers softly illuminated in lower foreground by gentle warm oil-lamp reflections, ultra-peaceful sacred atmosphere.\nGenerous calm dark sky space for graceful greeting text and subtle TravaNora emblem. Fine-art photorealistic photography, no text, no watermark."
+  }
+};
+    let activeSubTabs = {};
+
+    function getPromptObj(dayNum) {
+      return AI_PROMPTS[dayNum] || { vo: '', video: '', image: '' };
+    }
+
+    function setDaySubTab(dayNum, pane) {
+      activeSubTabs[dayNum] = pane;
+      const card = document.getElementById(`day-${dayNum}`);
+      if (!card) return;
+      card.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
+      card.querySelectorAll('.subpane').forEach(p => p.classList.toggle('active', p.dataset.pane === pane));
+    }
+
+    function copyFullDayPack(dayNum) {
+      const d = DAYS.find(x => x.day === dayNum);
+      if (!d) return;
+      const ai = getPromptObj(dayNum);
+      const pack = [
+        `=== TRAVANORA TRAVEL · DAY ${d.day} (${d.dow}, ${d.label}) ===`,
+        `EVENT: ${d.event}`,
+        `TITLE: ${d.title}`,
+        `FORMAT: ${d.format}`,
+        `BEST TIMES (LK): FB ${d.times.fb} | IG ${d.times.ig} | TikTok ${d.times.tt}`,
+        ``,
+        `--- CAPTION ---`,
+        d.caption,
+        ``,
+        `--- HASHTAGS ---`,
+        d.hashtags,
+        ``,
+        `--- 10s VOICEOVER / ON-SCREEN TEXT ---`,
+        ai.vo,
+        ``,
+        `--- GOOGLE FLOW / VEO 10s VIDEO PROMPT ---`,
+        ai.video,
+        ``,
+        `--- AI IMAGE PROMPT ---`,
+        ai.image,
+        ``,
+        `--- STORY IDEA ---`,
+        d.story
+      ].join('\n');
+      copyText(pack, `Full Day ${dayNum} Pack copied! 🚀`);
+    }
+
+    function copyAiField(dayNum, field, label) {
+      const ai = getPromptObj(dayNum);
+      if (ai && ai[field]) copyText(ai[field], label);
+    }
+
+    function renderTodaySpotlight() {
+      const el = document.getElementById('todaySpotlight');
+      if (!el) return;
+      const todayStr = getLocalTodayStr();
+      const found = DAYS.find(d => d.date === todayStr) || DAYS.find(d => !isDayComplete(d.day)) || DAYS[0];
+      const count = getDayTaskCount(found.day);
+      const comp = count === TASK_LABELS.length;
+      const labelPrefix = (found.date === todayStr) ? `📍 TODAY’S MISSION · DAY ${found.day}` : `🎯 NEXT UP · DAY ${found.day}`;
+      el.innerHTML = `
+        <div>
+          <div class="today-kicker">${labelPrefix} · ${escapeHtml(found.dow)}, ${escapeHtml(found.label)} · ${escapeHtml(found.event)}</div>
+          <div class="today-title">${escapeHtml(found.title)}</div>
+          <div class="today-sub">${escapeHtml(found.format)} · Progress: <strong>${count}/${TASK_LABELS.length}</strong> tasks · Best time FB <strong>${found.times.fb}</strong> / IG <strong>${found.times.ig}</strong> / TT <strong>${found.times.tt}</strong></div>
+        </div>
+        <div class="today-actions">
+          <button class="btn btn-primary btn-sm" onclick="copyDayField(${found.day}, 'caption', 'Today caption copied!')">📝 Copy Caption</button>
+          <button class="btn btn-sm" onclick="copyAiField(${found.day}, 'video', 'Flow 10s prompt copied!')">🎥 Copy Flow Prompt</button>
+          <button class="btn btn-sm" onclick="copyAiField(${found.day}, 'image', 'Image prompt copied!')">🖼️ Copy Image Prompt</button>
+          <button class="btn btn-sm" onclick="jumpToDay(${found.day})">Open Card ↓</button>
+          <button class="btn ${comp ? 'btn-sm' : 'btn-gold btn-sm'}" onclick="markAllDay(${found.day}, ${!comp})">${comp ? '✅ Done' : 'Mark 6/6'}</button>
+        </div>
+      `;
+    }
+
+    function jumpToDay(dayNum) {
+      switchTab('plan');
+      filters = { week: 'all', type: 'all', status: 'all', search: '' };
+      document.getElementById('searchInput').value = '';
+      syncFilterPills();
+      openDays.add(dayNum);
+      renderDays();
+      setTimeout(() => {
+        const card = document.getElementById(`day-${dayNum}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function fireConfetti() {
+      const colors = ['#14b8a6', '#f59e0b', '#3b82f6', '#22c55e', '#ffffff'];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.35) + 's';
+        p.style.animationDuration = (1.3 + Math.random() * 0.9) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 2500);
+      }
+    }
+
+    function buildCustomPrompt() {
+      const destEl = document.getElementById('genDest');
+      if (!destEl) return;
+      const dest = destEl.value;
+      const vibeKey = document.getElementById('genVibe').value;
+      const type = document.getElementById('genType').value;
+      const ratio = document.getElementById('genRatio').value;
+      const twist = document.getElementById('genTwist').value.trim();
+
+      const vibes = {
+        luxury: { tone: 'ultra-luxury boutique travel commercial, rich golden-hour rim light, deep midnight navy sky, ocean teal highlights, silky stabilized gimbal', pace: 'smooth graceful glide', sfx: 'warm orchestral swell + gentle ambient chime' },
+        viral: { tone: 'high-energy modern viral TikTok/Reels commercial, punchy vibrant contrast, dynamic speed-ramp cuts, youthful South Asian traveler joy', pace: 'snappy 1.5s beat-synced cuts', sfx: 'crisp bass drop + energetic whoosh SFX' },
+        honeymoon: { tone: 'dreamy romantic sunset editorial, warm candlelit amber glow, soft breeze, intimate couple silhouettes, serene twilight teal ocean', pace: 'slow floating cinematic drift', sfx: 'gentle acoustic/piano shimmer' },
+        family: { tone: 'heartwarming authentic South Asian family vacation, bright cheerful sunlight, genuine laughter, safe iconic attractions', pace: 'uplifting rhythmic motion', sfx: 'happy uplifting travel pop chime' },
+        authority: { tone: 'sleek trustworthy concierge studio aesthetic, dark midnight navy marble desk, cool ocean-teal rim light, crisp amber key lamp', pace: 'confident slow macro dolly pan', sfx: 'clean subtle click + calm confident tone' },
+        pov: { tone: 'authentic first-person POV wanderlust reel, handheld-smooth realism, sunlight flares, immersive step-through transitions', pace: 'immersive snap-cut transitions', sfx: 'realistic travel SFX (zipper, airport hum, ocean)' },
+        urgent: { tone: 'exciting high-contrast flash-deal energy, sparkling dusk skyline fireworks, bold dramatic golden lighting, FOMO urgency', pace: 'fast energetic crane & whip-pan shots', sfx: 'urgent rising riser + impactful hit' }
+      };
+      const v = vibes[vibeKey] || vibes.luxury;
+      const twistLine = twist ? `\nOffer / Hook Context (for your CapCut overlay — do NOT bake messy text inside video): "${twist}".` : '';
+
+      let out = '';
+      if (type === 'flow10') {
+        out = `${ratio} photorealistic cinematic travel commercial, 10 seconds, 4K film quality.\nSubject: ${dest}.\nStyle & Brand Vibe: TravaNora Travel signature palette (midnight navy, ocean teal, warm sunset gold) — ${v.tone}.\n[0–3s SCROLL-STOP HOOK] Dramatic ${v.pace} opening shot immediately revealing the most iconic highlight of ${dest.split('(')[0].trim()} with jaw-dropping light, ${v.sfx}.\n[3–7s HERO SEQUENCE] Seamless dynamic cuts showcasing joyful experiences, breathtaking scenery, and authentic traveler emotion.\n[7–10s FINALE & CTA SPACE] Sweeping aerial pull-back leaving clean uncluttered dark/sky negative space at top for bold headline text overlay.${twistLine}\nTechnical: ultra-sharp lens, natural skin tones, cinematic depth of field, NO gibberish text, NO logos, NO watermark.`;
+      } else if (type === 'image') {
+        out = `${ratio} ultra-sharp editorial travel magazine poster photograph, photorealistic 8K.\nSubject: ${dest}.\nBrand Color Grading: Signature TravaNora Travel look — deep midnight navy shadows, vibrant ocean teal accents, warm sunset gold rim light.\nVibe: ${v.tone}.\nComposition: Iconic hero focal point placed in lower 65%, leaving clean uncluttered dark/sky negative space in upper 35% specifically for adding crisp white headline text and logo in Canva.${twistLine}\nQuality: razor-sharp focus, luxury agency campaign finish, zero text, zero fake stamps, zero watermark.`;
+      } else if (type === 'i2v') {
+        out = `Image-to-Video motion prompt (${ratio}, 5–10s, photorealistic):\nAnimate the provided photo of ${dest.split('(')[0].trim()} with ${v.pace}. Gentle natural motion in clouds, water ripples, glowing lights, and drifting atmospheric particles. Slow cinematic push-in with subtle golden sunlight shimmer, keeping main architecture/subjects perfectly sharp and distortion-free. Maintain deep navy, ocean teal & sunset gold color grading. No warping, no morphing faces, no text artifacts, no watermark.`;
+      } else {
+        out = `10s VOICEOVER + ON-SCREEN TEXT (Singlish + Crisp English)\nTopic: ${dest.split('(')[0].trim()}${twist ? ` | Hook: ${twist}` : ''}\n\n[0–2s HOOK]: "Me wage trip ekak miss karaganna epa! ✈️🔥"\n  (On-screen bold text: "${dest.split('(')[0].trim().toUpperCase()} — WORTH IT?!")\n[2–6s VALUE]: "${twist ? twist + ' — ' : ''}Best flights, smooth visa support, saha unforgettable memories okkoma ekama place eken!"\n  (On-screen: "Tours · Air Tickets · Visa")\n[6–10s CTA]: "Comment '${dest.split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'') || 'TRIP'}' — full details WhatsApp karannam! 071 25 22 808"\n  (Record in your own voice or ElevenLabs + upbeat music at 15% volume!)`;
+      }
+      document.getElementById('genOutput').textContent = out;
+    }
+
     function renderDays() {
       const container = document.getElementById('daysContainer');
       const todayStr = getLocalTodayStr();
@@ -1923,7 +2498,8 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
         if (filters.status === 'done' && !comp) return false;
         if (filters.status === 'pending' && comp) return false;
         if (q) {
-          const hay = [d.title, d.hook, d.event, d.format, d.caption, d.hashtags, d.visual, d.keywords, d.label].join(' ').toLowerCase();
+          const ai = getPromptObj(d.day);
+          const hay = [d.title, d.hook, d.event, d.format, d.caption, d.hashtags, d.visual, d.keywords, d.label, ai.video, ai.image, ai.vo].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1943,11 +2519,13 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
           const wi = WEEK_INFO[d.week];
           html += `<div class="week-heading"><span>${wi.title}</span><small>${wi.sub}</small></div>`;
         }
+        const ai = getPromptObj(d.day);
         const count = getDayTaskCount(d.day);
         const comp = count === TASK_LABELS.length;
         const pct = Math.round((count / TASK_LABELS.length) * 100);
         const isToday = d.date === todayStr;
         const isOpen = openDays.has(d.day);
+        const curPane = activeSubTabs[d.day] || 'tasks';
         const typeBadge = d.type === 'reel' ? '<span class="badge b-reel">🎬 Reel / TikTok</span>'
           : d.type === 'grid' ? '<span class="badge b-grid">🖼️ 4-Img Grid / IG Slider</span>'
           : '<span class="badge b-trust">🛡️ Trust / Event</span>';
@@ -1975,8 +2553,8 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
                 <span class="day-date">${d.dow}, ${d.label}</span>
                 ${isToday ? '<span class="badge b-event">📍 TODAY</span>' : ''}
                 ${typeBadge}
+                <span class="badge badge-ai">🤖 AI Prompts</span>
                 <span class="badge b-event">${escapeHtml(d.event)}</span>
-                <span class="badge b-plat">FB · IG · TT</span>
                 ${comp ? '<span class="badge b-done">✅ DONE</span>' : ''}
               </div>
               <div class="day-title">${escapeHtml(d.title)}</div>
@@ -1992,72 +2570,135 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
           </div>
 
           <div class="day-body">
-            <div class="times-row">
-              <span class="time-chip">📘 FB: <strong>${d.times.fb}</strong></span>
-              <span class="time-chip">📸 IG: <strong>${d.times.ig}</strong></span>
-              <span class="time-chip">🎵 TikTok: <strong>${d.times.tt}</strong></span>
-              <span class="time-chip">🎬 Free Footage Search: <strong>${escapeHtml(d.keywords)}</strong>
-                <button class="btn btn-sm" style="margin-left:6px;padding:2px 7px;" onclick="event.stopPropagation();copyText('${escapeHtml(d.keywords).replace(/'/g,"\\'")}', 'Search keyword copied!')">Copy</button>
-              </span>
-            </div>
-
-            <div class="box" style="margin-bottom:12px;">
-              <div class="box-head">
-                <h4>✅ Daily Execution Checklist</h4>
-                <button class="btn btn-sm" onclick="markAllDay(${d.day}, ${!comp})">${comp ? 'Uncheck All' : 'Mark Day Complete'}</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div class="times-row" style="margin:0;">
+                <span class="time-chip">📘 FB: <strong>${d.times.fb}</strong></span>
+                <span class="time-chip">📸 IG: <strong>${d.times.ig}</strong></span>
+                <span class="time-chip">🎵 TikTok: <strong>${d.times.tt}</strong></span>
               </div>
-              <div class="check-grid">${taskHtml}</div>
+              <button class="btn btn-gold btn-sm" onclick="copyFullDayPack(${d.day})">📦 Copy Full Day Pack</button>
             </div>
 
-            <div class="body-grid">
-              <div>
+            <div class="subtabs">
+              <button class="subtab-btn ${curPane === 'tasks' ? 'active' : ''}" data-pane="tasks" onclick="setDaySubTab(${d.day}, 'tasks')">✅ Tasks &amp; Brief</button>
+              <button class="subtab-btn ${curPane === 'caption' ? 'active' : ''}" data-pane="caption" onclick="setDaySubTab(${d.day}, 'caption')">📝 Caption &amp; #</button>
+              <button class="subtab-btn ${curPane === 'video' ? 'active' : ''}" data-pane="video" onclick="setDaySubTab(${d.day}, 'video')">🎥 Flow 10s AI Video</button>
+              <button class="subtab-btn ${curPane === 'image' ? 'active' : ''}" data-pane="image" onclick="setDaySubTab(${d.day}, 'image')">🖼️ AI Image Prompt</button>
+              <button class="subtab-btn ${curPane === 'stats' ? 'active' : ''}" data-pane="stats" onclick="setDaySubTab(${d.day}, 'stats')">📊 Stats &amp; Notes</button>
+            </div>
+
+            <!-- Subpane 1: Tasks & Brief -->
+            <div class="subpane ${curPane === 'tasks' ? 'active' : ''}" data-pane="tasks">
+              <div class="box">
+                <div class="box-head">
+                  <h4>✅ Daily Execution Checklist</h4>
+                  <button class="btn btn-sm" onclick="markAllDay(${d.day}, ${!comp})">${comp ? 'Uncheck All' : 'Mark Day Complete 🎉'}</button>
+                </div>
+                <div class="check-grid">${taskHtml}</div>
+              </div>
+              <div class="body-grid">
                 <div class="box">
                   <div class="box-head">
-                    <h4>🎬 Visual / Video Script (${escapeHtml(d.format)})</h4>
-                    <button class="btn btn-sm" onclick="copyDayField(${d.day}, 'visual', 'Script copied!')">Copy Script</button>
+                    <h4>🎬 Visual / Layout Brief (${escapeHtml(d.format)})</h4>
+                    <button class="btn btn-sm" onclick="copyDayField(${d.day}, 'visual', 'Brief copied!')">Copy</button>
                   </div>
                   <pre class="pre-box">${escapeHtml(d.visual)}</pre>
                 </div>
                 <div class="box">
-                  <div class="box-head"><h4>⏱️ Story Idea &amp; Daily Goal</h4></div>
-                  <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:6px;"><strong style="color:var(--text);">Story:</strong> ${escapeHtml(d.story)}</p>
-                  <p style="font-size:12.5px;color:var(--text-soft);"><strong style="color:var(--teal);">Goal:</strong> ${escapeHtml(d.goal)}</p>
+                  <div class="box-head"><h4>⏱️ Story, Keywords &amp; Goal</h4></div>
+                  <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:8px;"><strong style="color:var(--text);">Story Idea:</strong> ${escapeHtml(d.story)}</p>
+                  <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:8px;"><strong style="color:var(--teal);">Today’s Goal:</strong> ${escapeHtml(d.goal)}</p>
+                  <div style="margin-top:8px;">
+                    <span class="time-chip">🔍 Stock Video Keywords: <strong>${escapeHtml(d.keywords)}</strong>
+                      <button class="btn btn-sm" style="margin-left:6px;padding:2px 7px;" onclick="copyText('${escapeHtml(d.keywords).replace(/'/g,"\\'")}', 'Keywords copied!')">Copy</button>
+                    </span>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div>
+            <!-- Subpane 2: Caption & Hashtags -->
+            <div class="subpane ${curPane === 'caption' ? 'active' : ''}" data-pane="caption">
+              <div class="body-grid">
                 <div class="box">
                   <div class="box-head">
-                    <h4>📝 Caption / Description</h4>
+                    <h4>📝 Ready-to-Paste Caption</h4>
                     <button class="btn btn-primary btn-sm" onclick="copyDayField(${d.day}, 'caption', 'Caption copied!')">Copy Caption</button>
                   </div>
                   <pre class="pre-box">${escapeHtml(d.caption)}</pre>
                 </div>
                 <div class="box">
                   <div class="box-head">
-                    <h4>#️⃣ Hashtags</h4>
+                    <h4>#️⃣ Optimized Hashtags</h4>
                     <button class="btn btn-sm" onclick="copyDayField(${d.day}, 'hashtags', 'Hashtags copied!')">Copy Hashtags</button>
                   </div>
                   <pre class="pre-box hash-box">${escapeHtml(d.hashtags)}</pre>
-                </div>
-                <div class="box">
-                  <div class="box-head"><h4>📊 Quick Results Log &amp; Notes</h4></div>
-                  <div class="metrics-row">
-                    <div class="mini-input">
-                      <label>Views (FB+IG+TT)</label>
-                      <input type="number" min="0" value="${dm.views ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'views', this.value)" />
-                    </div>
-                    <div class="mini-input">
-                      <label>Comments/Saves</label>
-                      <input type="number" min="0" value="${dm.eng ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'eng', this.value)" />
-                    </div>
-                    <div class="mini-input">
-                      <label>DM / WA Leads</label>
-                      <input type="number" min="0" value="${dm.leads ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'leads', this.value)" />
-                    </div>
+                  <div style="margin-top:12px;">
+
+                    <button class="btn btn-gold btn-sm" onclick="copyText(DAYS.find(x=>x.day===${d.day}).caption + '\\n\\n' + DAYS.find(x=>x.day===${d.day}).hashtags, 'Caption + Hashtags copied!')">📋 Copy Caption + Hashtags Together</button>
                   </div>
-                  <textarea class="notes-area" placeholder="Notes (e.g. boosted Rs. 500, best hook, feedback, follow-ups)..." onchange="setDayNote(${d.day}, this.value)">${escapeHtml(note)}</textarea>
                 </div>
+              </div>
+            </div>
+
+            <!-- Subpane 3: Google Flow / Veo 10s Video Prompt + VO -->
+            <div class="subpane ${curPane === 'video' ? 'active' : ''}" data-pane="video">
+              <div class="box">
+                <div class="box-head">
+                  <h4>🗣️ 10-Second Voiceover / On-Screen Text (CapCut)</h4>
+                  <button class="btn btn-sm" onclick="copyAiField(${d.day}, 'vo', 'Voiceover script copied!')">Copy VO Script</button>
+                </div>
+                <pre class="vo-box">${escapeHtml(ai.vo)}</pre>
+              </div>
+              <div class="box">
+                <div class="box-head">
+                  <h4>🎥 Google Flow / Veo 3 — 10s Cinematic Video Prompt (9:16)</h4>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="copyAiField(${d.day}, 'video', 'Flow 10s Video Prompt copied!')">📋 Copy Video Prompt</button>
+                    <a class="btn btn-sm" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Open Flow ↗</a>
+                  </div>
+                </div>
+                <pre class="prompt-box">${escapeHtml(ai.video)}</pre>
+              </div>
+            </div>
+
+            <!-- Subpane 4: AI Image Prompt -->
+            <div class="subpane ${curPane === 'image' ? 'active' : ''}" data-pane="image">
+              <div class="box">
+                <div class="box-head">
+                  <h4>🖼️ AI Image Prompt (Gemini / Nano Banana / Imagen / Midjourney / Ideogram)</h4>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="copyAiField(${d.day}, 'image', 'AI Image Prompt copied!')">📋 Copy Image Prompt</button>
+                    <a class="btn btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Open Gemini ↗</a>
+                    <a class="btn btn-sm" href="https://ideogram.ai/" target="_blank" rel="noopener noreferrer">Ideogram ↗</a>
+                  </div>
+                </div>
+                <pre class="prompt-box">${escapeHtml(ai.image)}</pre>
+                <p style="font-size:12px;color:var(--text-soft);margin-top:8px;">
+                  💡 <strong>Tip:</strong> Generate cleanly WITHOUT text, then drop into <strong>Canva</strong> with TravaNora fonts + Logo + Midnight Navy (<code>#07182B</code>) / Teal (<code>#14B8A6</code>) / Gold (<code>#F59E0B</code>)!
+                </p>
+              </div>
+            </div>
+
+            <!-- Subpane 5: Stats & Notes -->
+            <div class="subpane ${curPane === 'stats' ? 'active' : ''}" data-pane="stats">
+              <div class="box">
+                <div class="box-head"><h4>📊 Quick Results Log &amp; Notes</h4></div>
+                <div class="metrics-row">
+                  <div class="mini-input">
+                    <label>Views (FB+IG+TT)</label>
+                    <input type="number" min="0" value="${dm.views ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'views', this.value)" />
+                  </div>
+                  <div class="mini-input">
+                    <label>Comments/Saves</label>
+                    <input type="number" min="0" value="${dm.eng ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'eng', this.value)" />
+                  </div>
+                  <div class="mini-input">
+                    <label>DM / WA Leads</label>
+                    <input type="number" min="0" value="${dm.leads ?? ''}" placeholder="0" onchange="setDayMetric(${d.day}, 'leads', this.value)" />
+                  </div>
+                </div>
+                <textarea class="notes-area" placeholder="Notes (e.g. Flow clip worked great, boosted Rs. 500, best hook, customer follow-ups)..." onchange="setDayNote(${d.day}, this.value)">${escapeHtml(note)}</textarea>
               </div>
             </div>
           </div>
@@ -2101,6 +2742,8 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
       saveState();
       updateSummary();
       renderDays();
+      renderTodaySpotlight();
+      if (val && isDayComplete(dayNum)) { fireConfetti(); showToast(`Day ${dayNum} 6/6 COMPLETE! 🔥🚀`); }
     }
 
     function markAllDay(dayNum, val) {
@@ -2109,6 +2752,8 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
       saveState();
       updateSummary();
       renderDays();
+      renderTodaySpotlight();
+      if (val) fireConfetti();
       showToast(val ? `Day ${dayNum} marked complete! 🎉` : `Day ${dayNum} unchecked`);
     }
 
@@ -2296,6 +2941,8 @@ May this sacred day bring calm, clarity, good health, and meaningful journeys ah
     applyTheme();
     updateSummary();
     renderDays();
+    renderTodaySpotlight();
+    buildCustomPrompt();
     renderKeywords();
     renderSetupChecklist();
     renderKpiTable();
